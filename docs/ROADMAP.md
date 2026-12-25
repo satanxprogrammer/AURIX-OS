@@ -32,15 +32,22 @@
 - [ ] Minecraft Java profiling on supported hardware; no unsupported FPS promises
 
 ## M5 — First-party applications (independent of AuriShell)
-- [x] Shared app services: filesystem listing, Linux process/memory snapshot, settings load/save, direct program execution API
-- [x] Lightweight app-page framebuffer renderer and offline app catalogue
-- [x] Initial AuriFiles, AuriTask and AuriStore CLI entry points
-- [ ] Interactive native window/event loop and complete graphical app navigation
-- [ ] AuriFiles file operations, previews, search and permissions UI
-- [ ] AuriTerm interactive terminal, PTY, scrollback and input handling
-- [ ] AuriSettings graphical controls, validation and live apply
-- [ ] AuriTask sorting, refresh, process details and safe process controls
-- [ ] AuriStore repository metadata, package install/remove, updates and signatures
+- [x] Shared filesystem, process/memory, settings and direct-process services
+- [x] Lightweight framebuffer app UI with a native Winit/Softbuffer window
+- [x] App hub with keyboard/mouse navigation and separate Files, Terminal, Settings, Tasks and Store pages
+- [x] AuriFiles directory browsing and UTF-8 text preview
+- [x] AuriTerm direct program runner with argument input (not a PTY terminal)
+- [x] AuriSettings basic preference editing and config persistence
+- [x] AuriTask live Linux process/memory snapshot and refresh
+- [x] AuriStore offline catalogue
+- [ ] AuriFiles copy/move/rename/delete, search, editing and permissions
+- [ ] AuriTerm PTY, interactive shell session, scrollback and terminal emulation
+- [ ] AuriSettings live compositor apply, full validation and accessibility
+- [ ] AuriTask process details, sorting and safe process controls
+- [ ] AuriStore signed repository metadata, package install/remove and updates
+- [ ] Native Wayland layer/window integration, clipboard, drag-and-drop and Vulkan presentation
+
+See [APPS.md](APPS.md) for build instructions, controls and limitations.
 
 ## M6 — Distribution
 - [ ] Base distribution, packages, installer, recovery and signed updates
