@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/aurix-core",
+  "crates/aurix-config",
+  "crates/aurix-cli",
+  "crates/aurix-shell",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["AURIX OS Contributors"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"

@@ -1,0 +1,11 @@
+[package]
+name = "aurix-shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aurix-core = { path = "../aurix-core" }
+
+[lints]
+workspace = true

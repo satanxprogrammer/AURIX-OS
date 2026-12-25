@@ -1,0 +1,17 @@
+[package]
+name = "aurix-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "aurix"
+path = "src/main.rs"
+
+[dependencies]
+aurix-core = { path = "../aurix-core" }
+aurix-config = { path = "../aurix-config" }
+aurix-shell = { path = "../aurix-shell" }
+
+[lints]
+workspace = true
