@@ -23,7 +23,8 @@ jobs:
       - name: Check preview JavaScript syntax
         run: |
           node --check web/desktop-preview/enhancements.js
-          node --check <(sed -n '/<script>/,/<\/script>/p' web/desktop-preview/index.html | sed '1d;$d')
+          sed -n '/<script>/,/<\/script>/p' web/desktop-preview/index.html | sed '1d;$d' > /tmp/aurix-inline.js
+          node --check /tmp/aurix-inline.js
       - name: Verify preview entry points
         run: |
           grep -q 'src="enhancements.js"' web/desktop-preview/index.html
