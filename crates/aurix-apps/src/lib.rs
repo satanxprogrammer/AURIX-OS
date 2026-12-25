@@ -154,6 +154,30 @@ impl AppPage {
     }
 }
 
+/// Render a page with caller-provided live rows. Used by the standalone native app host.
+pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPage, lines: &[String], footer: &str) {
+    let len = width as usize * height as usize;
+    if width == 0 || height == 0 || pixels.len() < len { return; }
+    pixels[..len].fill(0x00111620);
+    rect(pixels, width, height, 0, 0, width, 54, 0x001D2635);
+    rect(pixels, width, height, 22, 17, 4, 20, 0x006EA8FE);
+    text(pixels, width, height, 38, 18, "AURIX / APPS", 0x00F2F5FA);
+    text(pixels, width, height, 24, 78, page.title(), 0x00F2F5FA);
+    rect(pixels, width, height, 24, 106, width.saturating_sub(48), 1, 0x00303D50);
+    let visible = height.saturating_sub(160) / 19;
+    for (index, line) in lines.iter().take(visible as usize).enumerate() {
+        let y = 120 + index as u32 * 19;
+        if line.starts_with("> ") {
+            rect(pixels, width, height, 20, y.saturating_sub(3), width.saturating_sub(40), 17, 0x0027384D);
+            text(pixels, width, height, 28, y, line, 0x00F4F7FC);
+        } else {
+            text(pixels, width, height, 28, y, line, 0x00B8C5D6);
+        }
+    }
+    rect(pixels, width, height, 0, height.saturating_sub(42), width, 42, 0x001A2330);
+    text(pixels, width, height, 24, height.saturating_sub(27), footer, 0x008FA3BC);
+}
+
 /// Draw a compact app-hub screen into an RGB 0x00RRGGBB framebuffer.
 /// The host window/event loop is kept outside this crate and outside AuriShell.
 pub fn render_app_page(width: u32, height: u32, pixels: &mut [u32], page: AppPage) {
