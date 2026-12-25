@@ -40,10 +40,29 @@ function draw(){var y=currentMonth.getFullYear(),m=currentMonth.getMonth(),first
 $("#cal-prev",w).onclick=function(){currentMonth.setMonth(currentMonth.getMonth()-1);draw()};$("#cal-next",w).onclick=function(){currentMonth.setMonth(currentMonth.getMonth()+1);draw()};$("#cal-grid",w).onclick=function(e){var b=e.target.closest("[data-day]");if(b)$("#cal-info",w).textContent=new Date(currentMonth.getFullYear(),currentMonth.getMonth(),Number(b.dataset.day)).toDateString()};draw();
 }
 if(id==="browser"){
-var w=makeWindow("browser","Web Browser","🌐",'<div style="display:flex;gap:7px;margin-bottom:12px"><button id="browser-back">←</button><input id="browser-url" value="aurix://welcome" style="flex:1"><button id="browser-go">Go</button></div><div id="browser-content" style="background:#f1f5fb;color:#1b2940;border-radius:10px;padding:24px;min-height:230px"><div style="font-size:30px">✦ AURIX</div><h2>Welcome to AURIX Web</h2><p>This is a local browser mockup, not an internet-connected browser.</p></div>');
-$("#browser-go",w).onclick=function(){$("#browser-content",w).innerHTML="<h2>Local preview</h2><p>This browser prototype does not fetch external websites.</p><p></p>";$("p:last-child",w).textContent="Address: "+$("#browser-url",w).value};
-$("#browser-back",w).onclick=function(){$("#browser-url",w).value="aurix://welcome";$("#browser-content",w).innerHTML="<h2>Welcome to AURIX Web</h2><p>Local mock page.</p>"};
+var w=makeWindow("browser","Web Browser","🌐",'<div style="display:flex;gap:7px;margin-bottom:12px"><button id="browser-back" title="Back to start">←</button><input id="browser-url" value="https://www.google.com" aria-label="Website address" placeholder="Enter a website or search"><button id="browser-go">Go</button></div><p id="browser-status" class="muted" style="margin:0 0 12px"></p><div id="browser-content" style="background:#f1f5fb;color:#1b2940;border-radius:10px;padding:24px;min-height:230px"><div style="font-size:30px">✦ AURIX Web</div><h2>Internet browser</h2><p>Enter a website address or search phrase, then select Go. Pages open in a new browser tab and use your existing internet connection.</p><p>Some websites block embedding or require sign-in. Your browser applies its normal security and privacy protections.</p></div>');
+var address=$("#browser-url",w),status=$("#browser-status",w),page=$("#browser-content",w);
+function updateNetwork(){status.textContent="Network: "+(navigator.onLine?"online":"offline")+" · External pages open in a new tab."}
+function navigate(){
+var value=address.value.trim();if(!value){status.textContent="Enter a website address or search phrase.";return}
+var target;
+try{
+if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)&&value.indexOf(" ")>=0){target=new URL("https://www.google.com/search?q="+encodeURIComponent(value))}
+else{var candidate=/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)?value:"https://"+value;target=new URL(candidate)}
+}catch(_){status.textContent="That address is not valid.";return}
+if(target.protocol!=="https:"&&target.protocol!=="http:"){status.textContent="Only HTTP and HTTPS websites are allowed.";return}
+if(target.username||target.password){status.textContent="Addresses containing embedded credentials are not allowed.";return}
+address.value=target.href;
+window.open(target.href,"_blank","noopener,noreferrer");
+page.textContent="Requested: "+target.href+" · If no tab opened, allow pop-ups for this preview.";
+status.textContent=navigator.onLine?"Opening website in a new tab…":"Your device appears to be offline.";
 }
+$("#browser-go",w).onclick=navigate;
+address.addEventListener("keydown",function(e){if(e.key==="Enter")navigate()});
+$("#browser-back",w).onclick=function(){address.value="https://www.google.com";page.innerHTML="<h2>AURIX Web</h2><p>Enter a website address or search phrase to open it in a new tab.</p>";updateNetwork()};
+updateNetwork();
+window.addEventListener("online",updateNetwork);
+window.addEventListener("offline",updateNetwork);
 }
 var appGrid=$("#appgrid");if(appGrid){extra.forEach(function(a){var b=document.createElement("button");b.className="apptile";b.dataset.extraApp=a[0];b.innerHTML="<span>"+a[2]+"</span><b>"+a[1]+"</b><small>Open app</small>";appGrid.appendChild(b)});appGrid.addEventListener("click",function(e){var b=e.target.closest("[data-extra-app]");if(b){openExtra(b.dataset.extraApp);$("#launcher").style.display="none"}})}
 var dock=$("#dock");if(dock){extra.forEach(function(a){if(a[0]==="calendar-app")return;var b=document.createElement("button");b.className="dockbtn";b.dataset.extraApp=a[0];b.title=a[1];b.textContent=a[2];dock.appendChild(b)});dock.addEventListener("click",function(e){var b=e.target.closest("[data-extra-app]");if(b)openExtra(b.dataset.extraApp)})}
