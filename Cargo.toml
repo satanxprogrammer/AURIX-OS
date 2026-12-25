@@ -16,7 +16,7 @@ license = "MIT"
 authors = ["AURIX OS Contributors"]
 
 [workspace.lints.rust]
-unsafe_code = "forbid"
+unsafe_code = "deny"
 
 [workspace.lints.clippy]
 all = "warn"

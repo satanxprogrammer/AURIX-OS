@@ -10,9 +10,12 @@ fn main() {
             Ok(())
         }
         "doctor" => doctor(),
+        "vgpu" => vgpu_status(),
         "config" => show_config(),
         "shell-demo" => {
-            aurix_shell::render_preview(&AurixConfig::default());
+            let mut pixels = vec![0_u32; 80 * 24];
+            aurix_shell::render_frame(80, 24, &mut pixels);
+            println!("AuriShell preview rendered: 80x24 software framebuffer.");
             Ok(())
         }
         "help" | "--help" | "-h" => {
@@ -34,8 +37,33 @@ fn doctor() -> Result<(), String> {
     println!("  Architecture: {}", env::consts::ARCH);
     println!("  Rust userspace: available");
     println!("  Config parser: available");
-    println!("  Graphical compositor: not implemented yet");
+    match aurix_vgpu::probe_vulkan() {
+        Ok(device) => println!("  Vulkan: available ({}, {})", device.name, device.device_type),
+        Err(error) => println!("  Vulkan: unavailable ({error})"),
+    }
+    println!("  Compositor: nested Smithay backend (GLES); Vulkan presentation integration pending");
     println!("  Status: development bootstrap");
+    Ok(())
+}
+
+fn vgpu_status() -> Result<(), String> {
+    println!("AURIX VGPU");
+    println!("  Detected PCI display adapters: {}", aurix_vgpu::discover_adapters().len());
+    match aurix_vgpu::probe_vulkan() {
+        Ok(device) => {
+            println!("  Backend: Vulkan logical device initialized");
+            println!("  Device: {}", device.name);
+            println!("  Type: {}", device.device_type);
+            println!("  Vendor/device: {:#06x}:{:#06x}", device.vendor_id, device.device_id);
+            println!("  Vulkan API version: {}", device.api_version);
+            println!("  Graphics queue family: {}", device.queue_family_index);
+            println!("  Rendering/presentation: not implemented yet");
+        }
+        Err(error) => {
+            println!("  Backend: software fallback");
+            println!("  Reason: {error}");
+        }
+    }
     Ok(())
 }
 
@@ -72,7 +100,8 @@ fn print_help() {
     println!("Commands:");
     println!("  version      Show version");
     println!("  doctor       Inspect the development environment");
+    println!("  vgpu         Inspect Vulkan device and fallback status");
     println!("  config       Load and display desktop configuration");
-    println!("  shell-demo   Preview the planned desktop layout");
+    println!("  shell-demo   Render a shell framebuffer preview");
     println!("  help         Show this help");
 }

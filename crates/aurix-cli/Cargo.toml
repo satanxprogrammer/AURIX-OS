@@ -12,6 +12,7 @@ path = "src/main.rs"
 aurix-core = { path = "../aurix-core" }
 aurix-config = { path = "../aurix-config" }
 aurix-shell = { path = "../aurix-shell" }
+aurix-vgpu = { path = "../aurix-vgpu" }
 
 [lints]
 workspace = true

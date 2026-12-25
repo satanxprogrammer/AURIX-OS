@@ -17,11 +17,14 @@
 ## M3 — Universal VGPU
 - [x] PCI adapter discovery and virtual-vendor classification
 - [x] DRM render-node discovery
+- [x] Runtime Vulkan loader and instance initialization
+- [x] Physical-device discovery, graphics-queue selection and logical-device creation
 - [x] Bounded software framebuffer and triangle rasterizer
 - [x] Byte-budgeted resource tracker
 - [x] Bounded shader-source cache
-- [ ] Real EGL/OpenGL or Vulkan device initialization and rendering
-- [ ] Driver-backed VRAM allocation, shader compilation cache and telemetry
+- [ ] Vulkan command submission and offscreen rendering
+- [ ] Vulkan swapchain/presentation and Wayland buffer integration
+- [ ] Driver-backed VRAM allocation, SPIR-V compilation cache and telemetry
 - [ ] Hardware/VM benchmarks
 
 ## M4 — Gaming and performance

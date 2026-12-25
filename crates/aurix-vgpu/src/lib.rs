@@ -1,8 +1,9 @@
-//! AURIX unified graphics policy, bounded software rasterizer and resource cache.
+//! AURIX unified graphics policy, Vulkan device initialization, bounded
+//! software rasterizer and resource cache.
 //!
-//! Hardware adapter discovery is implemented. Actual EGL/Vulkan device creation
-//! remains a backend integration task; a render node alone is not proof that a
-//! usable hardware context can be created.
+//! Vulkan selection is based on successful loader, physical-device, graphics
+//! queue and logical-device initialization. Actual frame rendering and display
+//! presentation remain future integration work.
 
 use std::{
     collections::HashMap,
@@ -10,6 +11,9 @@ use std::{
     hash::{Hash, Hasher},
     path::Path,
 };
+
+mod vulkan;
+pub use vulkan::{probe_vulkan, VulkanContext, VulkanDeviceInfo};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum AdapterKind { Intel, Amd, Nvidia, Virtio, Vmware, VirtualBox, Other }
@@ -23,13 +27,13 @@ pub struct Adapter {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Renderer { Hardware, Software }
+pub enum Renderer { Vulkan, Software }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct GraphicsPlan {
     pub renderer: Renderer,
     pub render_node: Option<String>,
-    pub reason: &'static str,
+    pub reason: String,
 }
 
 pub fn classify_vendor(vendor_id: u16) -> AdapterKind {
@@ -60,16 +64,26 @@ pub fn discover_adapters() -> Vec<Adapter> {
     }).collect()
 }
 
-/// Finds a DRM render node. The caller must still initialize and validate a real API context.
+/// Select Vulkan only after a real logical device can be initialized.
+/// A discovered DRM node is reported as metadata, never treated as proof of acceleration.
 pub fn select_renderer(dri_root: &Path) -> GraphicsPlan {
     let render_node = fs::read_dir(dri_root).ok().and_then(|entries| {
         entries.flatten().map(|entry| entry.path())
             .filter(|path| path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("renderD")))
             .min().map(|path| path.display().to_string())
     });
-    match render_node {
-        Some(node) => GraphicsPlan { renderer: Renderer::Hardware, render_node: Some(node), reason: "DRM render node found; initialize EGL/Vulkan before use" },
-        None => GraphicsPlan { renderer: Renderer::Software, render_node: None, reason: "No DRM render node; use bounded software rasterization" },
+
+    match VulkanContext::new() {
+        Ok(context) => GraphicsPlan {
+            renderer: Renderer::Vulkan,
+            render_node,
+            reason: format!("Vulkan logical device initialized: {}", context.info().name),
+        },
+        Err(error) => GraphicsPlan {
+            renderer: Renderer::Software,
+            render_node: None,
+            reason: format!("Vulkan unavailable; using bounded software rasterizer ({error})"),
+        },
     }
 }
 
