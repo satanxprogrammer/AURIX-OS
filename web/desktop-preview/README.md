@@ -23,7 +23,7 @@ Open the forwarded port 8080 in the Codespaces Ports panel. This is a static sit
 - AuriFiles virtual filesystem: open folders, preview and edit text files, save, search, create folders/files, rename and delete preview entries
 - AuriTerm with a safe, simulated command set (does not execute host commands)
 - Notes editor, basic calculator, month-navigation calendar and local browser mockup
-- Settings preview with light appearance and desktop icon controls
+- Settings preview with light appearance, wallpaper presets, accent colour, desktop effects, icon visibility and reduced-motion controls
 - Task Manager with illustrative metrics
 - AuriStore catalogue preview
 - Responsive layout and reduced-motion preference support
