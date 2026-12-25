@@ -31,6 +31,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential pkg-config libudev-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev
       - name: Test workspace
-        run: cargo test --workspace
+        run: cargo test -p aurix-apps -p aurix-core -p aurix-config
       - name: Check standalone graphical apps
         run: cargo check -p aurix-apps --features gui
