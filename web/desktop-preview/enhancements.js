@@ -49,9 +49,62 @@ var appGrid=$("#appgrid");if(appGrid){extra.forEach(function(a){var b=document.c
 var dock=$("#dock");if(dock){extra.forEach(function(a){if(a[0]==="calendar-app")return;var b=document.createElement("button");b.className="dockbtn";b.dataset.extraApp=a[0];b.title=a[1];b.textContent=a[2];dock.appendChild(b)});dock.addEventListener("click",function(e){var b=e.target.closest("[data-extra-app]");if(b)openExtra(b.dataset.extraApp)})}
 var icons=$("#icons");if(icons){var n=document.createElement("button");n.className="deskicon";n.dataset.extraApp="notes";n.innerHTML="<b>📝</b>Notes";icons.appendChild(n);icons.addEventListener("click",function(e){var b=e.target.closest("[data-extra-app]");if(b)openExtra(b.dataset.extraApp)})}
 document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();openExtra("notes")}});
-/* Upgrade Files preview with a local, in-memory virtual folder list. */
-var fs={"/":["Documents","Downloads","Pictures","Welcome.txt","aurix-notes.md"],"/Documents":["Project brief.txt","Ideas.txt"],"/Downloads":[],"/Pictures":[]};
-var filesObserver=new MutationObserver(function(records){records.forEach(function(rec){rec.addedNodes.forEach(function(node){if(!node.querySelector||!node.id||node.id!=="win-files")return;var w=node,body=$(".body",w);if(!body)return;var path="/";function render(){var list=$("#file-list",w);if(!list){list=document.createElement("div");list.id="file-list";body.appendChild(list)}list.innerHTML="";$("#file-path",w).textContent="Home "+(path==="/"?"":path);(fs[path]||[]).forEach(function(name){var isDir=!!fs[path+(path==="/"? "":"/")+name],row=document.createElement("div");row.className="row";row.innerHTML='<span>'+ (isDir?"📁":"📄")+'</span><b></b><span class="right">'+(isDir?"Folder":"Text file")+'</span>';$("b",row).textContent=name;row.ondblclick=function(){if(isDir){path+=(path==="/"?"":"/")+name;render()}else toast2("Previewing "+name+" (virtual file)")};list.appendChild(row)})}var oldList=$("#fileList",w);if(oldList)oldList.style.display="none";var up=$("#file-up",w)||$("#back",w),nf=$("#file-new-folder",w)||$("#newfolder",w),nt=$("#file-new-text",w),search=$("#file-search",w);if(!nt){nt=document.createElement("button");nt.textContent="＋ Text file";var toolbar=$(".toolbar",w);if(toolbar)toolbar.appendChild(nt)}if(!search){search=document.createElement("input");search.id="file-search";search.placeholder="Search";search.style.maxWidth="150px";var toolbar2=$(".toolbar",w);if(toolbar2)toolbar2.appendChild(search)}if(up)up.onclick=function(){path=path==="/"?"/":path.slice(0,path.lastIndexOf("/"))||"/";render()};if(nf)nf.onclick=function(){var name=prompt("New folder name");if(!name)return;var key=path+(path==="/"? "":"/")+name;if(fs[key])return toast2("Folder already exists");fs[key]=[];fs[path].push(name);render()};if(nt)nt.onclick=function(){var name=prompt("New text file name","New file.txt");if(!name)return;fs[path].push(name);render()};if(search)search.oninput=function(){render()};render()})})});
+/* Interactive AuriFiles virtual filesystem. All entries are local demo data. */
+var fs={
+"/":{
+"Documents":{type:"dir"},
+"Downloads":{type:"dir"},
+"Pictures":{type:"dir"},
+"Welcome.txt":{type:"file",content:"Welcome to AURIX!\\n\\nThis is the AuriFiles virtual filesystem preview.\\nYour real host files are not accessed."},
+"aurix-notes.md":{type:"file",content:"# AURIX Notes\\n\\nA lightweight, Rust-first operating system project.\\n\\nThis file exists only in the browser preview."}
+},
+"/Documents":{
+"Project brief.txt":{type:"file",content:"AURIX OS — Project Brief\\n\\nA Rust-first userspace with a lightweight desktop, native apps and a universal virtual GPU layer."},
+"Ideas.txt":{type:"file",content:"Ideas for AURIX\\n\\n• Native Wayland applications\\n• Fast startup\\n• Hardware acceleration with safe fallbacks"}
+},
+"/Downloads":{},
+"/Pictures":{}
+};
+function cleanName(value){return String(value||"").trim().replace(/[\\\\/\\x00-\\x1f]/g,"").slice(0,80)}
+function joinPath(base,name){return (base==="/"?"":base)+"/"+name}
+var filesObserver=new MutationObserver(function(records){
+records.forEach(function(rec){rec.addedNodes.forEach(function(node){
+if(!node.querySelector||node.id!=="win-files")return;
+var w=node,body=$(".body",w);if(!body||w.dataset.filesReady)return;w.dataset.filesReady="1";
+var path="/",selected="";
+body.innerHTML='<div class="toolbar" style="flex-wrap:wrap"><button id="file-up">← Back</button><button id="file-new-folder">＋ Folder</button><button id="file-new-text">＋ Text file</button><input id="file-search" class="search" style="flex:1;min-width:120px;margin:0" placeholder="Search this folder…"></div><div id="file-path" class="muted" style="margin:4px 0 12px">Home</div><div id="file-list"></div><div id="file-preview" style="display:none;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b id="file-preview-name"></b><button id="file-preview-close">Close</button></div><pre id="file-preview-text" style="white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace"></pre></div><p class="muted" style="margin-top:14px">Virtual demo filesystem · changes reset when this page reloads.</p>';
+var list=$("#file-list",w),crumb=$("#file-path",w),search=$("#file-search",w),preview=$("#file-preview",w);
+function render(){
+crumb.textContent="Home"+(path==="/"?"":path);
+var entries=fs[path]||{},q=search.value.trim().toLowerCase();
+list.innerHTML="";
+var names=Object.keys(entries).filter(function(name){return name.toLowerCase().includes(q)}).sort(function(a,b){var ad=entries[a].type==="dir",bd=entries[b].type==="dir";return ad===bd?a.localeCompare(b):ad?-1:1});
+if(!names.length){var empty=document.createElement("p");empty.className="muted";empty.textContent=q?"No matching items.":"This folder is empty.";list.appendChild(empty)}
+names.forEach(function(name){
+var item=entries[name],button=document.createElement("button");button.type="button";button.className="row";button.style.width="100%";button.style.textAlign="left";button.style.borderRadius="0";button.style.background=selected===name?"#91a3ff22":"transparent";button.dataset.fileName=name;
+var glyph=document.createElement("span");glyph.textContent=item.type==="dir"?"📁":"📄";
+var label=document.createElement("b");label.textContent=name;
+var meta=document.createElement("span");meta.className="right";meta.textContent=item.type==="dir"?"Folder":"Text file";
+button.appendChild(glyph);button.appendChild(label);button.appendChild(meta);
+button.addEventListener("click",function(){
+selected=name;
+if(item.type==="dir"){path=joinPath(path,name);selected="";preview.style.display="none";search.value="";render();return}
+$("#file-preview-name",w).textContent=name;
+$("#file-preview-text",w).textContent=item.content||"";
+preview.style.display="block";
+renderSelection();
+});
+list.appendChild(button);
+});
+}
+function renderSelection(){list.querySelectorAll("[data-file-name]").forEach(function(el){el.style.background=el.dataset.fileName===selected?"#91a3ff22":"transparent"})}
+$("#file-up",w).onclick=function(){if(path==="/"){toast2("Already at Home");return}path=path.slice(0,path.lastIndexOf("/"))||"/";selected="";preview.style.display="none";search.value="";render()};
+$("#file-new-folder",w).onclick=function(){var name=cleanName(prompt("Folder name"));if(!name)return;var entries=fs[path];if(Object.prototype.hasOwnProperty.call(entries,name)){toast2("An item with that name already exists");return}entries[name]={type:"dir"};fs[joinPath(path,name)]={};render();toast2("Folder created")};
+$("#file-new-text",w).onclick=function(){var name=cleanName(prompt("Text file name","New file.txt"));if(!name)return;var entries=fs[path];if(Object.prototype.hasOwnProperty.call(entries,name)){toast2("An item with that name already exists");return}entries[name]={type:"file",content:""};render();$("#file-preview-name",w).textContent=name;$("#file-preview-text",w).textContent="";preview.style.display="block";toast2("Text file created")};
+$("#file-preview-close",w).onclick=function(){preview.style.display="none";selected="";render()};
+search.addEventListener("input",render);
+render();
+})})});
 var winRoot=$("#windows");if(winRoot)filesObserver.observe(winRoot,{childList:true});
 /* Add a workspace selector and notification toast entry point. */
 var topRight=$("#topbar .top-right");if(topRight){var notify=document.createElement("button");notify.className="topbtn";notify.title="Notifications";notify.textContent="♧";notify.onclick=function(){toast2("You're all caught up")};topRight.insertBefore(notify,topRight.firstChild)}
