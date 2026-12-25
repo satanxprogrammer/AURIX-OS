@@ -152,4 +152,9 @@ if(e.altKey&&e.key==="Tab"){e.preventDefault();var wins=$$(".window").filter(fun
 });
 /* Keep windows within the visible work area when the viewport changes. */
 window.addEventListener("resize",function(){$$(".window").forEach(function(w){if(w.classList.contains("max"))return;var r=w.getBoundingClientRect();if(r.right>innerWidth)w.style.left=(innerWidth-r.width/2-8)+"px";if(r.bottom>innerHeight)w.style.top=(innerHeight-r.height/2-65)+"px"})});
+var networkBadge=$("#network-state");
+function refreshNetworkBadge(){if(networkBadge)networkBadge.textContent=navigator.onLine?"Online":"Offline"}
+refreshNetworkBadge();
+window.addEventListener("online",refreshNetworkBadge);
+window.addEventListener("offline",refreshNetworkBadge);
 })();
