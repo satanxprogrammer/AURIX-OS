@@ -1,0 +1,30 @@
+name: AURIX desktop preview checks
+
+on:
+  pull_request:
+    paths:
+      - "web/desktop-preview/**"
+      - ".github/workflows/desktop-preview.yml"
+  push:
+    branches:
+      - "desktop/browser-preview"
+    paths:
+      - "web/desktop-preview/**"
+      - ".github/workflows/desktop-preview.yml"
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check preview JavaScript syntax
+        run: |
+          node --check web/desktop-preview/enhancements.js
+          node --check <(sed -n '/<script>/,/<\/script>/p' web/desktop-preview/index.html | sed '1d;$d')
+      - name: Verify preview entry points
+        run: |
+          grep -q 'src="enhancements.js"' web/desktop-preview/index.html
+          test -s web/desktop-preview/README.md
