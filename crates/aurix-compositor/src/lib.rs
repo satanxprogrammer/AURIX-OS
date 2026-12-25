@@ -3,6 +3,9 @@
 //! The Winit backend runs inside an existing desktop session, making it the
 //! safer development target before direct DRM/KMS support is attempted.
 
+#[cfg(feature = "smithay-winit")]
+pub mod runtime;
+
 /// Backend selected for local development.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Backend {
