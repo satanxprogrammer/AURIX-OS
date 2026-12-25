@@ -1,39 +1,63 @@
 # AuriCompositor development
 
-AuriCompositor is the planned Wayland compositor for AURIX. It is a separate
-process from AuriShell: the compositor owns Wayland clients, input focus,
-outputs, and window placement; AuriShell will be an ordinary Wayland client.
+AuriCompositor is AURIX's Wayland compositor. The first runnable backend is
+**nested Winit**: it opens as a window inside an existing desktop session.
+It is intended for development and virtual-machine testing, not as a
+replacement for the host desktop session.
 
-## Current state
+## Implemented in this milestone
 
-- Smithay is pinned to **0.7.1** in the compositor crate manifest.
-- Smithay is optional so the rest of the Rust workspace can be developed
-  without installing graphics-system development packages.
-- The smithay-winit feature selects Smithay's nested Winit, OpenGL renderer,
-  and Wayland frontend feature set.
-- The compositor binary currently reports build configuration only. It does
-  **not** start a Wayland display server, render windows, or handle input.
+- Smithay is pinned to **0.7.1**.
+- A Wayland server socket named `wayland-aurix` is created.
+- The compositor advertises the core compositor, shared-memory, seat, and
+  xdg-shell protocols.
+- New xdg toplevels are configured and rendered through Smithay's GLES path.
+- Keyboard events are forwarded to the focused Wayland surface.
+- Pointer motion is observed and can assign initial keyboard focus. Full
+  pointer motion/button routing and cursor handling remain future work.
+- Frame callbacks are completed after rendering.
 
-## Build
+## Build prerequisites
 
-Check the platform-independent bootstrap:
+On Ubuntu/Debian, install the development libraries needed by the nested
+Winit/OpenGL stack:
+
+    sudo apt install build-essential pkg-config libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev libxkbcommon-x11-dev
+
+Then build and test:
 
     cargo check -p aurix-compositor
     cargo test -p aurix-compositor
-    cargo run -p aurix-compositor
-
-Resolve and compile the optional Smithay development backend:
-
     cargo check -p aurix-compositor --features smithay-winit
+    cargo run -p aurix-compositor --features smithay-winit
 
-The optional backend may require native system libraries for graphics and
-window-system integration. A successful dependency check is not a substitute
-for testing in a Linux graphical session.
+The feature-enabled build needs a graphical Linux session (Wayland or X11).
+This environment has not yet been built or runtime-tested, so treat the first
+compile as an integration check and report any compiler diagnostics before
+adding more features.
 
-## Next implementation steps
+## Connect a test client
 
-1. Implement the Smithay display, compositor, seat, and xdg-shell state.
-2. Add a nested Winit event loop and a basic surface renderer.
-3. Add keyboard and pointer handling with safe focus rules.
-4. Add DRM/KMS and session/input integration after the nested backend works.
-5. Test with a small Wayland client in a disposable development VM.
+Keep the compositor running. In a second terminal on the same machine:
+
+    WAYLAND_DISPLAY=wayland-aurix wayland-info
+
+A graphical test client can be launched from that same terminal with the
+same environment variable. Do not point ordinary desktop applications at
+this experimental socket unless you intend to test them.
+
+## Current limitations
+
+- This is a nested compositor, not a bootable desktop session.
+- DRM/KMS, libinput, session management, multi-output support, pointer
+  forwarding, clipboard/data-device support, and shell UI are not implemented.
+- The host desktop remains responsible for the physical display and input
+  devices.
+
+## Next steps
+
+1. Compile the Smithay feature on Linux and fix any version-specific API
+   differences found by the compiler.
+2. Add full pointer routing, cursor rendering, and keyboard focus policy.
+3. Add a minimal AuriShell Wayland client.
+4. Add DRM/KMS only after the nested backend is stable.

@@ -9,12 +9,13 @@
 
 ## M1 — Native graphical foundation
 - [x] Select and pin Smithay 0.7.1
-- [x] Add the aurix-compositor workspace crate and binary scaffold
-- [x] Document the optional nested Winit backend feature
-- [ ] Implement a minimal Wayland compositor event loop
-- [ ] Add rendering, keyboard, and pointer handling
-- [ ] Add DRM/KMS and input backends
-- [ ] Launch and verify a test Wayland client
+- [x] Add the aurix-compositor workspace crate
+- [x] Implement a nested Winit Wayland server/event loop
+- [x] Add xdg-shell toplevel creation and GLES surface rendering
+- [x] Forward keyboard events to the focused surface
+- [ ] Full pointer motion/button routing and cursor rendering
+- [ ] DRM/KMS and physical input backends
+- [ ] Launch and verify a test Wayland client on Linux
 - [ ] Add a reproducible development VM image
 
 ## M2 — AuriShell
