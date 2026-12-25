@@ -203,7 +203,7 @@ fn text(p: &mut [u32], w: u32, h: u32, x: u32, y: u32, value: &str, color: u32) 
         if let Some(glyph) = glyph {
             for (gy, bits) in glyph.iter().enumerate() {
                 for gx in 0..8 {
-                    if bits & (1 << gx) != 0 {
+                    if *bits & (1 << gx) != 0 {
                         let px = cursor + gx;
                         let py = y + gy as u32;
                         if px < w && py < h { p[py as usize * w as usize + px as usize] = color; }
