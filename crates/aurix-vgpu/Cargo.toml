@@ -1,0 +1,11 @@
+[package]
+name = "aurix-vgpu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "AURIX unified graphics adapter discovery and backend policy"
+
+[dependencies]
+
+[lints]
+workspace = true

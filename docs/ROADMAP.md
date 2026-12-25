@@ -19,25 +19,36 @@
 - [ ] Add a reproducible development VM image
 
 ## M2 — AuriShell
-- [ ] Build a graphical shell client
-- [ ] Top bar, dock, launcher, and control center
+- [x] Add a minimal CPU-framebuffer shell prototype
+- [x] Add an optional Winit/softbuffer GUI entry point
+- [ ] Convert shell to a Wayland layer-shell surface
+- [ ] Top bar, dock, launcher, and control center interactions
 - [ ] Notifications and status items
 - [ ] Theme tokens, typography, and icon system
 
-## M3 — Desktop integration
+## M3 — Universal VGPU
+- [x] Add Linux PCI display-adapter discovery
+- [x] Classify common physical and virtual GPU vendors
+- [x] Detect DRM render nodes and select a backend policy
+- [ ] Initialize EGL/OpenGL and Vulkan backends
+- [ ] Implement bounded software rasterizer
+- [ ] Add buffer pooling, shader cache, and telemetry
+- [ ] Benchmark real hardware and virtual machines
+
+## M4 — Desktop integration
 - [ ] Session manager integration
 - [ ] Settings daemon and IPC protocol
 - [ ] Audio/network status integrations
 - [ ] Accessibility and keyboard navigation
 
-## M4 — First-party applications
+## M5 — First-party applications
 - [ ] AuriFiles
 - [ ] AuriTerm
 - [ ] AuriSettings
 - [ ] AuriTask
 - [ ] AuriStore
 
-## M5 — Distribution
+## M6 — Distribution
 - [ ] Choose a Linux base distribution
 - [ ] Package AURIX components
 - [ ] Installer and recovery environment

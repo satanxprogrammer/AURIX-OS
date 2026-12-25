@@ -6,6 +6,7 @@ members = [
   "crates/aurix-cli",
   "crates/aurix-shell",
   "crates/aurix-compositor",
+  "crates/aurix-vgpu",
 ]
 
 [workspace.package]
