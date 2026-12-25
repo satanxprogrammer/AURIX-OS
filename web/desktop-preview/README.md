@@ -13,23 +13,23 @@ python3 -m http.server 8080
 
 Open the forwarded port 8080 in the Codespaces Ports panel. This is a static site: no npm install, bundler, or build step is required.
 
-## Preview 0.2 UI
+## Preview 0.3 UI
 
 - Desktop wallpaper, shortcuts, top status bar, live clock and dock
-- Searchable application launcher and keyboard shortcut (Ctrl/Cmd + Space)
-- Control Centre with preview toggles, brightness and volume sliders
-- Calendar popover and notifications toast
-- Desktop context menu
-- Draggable, focusable, minimizable, maximizable and closable windows
-- AuriFiles with virtual folders and file browsing
+- Searchable application launcher and Ctrl/Cmd + Space shortcut
+- Control Centre with simulated Wi-Fi, Bluetooth, sound and focus toggles, brightness and volume sliders
+- Draggable, focusable, minimizable, maximizable, resizable and closable app windows
+- Desktop right-click context menu and Alt+Tab window switching
+- AuriFiles virtual filesystem: open folders, preview and edit text files, save, search, create folders/files, rename and delete preview entries
 - AuriTerm with a safe, simulated command set (does not execute host commands)
-- Notes editor, basic calculator, calendar and browser mockup
-- Settings preview, theme switch, accent and wallpaper concepts
+- Notes editor, basic calculator, month-navigation calendar and local browser mockup
+- Settings preview with light appearance and desktop icon controls
 - Task Manager with illustrative metrics
 - AuriStore catalogue preview
+- Responsive layout and reduced-motion preference support
 
 ## Architecture boundary
 
-This is a frontend prototype. It does not read host files, execute commands, inspect real processes, control hardware, browse the live internet, or install packages. File operations and app data are in-memory demo data and reset on reload. The native Rust aurix-shell and aurix-compositor remain separate and are not replaced by this page.
+This is a frontend prototype. It does not read host files, execute commands, inspect real processes, control hardware, browse the live internet, or install packages. AuriFiles changes and Notes content are held in browser memory and reset on reload. The native Rust aurix-shell and aurix-compositor remain separate and are not replaced by this page.
 
-Controls that are not connected to real services are explicitly preview-only.
+Controls that are not connected to real services are explicitly preview-only. The calculator and calendar operate locally in the page; the browser app is a mockup and does not fetch external websites.
