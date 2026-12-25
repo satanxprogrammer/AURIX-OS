@@ -31,8 +31,16 @@
 - [ ] Low-overhead gaming session profile and frame-time telemetry
 - [ ] Minecraft Java profiling on supported hardware; no unsupported FPS promises
 
-## M5 — First-party applications
-- [ ] AuriFiles, AuriTerm, AuriSettings, AuriTask and AuriStore
+## M5 — First-party applications (independent of AuriShell)
+- [x] Shared app services: filesystem listing, Linux process/memory snapshot, settings load/save, direct program execution API
+- [x] Lightweight app-page framebuffer renderer and offline app catalogue
+- [x] Initial AuriFiles, AuriTask and AuriStore CLI entry points
+- [ ] Interactive native window/event loop and complete graphical app navigation
+- [ ] AuriFiles file operations, previews, search and permissions UI
+- [ ] AuriTerm interactive terminal, PTY, scrollback and input handling
+- [ ] AuriSettings graphical controls, validation and live apply
+- [ ] AuriTask sorting, refresh, process details and safe process controls
+- [ ] AuriStore repository metadata, package install/remove, updates and signatures
 
 ## M6 — Distribution
 - [ ] Base distribution, packages, installer, recovery and signed updates
