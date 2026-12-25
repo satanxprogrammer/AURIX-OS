@@ -41,4 +41,4 @@ document.getElementById("search").addEventListener("input",function(){var q=this
 document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key===" "){e.preventDefault();panel("launcher","quick")}if(e.key==="Escape"){document.getElementById("launcher").style.display="none";document.getElementById("quick").style.display="none"}});
 function clock(){document.getElementById("clock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}clock();setInterval(clock,1000);
 })();
-</script></body></html>
+</script><script src="enhancements.js"></script></body></html>
