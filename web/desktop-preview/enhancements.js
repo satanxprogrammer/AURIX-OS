@@ -72,7 +72,7 @@ records.forEach(function(rec){rec.addedNodes.forEach(function(node){
 if(!node.querySelector||node.id!=="win-files")return;
 var w=node,body=$(".body",w);if(!body||w.dataset.filesReady)return;w.dataset.filesReady="1";
 var path="/",selected="";
-body.innerHTML='<div class="toolbar" style="flex-wrap:wrap"><button id="file-up">← Back</button><button id="file-new-folder">＋ Folder</button><button id="file-new-text">＋ Text file</button><input id="file-search" class="search" style="flex:1;min-width:120px;margin:0" placeholder="Search this folder…"></div><div id="file-path" class="muted" style="margin:4px 0 12px">Home</div><div id="file-list"></div><div id="file-preview" style="display:none;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b id="file-preview-name"></b><button id="file-preview-close">Close</button></div><pre id="file-preview-text" style="white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace"></pre></div><p class="muted" style="margin-top:14px">Virtual demo filesystem · changes reset when this page reloads.</p>';
+body.innerHTML='<div class="toolbar" style="flex-wrap:wrap"><button id="file-up">← Back</button><button id="file-new-folder">＋ Folder</button><button id="file-new-text">＋ Text file</button><input id="file-search" class="search" style="flex:1;min-width:120px;margin:0" placeholder="Search this folder…"></div><div id="file-path" class="muted" style="margin:4px 0 12px">Home</div><div id="file-list"></div><div id="file-preview" style="display:none;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b id="file-preview-name"></b><div class="toolbar"><button id="file-rename">Rename</button><button id="file-delete">Delete</button><button id="file-preview-close">Close</button></div></div><textarea id="file-preview-text" style="width:100%;min-height:190px;margin-top:10px;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 ui-monospace,monospace;background:#080e1d;color:inherit;border:1px solid var(--line);border-radius:8px;padding:12px"></textarea><div style="display:flex;justify-content:flex-end;margin-top:8px"><button id="file-save">Save changes</button></div></div><p class="muted" style="margin-top:14px">Virtual demo filesystem · changes reset when this page reloads.</p>';
 var list=$("#file-list",w),crumb=$("#file-path",w),search=$("#file-search",w),preview=$("#file-preview",w);
 function render(){
 crumb.textContent="Home"+(path==="/"?"":path);
@@ -90,7 +90,7 @@ button.addEventListener("click",function(){
 selected=name;
 if(item.type==="dir"){path=joinPath(path,name);selected="";preview.style.display="none";search.value="";render();return}
 $("#file-preview-name",w).textContent=name;
-$("#file-preview-text",w).textContent=item.content||"";
+$("#file-preview-text",w).value=item.content||"";
 preview.style.display="block";
 renderSelection();
 });
@@ -100,12 +100,36 @@ list.appendChild(button);
 function renderSelection(){list.querySelectorAll("[data-file-name]").forEach(function(el){el.style.background=el.dataset.fileName===selected?"#91a3ff22":"transparent"})}
 $("#file-up",w).onclick=function(){if(path==="/"){toast2("Already at Home");return}path=path.slice(0,path.lastIndexOf("/"))||"/";selected="";preview.style.display="none";search.value="";render()};
 $("#file-new-folder",w).onclick=function(){var name=cleanName(prompt("Folder name"));if(!name)return;var entries=fs[path];if(Object.prototype.hasOwnProperty.call(entries,name)){toast2("An item with that name already exists");return}entries[name]={type:"dir"};fs[joinPath(path,name)]={};render();toast2("Folder created")};
-$("#file-new-text",w).onclick=function(){var name=cleanName(prompt("Text file name","New file.txt"));if(!name)return;var entries=fs[path];if(Object.prototype.hasOwnProperty.call(entries,name)){toast2("An item with that name already exists");return}entries[name]={type:"file",content:""};render();$("#file-preview-name",w).textContent=name;$("#file-preview-text",w).textContent="";preview.style.display="block";toast2("Text file created")};
+$("#file-new-text",w).onclick=function(){var name=cleanName(prompt("Text file name","New file.txt"));if(!name)return;var entries=fs[path];if(Object.prototype.hasOwnProperty.call(entries,name)){toast2("An item with that name already exists");return}entries[name]={type:"file",content:""};render();$("#file-preview-name",w).textContent=name;$("#file-preview-text",w).value="";selected=name;preview.style.display="block";toast2("Text file created")};
 $("#file-preview-close",w).onclick=function(){preview.style.display="none";selected="";render()};
+$("#file-save",w).onclick=function(){if(!selected||!fs[path][selected]||fs[path][selected].type!=="file")return;fs[path][selected].content=$("#file-preview-text",w).value;toast2("File saved in preview")};
+$("#file-rename",w).onclick=function(){if(!selected)return;var name=cleanName(prompt("New name",selected));if(!name||name===selected)return;var entries=fs[path];if(Object.prototype.hasOwnProperty.call(entries,name)){toast2("An item with that name already exists");return}entries[name]=entries[selected];delete entries[selected];if(entries[name].type==="dir"){fs[joinPath(path,name)]=fs[joinPath(path,selected)]||{};delete fs[joinPath(path,selected)]}selected=name;$("#file-preview-name",w).textContent=name;render();toast2("Renamed")};
+$("#file-delete",w).onclick=function(){if(!selected)return;var name=selected;if(!confirm("Delete "+name+" from this preview?"))return;var item=fs[path][name];if(item&&item.type==="dir"&&Object.keys(fs[joinPath(path,name)]||{}).length){toast2("Folder must be empty before deleting");return}delete fs[path][name];if(item&&item.type==="dir")delete fs[joinPath(path,name)];selected="";preview.style.display="none";render();toast2("Deleted from preview")};
 search.addEventListener("input",render);
 render();
 })})});
 var winRoot=$("#windows");if(winRoot)filesObserver.observe(winRoot,{childList:true});
 /* Add a workspace selector and notification toast entry point. */
 var topRight=$("#topbar .top-right");if(topRight){var notify=document.createElement("button");notify.className="topbtn";notify.title="Notifications";notify.textContent="♧";notify.onclick=function(){toast2("You're all caught up")};topRight.insertBefore(notify,topRight.firstChild)}
+
+/* Desktop interaction polish: context menu, window focus, shortcuts and live sliders. */
+var desktop=$("#desktop");
+if(desktop){
+var menu=document.createElement("div");menu.id="desktop-menu";menu.style.cssText="display:none;position:absolute;z-index:1600;min-width:190px;padding:7px;border:1px solid var(--line);border-radius:12px;background:var(--glass);backdrop-filter:blur(24px);box-shadow:0 15px 45px #0008";
+menu.innerHTML='<button data-menu="launcher" style="display:block;width:100%;text-align:left">Applications</button><button data-menu="files" style="display:block;width:100%;text-align:left">Open Home</button><button data-menu="settings" style="display:block;width:100%;text-align:left">Display settings</button><button data-menu="refresh" style="display:block;width:100%;text-align:left">Refresh desktop</button>';
+desktop.appendChild(menu);
+function hideMenu(){menu.style.display="none"}
+desktop.addEventListener("contextmenu",function(e){if(e.target.closest(".window,.panel,#dock,#top"))return;e.preventDefault();menu.style.display="block";menu.style.left=Math.min(e.clientX,innerWidth-205)+"px";menu.style.top=Math.min(e.clientY,innerHeight-185)+"px"});
+menu.addEventListener("click",function(e){var b=e.target.closest("[data-menu]");if(!b)return;hideMenu();if(b.dataset.menu==="launcher")$("#appsBtn").click();else if(b.dataset.menu==="files")openApp("files");else if(b.dataset.menu==="settings")openApp("settings");else{toast2("Desktop refreshed")}});
+document.addEventListener("pointerdown",function(e){if(!menu.contains(e.target))hideMenu()});
+}
+$$(".qtoggle").forEach(function(b){b.addEventListener("click",function(){var small=$("small",b);if(small)small.textContent=b.classList.contains("on")?"Enabled · Preview":"Disabled · Preview"})});
+var sliders=$$("#quick input[type=range]");
+sliders.forEach(function(slider){var label=slider.previousElementSibling;if(label){var base=label.textContent;var update=function(){label.textContent=base+": "+slider.value+"%"};slider.addEventListener("input",update);update()}});
+document.addEventListener("keydown",function(e){
+if(e.key==="F2"&&document.activeElement.tagName!=="INPUT"&&document.activeElement.tagName!=="TEXTAREA"){var active=$$(".window").filter(function(w){return !w.classList.contains("hidden")}).pop();if(active&&active.id==="win-files")$("#file-new-text",active)?.click()}
+if(e.altKey&&e.key==="Tab"){e.preventDefault();var wins=$$(".window").filter(function(w){return !w.classList.contains("hidden")});if(wins.length){var current=wins.reduce(function(a,b){return Number(a.style.zIndex||0)>Number(b.style.zIndex||0)?a:b});current.style.zIndex=++z;toast2("Switched to "+(current.querySelector(".wtitle")?.textContent||"window"))}}
+});
+/* Keep windows within the visible work area when the viewport changes. */
+window.addEventListener("resize",function(){$$(".window").forEach(function(w){if(w.classList.contains("max"))return;var r=w.getBoundingClientRect();if(r.right>innerWidth)w.style.left=(innerWidth-r.width/2-8)+"px";if(r.bottom>innerHeight)w.style.top=(innerHeight-r.height/2-65)+"px"})});
 })();
