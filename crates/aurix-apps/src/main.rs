@@ -168,15 +168,19 @@ impl AppState {
 
     fn lines(&mut self) -> Vec<String> {
         match self.page {
-            AppPage::Home => vec![
-                ">  AuriFiles     Browse folders and preview text files".into(),
-                "   AuriTerm      Run programs with arguments".into(),
-                "   AuriSettings  Change desktop preferences".into(),
-                "   AuriTask      Inspect processes and memory".into(),
-                "   AuriStore     Browse the built-in app catalogue".into(),
-                String::new(),
-                "Use Up/Down and Enter, or press 1–5.".into(),
-            ],
+            AppPage::Home => {
+                let apps = [
+                    "AuriFiles     Browse folders and preview text files",
+                    "AuriTerm      Run programs with arguments",
+                    "AuriSettings  Change desktop preferences",
+                    "AuriTask      Inspect processes and memory",
+                    "AuriStore     Browse the built-in app catalogue",
+                ];
+                let mut rows = apps.iter().enumerate().map(|(i, label)| format!("{} {}", if i == self.selected { ">" } else { " " }, label)).collect::<Vec<_>>();
+                rows.push(String::new());
+                rows.push("Use Up/Down and Enter, number keys 1–5, or click an app.".into());
+                rows
+            },
             AppPage::Files => {
                 if let Some(lines) = &self.preview {
                     let mut result = vec!["FILE PREVIEW (UTF-8 text, first 80 lines)".into()];
@@ -242,7 +246,7 @@ impl AppState {
                 let index = row - 2;
                 if index < self.files.len() { self.selected = index; self.activate(); }
             }
-            AppPage::Settings if row < 5 => { self.selected = row; self.activate(); }
+            AppPage::Settings if row < 5 => { self.selected = row; }
             _ => {}
         }
     }
