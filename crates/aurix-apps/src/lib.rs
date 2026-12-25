@@ -1,7 +1,7 @@
 //! Shared services and lightweight UI primitives for standalone AURIX applications.
 //! This crate is deliberately independent of AuriShell.
 
-use aurix_core::{AurixConfig, LayoutMode};
+use aurix_core::AurixConfig;
 use font8x8::{UnicodeFonts, BASIC_FONTS};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -243,6 +243,7 @@ fn text(p: &mut [u32], w: u32, h: u32, x: u32, y: u32, value: &str, color: u32) 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use aurix_core::LayoutMode;
     #[test]
     fn app_ui_renders_inside_framebuffer() {
         let mut pixels = vec![0; 640 * 400];
