@@ -1,9 +1,9 @@
-use aurix_apps::{
-    default_settings, list_directory, load_settings, render_app_lines, run_program,
-    save_settings, system_snapshot, AppPage, FileEntry, STORE_CATALOG,
-};
+use aurix_apps::{list_directory, system_snapshot, STORE_CATALOG};
+#[cfg(feature = "gui")]
+use aurix_apps::{default_settings, load_settings, render_app_lines, run_program, save_settings, AppPage, FileEntry};
+#[cfg(feature = "gui")]
 use aurix_core::{AurixConfig, LayoutMode};
-use std::{env, path::{Path, PathBuf}, process};
+use std::{env, path::PathBuf, process};
 
 fn main() {
     let mut args = env::args().skip(1);
@@ -368,9 +368,4 @@ fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
         }
     })?;
     Ok(())
-}
-
-#[cfg(not(feature = "gui"))]
-fn _gui_build_hint() {
-    let _ = Path::new(".");
 }
