@@ -233,6 +233,20 @@ impl AppState {
         }
     }
 
+    fn click_at(&mut self, y: f64) {
+        if y < 120.0 { return; }
+        let row = ((y - 120.0) / 19.0) as usize;
+        match self.page {
+            AppPage::Home if row < 5 => { self.selected = row; self.activate(); }
+            AppPage::Files if self.preview.is_none() && row >= 2 => {
+                let index = row - 2;
+                if index < self.files.len() { self.selected = index; self.activate(); }
+            }
+            AppPage::Settings if row < 5 => { self.selected = row; self.activate(); }
+            _ => {}
+        }
+    }
+
     fn handle_key(&mut self, key: winit::keyboard::KeyCode, text: Option<&str>) {
         use winit::keyboard::KeyCode as K;
         match key {
@@ -288,7 +302,7 @@ fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
     use std::num::NonZeroU32;
     use std::sync::Arc;
     use winit::{
-        event::{ElementState, Event, WindowEvent},
+        event::{ElementState, Event, MouseButton, WindowEvent},
         event_loop::{ControlFlow, EventLoop},
         keyboard::PhysicalKey,
         window::Window,
@@ -304,6 +318,7 @@ fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
     let context = softbuffer::Context::new(window.clone())?;
     let mut surface = softbuffer::Surface::new(&context, window.clone())?;
     let mut state = AppState::new();
+    let mut cursor_y = 0.0_f64;
     window.request_redraw();
 
     event_loop.run(move |event, target| {
@@ -320,6 +335,13 @@ fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
                 if let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) {
                     if surface.resize(w, h).is_ok() { window.request_redraw(); }
                 }
+            }
+            Event::WindowEvent { event: WindowEvent::CursorMoved { position, .. }, .. } => {
+                cursor_y = position.y;
+            }
+            Event::WindowEvent { event: WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. }, .. } => {
+                state.click_at(cursor_y);
+                window.request_redraw();
             }
             Event::WindowEvent { event: WindowEvent::KeyboardInput { event, .. }, .. } if event.state == ElementState::Pressed => {
                 if let PhysicalKey::Code(key) = event.physical_key {
