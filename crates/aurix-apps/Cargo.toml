@@ -1,0 +1,18 @@
+[package]
+name = "aurix-apps"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Standalone AURIX first-party applications and lightweight UI primitives"
+
+[[bin]]
+name = "aurix-apps"
+path = "src/main.rs"
+
+[dependencies]
+aurix-core = { path = "../aurix-core" }
+aurix-config = { path = "../aurix-config" }
+font8x8 = "0.3"
+
+[lints]
+workspace = true
