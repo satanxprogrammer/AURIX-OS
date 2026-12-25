@@ -1,33 +1,31 @@
 # AURIX Universal VGPU
 
-The `aurix-vgpu` crate is the common graphics discovery and backend-policy
-layer for AURIX desktop components and applications.
+The VGPU crate is the common graphics policy and resource layer for AURIX.
 
-## Current implementation
+## Implemented foundation
 
-- Reads Linux PCI display-class devices from sysfs.
-- Classifies Intel, AMD, NVIDIA, VirtIO, VMware, and VirtualBox vendor IDs.
-- Detects DRM render nodes under `/dev/dri`.
-- Selects a hardware-renderer plan when a render node exists and a software
-  fallback plan otherwise.
-- Has no third-party dependencies.
+- Linux PCI display-class adapter discovery and common vendor classification.
+- DRM render-node detection.
+- Bounded RGBA software surfaces, clipped rectangle drawing and integer triangle rasterization.
+- Byte-budgeted resource allocation tracker.
+- Bounded shader-source cache with duplicate detection and FIFO eviction.
 
-## Not implemented yet
+## Hardware backend status
 
-This is not a virtual GPU, driver, shader compiler, Vulkan/OpenGL implementation,
-or performance accelerator yet. A detected render node still needs a real
-backend (for example, EGL/OpenGL or Vulkan), device initialization, capability
-queries, and resource management. Virtual adapters are detected only when the
-hypervisor exposes them to Linux through PCI/sysfs.
+A DRM render node is only a candidate device. A production hardware backend must
+open it, initialize EGL/OpenGL or Vulkan, query capabilities, compile shaders,
+and handle device loss. That backend initialization is not yet implemented.
+The shader cache currently caches source strings, not compiled GPU binaries.
+The memory budget currently tracks allocations in AURIX; it does not allocate
+or evict driver-owned VRAM objects.
 
-## Performance strategy
+## Performance approach
 
-- Keep compositor and shell effects disabled by default.
-- Prefer direct GPU rendering and avoid unnecessary CPU/GPU copies.
-- Reuse buffers and cache compiled shaders in future hardware backends.
-- Cap software-renderer resolution and use simple raster operations.
-- Expose frame-time and memory telemetry before making FPS claims.
+- Prefer a validated hardware backend; never infer acceleration from vendor ID alone.
+- Avoid CPU/GPU readbacks and redundant buffer copies.
+- Reuse bounded buffers and cache shader compilation results once a real backend exists.
+- Keep the software path simple and cap render dimensions under memory pressure.
+- Record frame time, render path, and memory usage before making FPS claims.
 
-100+ FPS is a workload- and hardware-dependent target, not a guarantee. Minecraft
-Java Edition has its own JVM, memory, CPU, and graphics requirements; 512 MB
-total system RAM is not a realistic supported target for a modern Java client.
+Minecraft Java Edition needs a suitable JVM, game memory, CPU and graphics stack.
+The OS cannot make a 512 MB machine run a modern Java game at 100 FPS.

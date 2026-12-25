@@ -1,24 +1,22 @@
 # AuriShell
 
-AuriShell is the separate graphical shell client for AURIX. The first prototype
-uses a small CPU-painted framebuffer and a simple window, keeping effects and
-background work intentionally minimal.
+AuriShell is a separate graphical Wayland client. The shell prototype draws a
+minimal desktop background, top panel and dock without blur, shadows, or
+continuous animation. It sleeps between events and redraws only on demand.
 
-## Run
+## Run inside the AURIX nested compositor
+
+On a Linux desktop with the native build dependencies installed:
 
 ```sh
-cargo run -p aurix-shell --features gui
+chmod +x scripts/aurix-dev-session.sh
+./scripts/aurix-dev-session.sh
 ```
 
-The current prototype draws the desktop background, top panel, and dock. It is
-an ordinary Wayland/X11 window, not yet a layer-shell surface attached to
-AuriCompositor. It has no launcher actions, status integrations, text rendering,
-or window-management IPC yet.
+The script builds and starts AuriCompositor, then starts AuriShell with
+`WAYLAND_DISPLAY=wayland-aurix`, so the shell window is hosted by the AURIX
+nested compositor rather than the host desktop.
 
-## Low-memory rules
-
-- No blur, shadows, transparency effects, or continuous animation.
-- Redraw on demand and sleep while idle.
-- Keep shell state small and avoid background polling.
-- Use bounded buffers and release surfaces on resize.
-- Prefer hardware composition when a real backend is available.
+This is a development integration, not yet a layer-shell desktop surface:
+AuriShell is still a normal toplevel window. Dock actions, launcher, control
+center, status services and layer-shell protocol support remain future work.

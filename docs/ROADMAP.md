@@ -1,55 +1,35 @@
 # Roadmap
 
 ## M0 — Workspace bootstrap
-- [x] Cargo workspace
-- [x] Shared configuration model
-- [x] Config loader and validation
-- [x] CLI and diagnostic output
-- [x] Terminal shell layout preview
+- [x] Cargo workspace, shared config, config loader, CLI and layout preview
 
 ## M1 — Native graphical foundation
-- [x] Select and pin Smithay 0.7.1
-- [x] Add the aurix-compositor workspace crate
-- [x] Implement a nested Winit Wayland server/event loop
-- [x] Add xdg-shell toplevel creation and GLES surface rendering
-- [x] Forward keyboard events to the focused surface
-- [ ] Full pointer motion/button routing and cursor rendering
-- [ ] DRM/KMS and physical input backends
-- [ ] Launch and verify a test Wayland client on Linux
-- [ ] Add a reproducible development VM image
+- [x] Smithay 0.7.1 nested Winit Wayland server and GLES surface rendering
+- [x] xdg-shell toplevels and keyboard forwarding
+- [ ] Full pointer routing, cursor rendering, DRM/KMS backend and test-client verification
 
 ## M2 — AuriShell
-- [x] Add a minimal CPU-framebuffer shell prototype
-- [x] Add an optional Winit/softbuffer GUI entry point
-- [ ] Convert shell to a Wayland layer-shell surface
-- [ ] Top bar, dock, launcher, and control center interactions
-- [ ] Notifications and status items
-- [ ] Theme tokens, typography, and icon system
+- [x] Minimal low-overhead framebuffer shell
+- [x] Optional Winit/Softbuffer graphical client
+- [x] Development session script to host AuriShell inside AuriCompositor
+- [ ] Wayland layer-shell surface, launcher actions, control center and notifications
 
 ## M3 — Universal VGPU
-- [x] Add Linux PCI display-adapter discovery
-- [x] Classify common physical and virtual GPU vendors
-- [x] Detect DRM render nodes and select a backend policy
-- [ ] Initialize EGL/OpenGL and Vulkan backends
-- [ ] Implement bounded software rasterizer
-- [ ] Add buffer pooling, shader cache, and telemetry
-- [ ] Benchmark real hardware and virtual machines
+- [x] PCI adapter discovery and virtual-vendor classification
+- [x] DRM render-node discovery
+- [x] Bounded software framebuffer and triangle rasterizer
+- [x] Byte-budgeted resource tracker
+- [x] Bounded shader-source cache
+- [ ] Real EGL/OpenGL or Vulkan device initialization and rendering
+- [ ] Driver-backed VRAM allocation, shader compilation cache and telemetry
+- [ ] Hardware/VM benchmarks
 
-## M4 — Desktop integration
-- [ ] Session manager integration
-- [ ] Settings daemon and IPC protocol
-- [ ] Audio/network status integrations
-- [ ] Accessibility and keyboard navigation
+## M4 — Gaming and performance
+- [ ] Low-overhead gaming session profile and frame-time telemetry
+- [ ] Minecraft Java profiling on supported hardware; no unsupported FPS promises
 
 ## M5 — First-party applications
-- [ ] AuriFiles
-- [ ] AuriTerm
-- [ ] AuriSettings
-- [ ] AuriTask
-- [ ] AuriStore
+- [ ] AuriFiles, AuriTerm, AuriSettings, AuriTask and AuriStore
 
 ## M6 — Distribution
-- [ ] Choose a Linux base distribution
-- [ ] Package AURIX components
-- [ ] Installer and recovery environment
-- [ ] Secure update and signing process
+- [ ] Base distribution, packages, installer, recovery and signed updates

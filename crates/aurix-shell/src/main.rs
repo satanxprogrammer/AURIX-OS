@@ -9,13 +9,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
 
     let event_loop = EventLoop::new()?;
-    let window = Arc::new(
-        event_loop.create_window(
-            Window::default_attributes()
-                .with_title("AuriShell")
-                .with_inner_size(winit::dpi::LogicalSize::new(960.0, 600.0)),
-        )?,
-    );
+    let window = Arc::new(event_loop.create_window(
+        Window::default_attributes()
+            .with_title("AuriShell")
+            .with_inner_size(winit::dpi::LogicalSize::new(960.0, 600.0)),
+    )?);
     let context = softbuffer::Context::new(window.clone())?;
     let mut surface = softbuffer::Surface::new(&context, window.clone())?;
     window.request_redraw();
@@ -23,50 +21,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     event_loop.run(move |event, target| {
         target.set_control_flow(ControlFlow::Wait);
         match event {
-            Event::WindowEvent {
-                event: WindowEvent::CloseRequested,
-                ..
-            } => target.exit(),
-            Event::WindowEvent {
-                event: WindowEvent::Resized(size),
-                ..
-            } => {
-                if let (Some(width), Some(height)) =
-                    (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
-                {
-                    if surface.resize(width, height).is_ok() {
-                        window.request_redraw();
-                    }
+            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => target.exit(),
+            Event::WindowEvent { event: WindowEvent::Resized(size), .. } => {
+                if let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) {
+                    if surface.resize(w, h).is_ok() { window.request_redraw(); }
                 }
             }
-            Event::WindowEvent {
-                event: WindowEvent::ScaleFactorChanged { .. },
-                ..
-            } => {
+            Event::WindowEvent { event: WindowEvent::ScaleFactorChanged { .. }, .. } => {
                 let size = window.inner_size();
-                if let (Some(width), Some(height)) =
-                    (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
-                {
-                    if surface.resize(width, height).is_ok() {
-                        window.request_redraw();
-                    }
+                if let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) {
+                    if surface.resize(w, h).is_ok() { window.request_redraw(); }
                 }
             }
-            Event::WindowEvent {
-                event: WindowEvent::RedrawRequested,
-                ..
-            } => {
+            Event::WindowEvent { event: WindowEvent::RedrawRequested, .. } => {
                 let size = window.inner_size();
-                let (Some(width), Some(height)) =
-                    (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
-                else {
-                    return;
-                };
-                if surface.resize(width, height).is_err() {
-                    return;
-                }
+                let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) else { return };
+                if surface.resize(w, h).is_err() { return; }
                 if let Ok(mut buffer) = surface.buffer_mut() {
-                    aurix_shell::render_frame(width.get(), height.get(), &mut buffer);
+                    aurix_shell::render_frame(w.get(), h.get(), &mut buffer);
                     let _ = buffer.present();
                 }
             }
