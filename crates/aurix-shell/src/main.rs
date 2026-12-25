@@ -18,6 +18,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let context = softbuffer::Context::new(window.clone())?;
     let mut surface = softbuffer::Surface::new(&context, window.clone())?;
+    window.request_redraw();
 
     event_loop.run(move |event, target| {
         target.set_control_flow(ControlFlow::Wait);
@@ -29,8 +30,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Event::WindowEvent {
                 event: WindowEvent::Resized(size),
                 ..
+            } => {
+                if let (Some(width), Some(height)) =
+                    (NonZeroU32::new(size.width), NonZeroU32::new(size.height))
+                {
+                    if surface.resize(width, height).is_ok() {
+                        window.request_redraw();
+                    }
+                }
             }
-            | Event::WindowEvent {
+            Event::WindowEvent {
                 event: WindowEvent::ScaleFactorChanged { .. },
                 ..
             } => {
@@ -57,13 +66,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     return;
                 }
                 if let Ok(mut buffer) = surface.buffer_mut() {
-                    let mut frame = vec![aurix_shell::BACKGROUND; width.get() as usize * height.get() as usize];
-                    aurix_shell::render_frame(width.get(), height.get(), &mut frame);
-                    buffer.copy_from_slice(&frame);
+                    aurix_shell::render_frame(width.get(), height.get(), &mut buffer);
                     let _ = buffer.present();
                 }
             }
-            Event::AboutToWait => window.request_redraw(),
             _ => {}
         }
     })?;

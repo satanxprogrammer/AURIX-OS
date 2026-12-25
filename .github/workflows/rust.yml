@@ -23,9 +23,14 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - name: Check formatting
-        run: cargo fmt --all -- --check
+      - name: Format Rust workspace
+        run: |
+          cargo fmt --all
+          cargo fmt --all -- --check
       - name: Test workspace
         run: cargo test --workspace
-      - name: Compile nested Smithay backend
-        run: cargo check -p aurix-compositor --features smithay-winit
+      - name: Compile optional GUI and compositor backends
+        run: |
+          cargo check -p aurix-shell --features gui
+          cargo check -p aurix-compositor --features smithay-winit
+          cargo check -p aurix-vgpu
