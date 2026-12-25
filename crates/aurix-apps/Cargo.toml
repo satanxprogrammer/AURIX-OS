@@ -9,10 +9,16 @@ description = "Standalone AURIX first-party applications and lightweight UI prim
 name = "aurix-apps"
 path = "src/main.rs"
 
+[features]
+default = []
+gui = ["dep:winit", "dep:softbuffer"]
+
 [dependencies]
 aurix-core = { path = "../aurix-core" }
 aurix-config = { path = "../aurix-config" }
 font8x8 = "0.3"
+winit = { version = "0.30", optional = true, default-features = false, features = ["wayland", "wayland-dlopen", "x11", "rwh_06"] }
+softbuffer = { version = "0.4", optional = true }
 
 [lints]
 workspace = true
