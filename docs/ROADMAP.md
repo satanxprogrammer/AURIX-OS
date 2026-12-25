@@ -1,6 +1,6 @@
 # Roadmap
 
-## M0 — Workspace bootstrap (current)
+## M0 — Workspace bootstrap
 - [x] Cargo workspace
 - [x] Shared configuration model
 - [x] Config loader and validation
@@ -8,10 +8,13 @@
 - [x] Terminal shell layout preview
 
 ## M1 — Native graphical foundation
-- [ ] Select and pin a Smithay release
-- [ ] Create a minimal Wayland compositor binary
+- [x] Select and pin Smithay 0.7.1
+- [x] Add the aurix-compositor workspace crate and binary scaffold
+- [x] Document the optional nested Winit backend feature
+- [ ] Implement a minimal Wayland compositor event loop
+- [ ] Add rendering, keyboard, and pointer handling
 - [ ] Add DRM/KMS and input backends
-- [ ] Launch a test Wayland client
+- [ ] Launch and verify a test Wayland client
 - [ ] Add a reproducible development VM image
 
 ## M2 — AuriShell

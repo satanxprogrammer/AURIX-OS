@@ -1,0 +1,24 @@
+[package]
+name = "aurix-compositor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "AURIX Wayland compositor bootstrap"
+
+[[bin]]
+name = "aurix-compositor"
+path = "src/main.rs"
+
+[features]
+default = []
+smithay-winit = ["dep:smithay"]
+
+[dependencies]
+smithay = { version = "=0.7.1", optional = true, default-features = false, features = [
+  "backend_winit",
+  "renderer_gl",
+  "wayland_frontend",
+] }
+
+[lints]
+workspace = true
