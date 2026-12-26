@@ -1,0 +1,9 @@
+[package]
+name = "aurix-theme"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Centralized semantic theme manager for the AURIX desktop"
+
+[lints]
+workspace = true
