@@ -22,7 +22,14 @@ replacement for the host desktop session.
 On Ubuntu/Debian, install the development libraries needed by the nested
 Winit/OpenGL stack:
 
-    sudo apt install build-essential pkg-config libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev libxkbcommon-x11-dev
+    sudo apt-get update
+    sudo apt-get install -y build-essential pkg-config libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev libxkbcommon-x11-dev
+
+For the direct DRM/libseat feature, install its additional native dependencies
+(the Rust bindings use `pkg-config` to locate these system libraries):
+
+    sudo apt-get update
+    sudo apt-get install -y pkg-config libseat-dev libudev-dev libdrm-dev libinput-dev
 
 Then build and test:
 
