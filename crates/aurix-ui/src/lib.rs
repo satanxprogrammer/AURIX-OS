@@ -480,6 +480,11 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
                 .unwrap_or_else(|| std::path::PathBuf::from("aurix-apps"));
             match Command::new(&app_binary)
                 .args(["gui", app_name.as_str()])
+                // AuriShell runs on the Codespaces Xvfb display. Do not let
+                // inherited Wayland variables make Winit select a dead socket.
+                .env("WINIT_UNIX_BACKEND", "x11")
+                .env_remove("WAYLAND_DISPLAY")
+                .env_remove("WAYLAND_SOCKET")
                 .spawn()
             {
                 Ok(child) => {
