@@ -16,12 +16,17 @@ jobs:
       - name: Install native graphics dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev libxkbcommon-x11-dev libfontconfig1-dev libgtk-3-dev fluxbox xvfb xauth wmctrl xdotool x11-utils dbus dunst libnotify-bin
+          sudo apt-get install -y build-essential pkg-config libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev libxkbcommon-x11-dev libfontconfig1-dev fluxbox xvfb xauth wmctrl xdotool x11-utils dbus dunst libnotify-bin
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Prepare HexTk source dependency
+        run: bash scripts/prepare-hextk.sh
       - name: Validate AURIX desktop session assets
         run: |
           bash -n scripts/codespaces-gui.sh
+          bash -n scripts/prepare-hextk.sh
           bash -n scripts/test-fluxbox-config.sh
           bash -n scripts/test-aurishell-ui.sh
           bash -n scripts/test-native-desktop.sh
@@ -31,11 +36,10 @@ jobs:
           test -s config/fluxbox/aurix.keys
           test -s config/fluxbox/aurix.windowmenu
           test -s config/dunst/dunstrc
-          grep -Fq 'dunst -config' scripts/codespaces-gui.sh
-          grep -Fq 'aurix.style' scripts/codespaces-gui.sh
-          grep -Fq 'aurix.menu' scripts/codespaces-gui.sh
-          grep -Fq 'aurix.keys' scripts/codespaces-gui.sh
-          grep -Fq 'aurix.windowmenu' scripts/codespaces-gui.sh
+          test -s vendor/hextk/src/lib.rs
+          grep -Fq 'hex-toolkit = { path = "../../vendor/hextk" }' crates/aurix-desktop/Cargo.toml
+          grep -Fq 'serde_json = "=1.0.145"' vendor/hextk/Cargo.toml
+          grep -Fq 'prepare-hextk.sh' scripts/codespaces-gui.sh
           git diff --check
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable

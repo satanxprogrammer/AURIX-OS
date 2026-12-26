@@ -12,6 +12,7 @@ members = [
   "crates/aurix-theme",
   "crates/aurix-desktop",
 ]
+exclude = ["vendor/hextk"]
 
 [workspace.package]
 version = "0.1.0"

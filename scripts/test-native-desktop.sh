@@ -6,9 +6,13 @@ cd "$ROOT"
 
 DISPLAY=:98
 export DISPLAY
-export GDK_BACKEND=x11
 export WINIT_UNIX_BACKEND=x11
 unset WAYLAND_DISPLAY WAYLAND_SOCKET
+
+RUNTIME_DIR="/tmp/aurix-hextk-smoke-runtime-$(id -u)"
+mkdir -p "$RUNTIME_DIR"
+chmod 700 "$RUNTIME_DIR"
+export XDG_RUNTIME_DIR="$RUNTIME_DIR"
 
 PIDS=()
 cleanup() {

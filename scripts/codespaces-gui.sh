@@ -16,7 +16,7 @@ require_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
-if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo || ! require_command flock || ! require_command fluxbox || ! require_command wmctrl || ! require_command dbus-run-session || ! require_command dunst || ! require_command notify-send || ! pkg-config --exists gtk+-3.0; then
+if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo || ! require_command flock || ! require_command fluxbox || ! require_command wmctrl || ! require_command dbus-run-session || ! require_command dunst || ! require_command notify-send; then
   if ! command -v apt-get >/dev/null 2>&1; then
     echo "Missing Xvfb, x11vnc, websockify or xdpyinfo. Install the required packages with your distro package manager." >&2
     exit 1
@@ -30,7 +30,7 @@ if ! require_command Xvfb || ! require_command x11vnc || ! require_command webso
     exit 1
   fi
   "${APT[@]}" update
-  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils util-linux fluxbox wmctrl dbus dunst libnotify-bin libgtk-3-dev
+  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils util-linux fluxbox wmctrl dbus dunst libnotify-bin
 fi
 
 NOVNC_WEB=""
@@ -149,10 +149,12 @@ echo "  /vnc.html?autoconnect=true&resize=remote"
 echo
 echo "The VNC server is localhost-only; keep Codespaces port $DISPLAY_PORT private."
 notify-send --app-name="AURIX OS" "AURIX desktop started" "Workspace, dock and application launcher are ready." || true
+bash scripts/prepare-hextk.sh
+
 echo "Building AURIX first-party app windows..."
 cargo build -p aurix-apps --features gui
 
-echo "Starting GTK-based AURIX desktop..."
+echo "Starting HexTk-based AURIX desktop..."
 cargo run -p aurix-desktop &
 APP_PID=$!
 # Slint's X11 window may initially appear at its preferred 800x600 size.

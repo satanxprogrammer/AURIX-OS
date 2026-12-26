@@ -1,0 +1,3 @@
+[submodule "vendor/hextk"]
+	path = vendor/hextk
+	url = https://github.com/NullMagic2/HexTk.git
