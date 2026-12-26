@@ -2,9 +2,9 @@
 //!
 //! This is the first hardware-backed output milestone. It opens DRM primary
 //! nodes through the active libseat session, initializes Smithay's DrmDevice,
-//! initializes GBM and validates a small scanout/render buffer allocation, then
-//! initializes EGL/GLES without changing display configuration. It does not
-//! render into a scanout target or present frames.
+//! initializes GBM and EGL/GLES, allocates a scanout buffer, and registers it
+//! as a DRM framebuffer without changing display configuration. It does not
+//! render into that buffer, attach it to a CRTC, or present frames.
 
 use std::error::Error;
 
@@ -13,7 +13,7 @@ use smithay::{
         allocator::{gbm::{GbmAllocator, GbmBufferFlags, GbmDevice}, Allocator, Buffer as AllocatedBuffer, Fourcc, Modifier},
         egl::{EGLContext, EGLDisplay},
         renderer::gles::GlesRenderer,
-        drm::{DrmDevice, DrmDeviceFd},
+        drm::{gbm::framebuffer_from_bo, DrmDevice, DrmDeviceFd},
         session::{libseat::LibSeatSession, Session},
         udev::UdevBackend,
     },
@@ -125,37 +125,49 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         };
         println!("[AURIX] Initialized Smithay GLES renderer.");
 
+        // Keep existing connector state intact while inspecting a running seat.
+        let (drm, _drm_notifier) = match DrmDevice::new(device_fd.clone(), false) {
+            Ok(device) => device,
+            Err(error) => {
+                eprintln!("[AURIX] Smithay could not initialize {}: {error}", path.display());
+                continue;
+            }
+        };
+
         let mut allocator = GbmAllocator::new(
             gbm,
             GbmBufferFlags::RENDERING | GbmBufferFlags::SCANOUT,
         );
-        // Allocate a small validation buffer only. This does not attach it to
-        // a CRTC, change a mode, or present anything to a connected display.
+        // Allocate a small validation buffer, then register it as a DRM
+        // framebuffer. This validates the GBM-to-KMS framebuffer path, but
+        // deliberately does not attach it to a CRTC or present it.
         let allocation = allocator.create_buffer(
             64,
             64,
             Fourcc::Argb8888,
             &[Modifier::Invalid],
         );
-        match allocation {
+        let (_test_buffer, _test_framebuffer) = match allocation {
             Ok(buffer) => {
                 let size = buffer.size();
                 println!(
                     "[AURIX] GBM scanout/render allocation succeeded: {}x{}.",
                     size.w, size.h
                 );
+                match framebuffer_from_bo(&device_fd, &buffer, false) {
+                    Ok(framebuffer) => {
+                        println!("[AURIX] Registered GBM buffer as a DRM framebuffer.");
+                        (Some(buffer), Some(framebuffer))
+                    }
+                    Err(error) => {
+                        eprintln!("[AURIX] DRM framebuffer registration failed: {error}");
+                        (Some(buffer), None)
+                    }
+                }
             }
             Err(error) => {
                 eprintln!("[AURIX] GBM test-buffer allocation failed: {error}");
-            }
-        }
-
-        // Keep existing connector state intact while inspecting a running seat.
-        let (drm, _drm_notifier) = match DrmDevice::new(device_fd, false) {
-            Ok(device) => device,
-            Err(error) => {
-                eprintln!("[AURIX] Smithay could not initialize {}: {error}", path.display());
-                continue;
+                (None, None)
             }
         };
 
