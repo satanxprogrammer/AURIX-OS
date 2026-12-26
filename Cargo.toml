@@ -9,6 +9,7 @@ members = [
   "crates/aurix-vgpu",
   "crates/aurix-apps",
   "crates/aurix-ui",
+  "crates/aurix-theme",
 ]
 
 [workspace.package]
