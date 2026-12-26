@@ -18,3 +18,15 @@ Mod4 d :ShowDesktop
 Alt F4 :Close
 Alt F9 :Iconify
 Alt F10 :Maximize
+# Application launcher / quick access
+Mod4 space :RootMenu
+Mod4 e :ExecCommand aurix-apps gui files
+Mod4 t :ExecCommand aurix-apps gui terminal
+Mod4 s :ExecCommand aurix-apps gui settings
+
+# Mouse-based move and resize gestures
+Mod4 Mouse1 :StartMoving
+Mod4 Mouse3 :StartResizing
+OnDesktop Mouse3 :RootMenu
+OnTitlebar Double Mouse1 :Maximize
+OnTitlebar Mouse2 :Shade
