@@ -1,4 +1,4 @@
-# Build a compact kernel without loadable modules.
+# Compact built-in kernel for the minimal console image.
 # CONFIG_MODULES is not set
 CONFIG_CC_OPTIMIZE_FOR_SIZE=y
 # CONFIG_DEBUG_KERNEL is not set
@@ -11,7 +11,7 @@ CONFIG_CC_OPTIMIZE_FOR_SIZE=y
 # CONFIG_MAGIC_SYSRQ is not set
 # CONFIG_PRINTK_TIME is not set
 
-# Console-only base: graphics, input, audio and radios are optional layers.
+# Optional desktop hardware is deliberately excluded from the base.
 # CONFIG_DRM is not set
 # CONFIG_FB is not set
 # CONFIG_INPUT is not set
@@ -23,7 +23,7 @@ CONFIG_CC_OPTIMIZE_FOR_SIZE=y
 # CONFIG_MAC80211 is not set
 # CONFIG_BT is not set
 
-# Required storage and filesystems.
+# Keep only the storage stack needed by common PCs and VMs.
 CONFIG_ATA=y
 CONFIG_SATA_AHCI=y
 CONFIG_BLK_DEV_NVME=y
@@ -39,8 +39,17 @@ CONFIG_VFAT_FS=y
 CONFIG_MSDOS_PARTITION=y
 CONFIG_EFI_PARTITION=y
 CONFIG_TMPFS=y
+# CONFIG_ISO9660_FS is not set
+# CONFIG_BTRFS_FS is not set
+# CONFIG_XFS_FS is not set
+# CONFIG_F2FS_FS is not set
+# CONFIG_NILFS2_FS is not set
+# CONFIG_CIFS is not set
+# CONFIG_NFS_FS is not set
+# CONFIG_9P_FS is not set
+# CONFIG_FUSE_FS is not set
 
-# Wired Ethernet only.
+# Wired Ethernet and IPv4 only for this base image.
 CONFIG_NETDEVICES=y
 CONFIG_ETHERNET=y
 CONFIG_E1000=y
@@ -48,3 +57,5 @@ CONFIG_E1000E=y
 CONFIG_VIRTIO_NET=y
 CONFIG_VMXNET3=y
 CONFIG_R8169=y
+# CONFIG_IPV6 is not set
+# CONFIG_WIRELESS is not set
