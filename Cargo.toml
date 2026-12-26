@@ -10,6 +10,7 @@ members = [
   "crates/aurix-apps",
   "crates/aurix-ui",
   "crates/aurix-theme",
+  "crates/aurix-desktop",
 ]
 
 [workspace.package]
