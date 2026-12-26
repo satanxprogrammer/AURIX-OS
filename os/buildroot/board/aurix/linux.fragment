@@ -40,7 +40,3 @@ CONFIG_VIRTIO_NET=y
 CONFIG_VMXNET3=y
 CONFIG_R8169=y
 
-# Wireless protocol support; device firmware is supplied separately.
-CONFIG_WLAN=y
-CONFIG_CFG80211=y
-CONFIG_MAC80211=y
