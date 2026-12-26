@@ -104,4 +104,4 @@ echo "The VNC server is localhost-only; keep Codespaces port $DISPLAY_PORT priva
 GUI_APP="${AURIX_GUI_APP:-home}"
 echo "Starting AuriApps ($GUI_APP)..." 
 
-cargo run -p aurix-apps --features gui -- gui "$GUI_APP"
+cargo run -p aurix-shell --features slint-ui
