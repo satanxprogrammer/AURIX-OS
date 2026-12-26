@@ -1,60 +1,59 @@
-# AURIX Fluxbox window theme
+# AURIX lightweight desktop window theme — matching the pastel desktop palette
 background: none
 window.bevelWidth: 0
-window.borderColor: #100d1b
+window.borderColor: #d7c8dc
 window.borderWidth: 1
 window.title.height: 28
 window.handleWidth: 4
 
 window.title.focus: Flat
-window.title.focus.color: #49315d
-window.title.focus.colorTo: #30203f
+window.title.focus.color: #f7eff7
+window.title.focus.colorTo: #eadcea
 window.title.unfocus: Flat
-window.title.unfocus.color: #211a2d
-window.title.unfocus.colorTo: #191423
+window.title.unfocus.color: #e9e1eb
+window.title.unfocus.colorTo: #ded5e2
 
 window.label.focus: Flat
-window.label.focus.color: #49315d
-window.label.focus.textColor: #f7effb
+window.label.focus.color: #f7eff7
+window.label.focus.textColor: #3f3048
 window.label.unfocus: Flat
-window.label.unfocus.color: #211a2d
-window.label.unfocus.textColor: #bdb0ca
+window.label.unfocus.color: #e9e1eb
+window.label.unfocus.textColor: #76677e
 
 window.handle.focus: Flat
-window.handle.focus.color: #241b32
+window.handle.focus.color: #e7dbe9
 window.handle.unfocus: Flat
-window.handle.unfocus.color: #181320
+window.handle.unfocus.color: #ded5e2
 window.grip.focus: Flat
-window.grip.focus.color: #6f4b85
+window.grip.focus.color: #bb94c0
 window.grip.unfocus: Flat
-window.grip.unfocus.color: #2a2038
+window.grip.unfocus.color: #cdbfd1
 
 window.button.focus: Flat
-window.button.focus.color: #5d3d73
-window.button.focus.picColor: #ffffff
+window.button.focus.color: #eadbea
+window.button.focus.picColor: #503b59
 window.button.unfocus: Flat
-window.button.unfocus.color: #30243e
-window.button.unfocus.picColor: #bdb0ca
+window.button.unfocus.color: #e3d8e5
+window.button.unfocus.picColor: #77667f
 
 menu.bevelWidth: 0
-menu.borderColor: #100d1b
+menu.borderColor: #d7c8dc
 menu.borderWidth: 1
 menu.title: Flat
-menu.title.color: #49315d
-menu.title.textColor: #f7effb
+menu.title.color: #f0e4f0
+menu.title.textColor: #493751
 menu.frame: Flat
-menu.frame.color: #1d1729
-menu.frame.textColor: #e9def2
+menu.frame.color: #faf5fa
+menu.frame.textColor: #51435a
 menu.hilite: Flat
-menu.hilite.color: #6a477e
-menu.hilite.textColor: #ffffff
+menu.hilite.color: #d8bfdc
+menu.hilite.textColor: #392c42
 menu.itemHeight: 27
 menu.titleHeight: 30
 
 toolbar: Flat
-toolbar.color: #191423
-toolbar.textColor: #e9def2
-toolbar.borderColor: #100d1b
+toolbar.color: #e9d9e9
+toolbar.textColor: #51435a
+toolbar.borderColor: #d7c8dc
 toolbar.borderWidth: 0
 toolbar.height: 28
-
