@@ -1,5 +1,5 @@
 #!/bin/sh
-# Minimal early userspace for the AURIX live development image.
+# Minimal early userspace for the AURIX development image.
 
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
@@ -15,6 +15,18 @@ printf '  Kernel: '
 uname -r
 printf '  Userspace: Buildroot + BusyBox + musl\n'
 printf '\n'
-printf '  This is an early bootable base. The graphical AURIX session\n'
-printf '  will be started here after compositor/session integration.\n'
-printf '\n'
+
+if command -v aurix >/dev/null 2>&1; then
+  printf '  AURIX command-line tools:\n'
+  aurix --version
+  aurix doctor
+  printf '\n'
+fi
+
+if command -v aurix-apps >/dev/null 2>&1; then
+  printf '  Native application commands:\n'
+  aurix-apps --help
+  printf '\n'
+fi
+
+printf '  Login prompt starting on tty1.\n\n'
