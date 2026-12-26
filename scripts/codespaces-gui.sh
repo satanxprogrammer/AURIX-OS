@@ -3,6 +3,8 @@ set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
+# Make the built-in app launcher discoverable by Fluxbox's menus and AuriShell.
+export PATH="$ROOT/target/debug:$PATH"
 
 DISPLAY_NUMBER="${AURIX_VNC_DISPLAY:-:99}"
 DISPLAY_PORT=6080
@@ -135,7 +137,6 @@ echo
 echo "The VNC server is localhost-only; keep Codespaces port $DISPLAY_PORT private."
 echo "Building AURIX first-party app windows..."
 cargo build -p aurix-apps --features gui
-export PATH="$ROOT/target/debug:$PATH"
 
 echo "Starting AuriShell desktop..."
 cargo run -p aurix-shell --features slint-ui &
