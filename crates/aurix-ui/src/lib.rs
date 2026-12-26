@@ -73,7 +73,7 @@ slint::slint! {
         HorizontalLayout {
             padding-left: 10px; padding-right: 10px; spacing: 9px; alignment: center;
             Text { text: root.glyph; color: #80568a; font-size: 15px; }
-            Text { text: root.caption; color: #53405e; font-size: 11px; }
+            Text { text: root.caption; color: #584260; font-size: 11px; }
             Rectangle { }
             Text { text: "›"; color: #9a7ba2; font-size: 16px; }
         }
