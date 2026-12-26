@@ -189,3 +189,12 @@ CRTCs, create GBM/EGL render targets, configure modes, process libinput events,
 or present frames. Those are the next integration stages. The existing
 `smithay-winit` backend remains the development compositor until those
 stages are implemented and tested on hardware or a suitable VM.
+
+
+## GBM buffer allocation validation
+
+The `smithay-drm` probe now also initializes Smithay's GBM device using the same libseat-authorized `DrmDeviceFd` used for DRM access. It creates a small 64×64 ARGB8888 buffer with rendering and scanout usage flags to verify that GBM allocation works on the selected device. The probe reports GBM initialization and allocation failures per device and continues discovery where possible.
+
+This is an allocation smoke test only. The buffer is not attached to a DRM framebuffer or CRTC, no display mode is changed, and no frame is presented. EGL display/context creation, GLES rendering into GBM buffers, DRM framebuffer registration, output selection, KMS commits/page flips, and input routing remain future work. Codespaces with no active libseat session still cannot reach this stage.
+
+Install `libgbm-dev` in addition to the DRM session dependencies when building the `smithay-drm` feature on Debian/Ubuntu.
