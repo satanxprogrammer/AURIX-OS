@@ -14,7 +14,7 @@ default = []
 smithay-winit = ["dep:smithay", "smithay/backend_winit", "smithay/renderer_gl", "smithay/wayland_frontend", "dep:winit", "dep:wayland-protocols"]
 # Direct hardware-session and DRM device discovery. This deliberately does not
 # claim to provide a rendered DRM/KMS desktop yet.
-smithay-drm = ["dep:smithay", "smithay/backend_drm", "smithay/backend_udev", "smithay/backend_session_libseat", "smithay/wayland_frontend"]
+smithay-drm = ["dep:smithay", "smithay/backend_drm", "smithay/backend_gbm", "smithay/backend_udev", "smithay/backend_session_libseat", "smithay/wayland_frontend"]
 
 [dependencies]
 smithay = { version = "=0.7.1", optional = true, default-features = false, features = [] }
