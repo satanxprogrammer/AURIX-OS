@@ -38,16 +38,16 @@ fn main() -> gtk::glib::ExitCode {
         window.set_default_size(1280, 800);
 
         let root = GtkBox::new(Orientation::Vertical, 0);
-        root.get_style_context().add_class("aurix-root");
+        root.style_context().add_class("aurix-root");
 
         let top = GtkBox::new(Orientation::Horizontal, 10);
         top.set_margin_start(18);
         top.set_margin_end(18);
         top.set_margin_top(7);
         top.set_margin_bottom(7);
-        top.get_style_context().add_class("aurix-panel");
+        top.style_context().add_class("aurix-panel");
         let brand = Label::new(Some("◆  AURIX"));
-        brand.get_style_context().add_class("brand");
+        brand.style_context().add_class("brand");
         top.pack_start(&brand, false, false, 0);
         let spacer = GtkBox::new(Orientation::Horizontal, 0);
         top.pack_start(&spacer, true, true, 0);
@@ -62,7 +62,7 @@ fn main() -> gtk::glib::ExitCode {
         let dock = GtkBox::new(Orientation::Horizontal, 0);
         dock.set_halign(gtk::Align::Center);
         dock.set_margin_bottom(14);
-        dock.get_style_context().add_class("dock");
+        dock.style_context().add_class("dock");
         for (glyph, name) in [
             ("⌂", "home"), ("▰", "files"), (">_", "terminal"),
             ("⚙", "settings"), ("◈", "network"), ("▦", "tasks"),
@@ -70,7 +70,7 @@ fn main() -> gtk::glib::ExitCode {
         ] {
             let button = Button::with_label(glyph);
             button.set_tooltip_text(Some(name));
-            button.get_style_context().add_class("dock-button");
+            button.style_context().add_class("dock-button");
             button.connect_clicked(move |_| launch(name));
             dock.pack_start(&button, false, false, 2);
         }
