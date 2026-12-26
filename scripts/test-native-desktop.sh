@@ -50,7 +50,7 @@ if [[ "$desktop_ready" != true ]]; then
 fi
 
 # Click the third dock item (Terminal) in the 1280x800 reference display.
-xdotool mousemove 548 757 click 1
+xdotool mousemove 590 757 click 1
 app_ready=false
 for _ in $(seq 1 80); do
   if wmctrl -l 2>/dev/null | grep -q "AURITERM"; then app_ready=true; break; fi
