@@ -1,14 +1,8 @@
-# DRM/KMS and input support for physical and virtual x86_64 displays.
+# Minimal display path for firmware framebuffer and common virtual machines.
 CONFIG_DRM=y
 CONFIG_DRM_KMS_HELPER=y
-CONFIG_DRM_FBDEV_EMULATION=y
 CONFIG_DRM_SIMPLEDRM=y
-CONFIG_DRM_BOCHS=y
 CONFIG_DRM_VIRTIO_GPU=y
-CONFIG_DRM_VMWGFX=y
-CONFIG_DRM_I915=y
-CONFIG_DRM_AMDGPU=y
-CONFIG_DRM_NOUVEAU=y
 CONFIG_FB=y
 CONFIG_FRAMEBUFFER_CONSOLE=y
 CONFIG_INPUT=y
@@ -20,7 +14,7 @@ CONFIG_VT_CONSOLE=y
 CONFIG_DEVTMPFS=y
 CONFIG_DEVTMPFS_MOUNT=y
 
-# Common wired network adapters (physical and virtual machines).
+# Common wired adapters for physical systems and virtual machines.
 CONFIG_NETDEVICES=y
 CONFIG_ETHERNET=y
 CONFIG_E1000=y
@@ -29,7 +23,7 @@ CONFIG_VIRTIO_NET=y
 CONFIG_VMXNET3=y
 CONFIG_R8169=y
 
-# Wireless networking framework; device-specific firmware may be needed.
+# Wireless protocol support; device firmware is supplied separately.
 CONFIG_WLAN=y
 CONFIG_CFG80211=y
 CONFIG_MAC80211=y
