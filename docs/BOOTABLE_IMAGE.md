@@ -10,6 +10,8 @@ The first x86_64 image uses:
 - The upstream Linux kernel, built by Buildroot.
 - A Buildroot-generated root filesystem using musl and BusyBox.
 - AURIX-owned root filesystem identity and early startup scripts.
+- AURIX CLI and non-GUI application tools cross-compiled for musl and copied
+  into the root filesystem overlay.
 - A compressed initramfs and GRUB El Torito ISO boot image.
 
 This is **not Ubuntu** and does not use the host machine's Ubuntu userspace at
@@ -24,37 +26,43 @@ On a Debian/Ubuntu build host, install the host tools:
 sudo apt-get update
 sudo apt-get install -y build-essential git bc cpio unzip rsync file wget \
   python3 perl make gcc g++ patch bzip2 xz-utils gzip bison flex \
-  libncurses-dev libssl-dev libelf-dev grub-common grub-pc-bin \
+  libncurses-dev libssl-dev libelf-dev musl-tools grub-common grub-pc-bin \
   grub-efi-amd64-bin xorriso mtools
 ```
 
-Then build the ISO from the repository root:
+Install Rust stable with rustup if it is not already installed. Then build the
+Rust userspace for the musl target and assemble the ISO:
 
 ```sh
-chmod +x scripts/build-aurix-iso.sh
-./scripts/build-aurix-iso.sh
+chmod +x scripts/build-aurix-rust-userspace.sh scripts/build-aurix-iso.sh
+./scripts/build-aurix-rust-userspace.sh
+AURIX_BUILD_JOBS=2 ./scripts/build-aurix-iso.sh
 ```
 
-The script downloads the Buildroot 2025.02 stable series into a separate build
-directory, configures the AURIX external tree, builds the kernel and initramfs,
-and assembles `dist/aurix-x86_64.iso`.
+The Rust build places `aurix` and `aurix-apps` in the Buildroot rootfs overlay.
+The ISO script downloads the Buildroot 2025.02 stable series into a separate
+build directory, configures the AURIX external tree, builds the kernel and
+initramfs, and assembles `dist/aurix-x86_64.iso`.
 
 Set `AURIX_BUILD_DIR` to move Buildroot's source and output directories.
 Set `AURIX_ISO_OUTPUT` to choose another ISO output path.
+Set `AURIX_RUST_TARGET` to override the default Rust musl target.
 
 ## Boot and current limitations
 
 Boot the ISO in a VM using a UEFI or BIOS-compatible x86_64 virtual machine.
 The initial image is a console-first bring-up image. It verifies that AURIX can
 boot with its own root filesystem, independently of Ubuntu's installed
-userspace.
+userspace, and provides the AURIX CLI and non-GUI app commands.
 
 The graphical compositor, login/session manager, Rust service supervisor,
 installer, networking configuration, firmware handling, and VGPU integration
-are not yet wired into this image. The image must not be described as a
-finished graphical desktop distribution until those components are integrated
-and tested.
+are not yet wired into this image. The GUI-enabled app binary is deliberately
+not included yet because its native Wayland/X11 runtime libraries and session
+integration still need packaging. The image must not be described as a finished
+graphical desktop distribution until those components are integrated and
+tested.
 
-The next integration milestone is to cross-build/package AuriCompositor,
-AuriSession, AuriServices, and the native applications for the Buildroot
-userspace, then start the graphical session from AURIX init.
+The next integration milestone is to package the compositor's DRM/GBM/EGL
+runtime dependencies and add a native AURIX session launcher, then start the
+graphical session from AURIX init.
