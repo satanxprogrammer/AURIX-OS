@@ -99,6 +99,7 @@ echo "Open forwarded port $DISPLAY_PORT in Codespaces, then visit:"
 echo "  /vnc.html?autoconnect=true&resize=remote"
 echo
 echo "The VNC server is localhost-only; keep Codespaces port $DISPLAY_PORT private."
-echo "Starting AuriApps..."
+GUI_APP="${AURIX_GUI_APP:-home}"
+echo "Starting AuriApps ($GUI_APP)..." 
 
-cargo run -p aurix-apps --features gui -- gui
+cargo run -p aurix-apps --features gui -- gui "$GUI_APP"
