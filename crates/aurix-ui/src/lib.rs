@@ -73,6 +73,8 @@ slint::slint! {
         callback launch_app(string);
         callback switch_workspace(int);
         callback lock_session();
+        callback adjust_volume(int);
+        callback toggle_mute();
         in-out property <string> status_text: "AURIX desktop ready";
         in-out property <string> clock_text: "--:--";
         in-out property <string> system_text: "Loading system status";
@@ -196,7 +198,7 @@ slint::slint! {
 
             // Control center contains working entry points, not fake hardware toggles.
             Rectangle {
-                x: parent.width - 302px; y: 50px; width: 284px; height: 292px;
+                x: parent.width - 302px; y: 50px; width: 284px; height: 420px;
                 visible: root.control_center_open;
                 background: #1c1728f5; border-color: #ffffff28; border-width: 1px; border-radius: 15px;
                 VerticalLayout {
@@ -207,8 +209,11 @@ slint::slint! {
                     PanelAction { glyph: "◈"; caption: "Network settings"; activated => { root.control_center_open = false; root.launch_app("network"); } }
                     PanelAction { glyph: "⚙"; caption: "System settings"; activated => { root.control_center_open = false; root.launch_app("settings"); } }
                     PanelAction { glyph: "▦"; caption: "Running tasks"; activated => { root.control_center_open = false; root.launch_app("tasks"); } }
+                    PanelAction { glyph: "−"; caption: "Volume down"; activated => { root.adjust_volume(-5); } }
+                    PanelAction { glyph: "+"; caption: "Volume up"; activated => { root.adjust_volume(5); } }
+                    PanelAction { glyph: "◖"; caption: "Mute / unmute audio"; activated => { root.toggle_mute(); } }
                     PanelAction { glyph: "⌑"; caption: "Lock session"; activated => { root.control_center_open = false; root.lock_session(); } }
-                    Text { text: "Windows can be moved, resized and minimized with the window manager."; color: #9d8eaa; font-size: 9px; }
+                    Text { text: "Window controls: drag title bars, resize edges, minimize or maximize."; color: #9d8eaa; font-size: 9px; }
                 }
             }
 
@@ -291,7 +296,49 @@ fn system_status_summary() -> String {
             .map(|state| state.trim() == "up")
             .unwrap_or(false));
     let network_label = if network_up { "NET UP" } else { "NET DOWN" };
-    format!("LOAD {load}  {memory_label}  {network_label}")
+    let battery_label = fs::read_dir("/sys/class/power_supply")
+        .ok()
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+        .find_map(|entry| {
+            let path = entry.path();
+            if fs::read_to_string(path.join("type")).ok()?.trim() != "Battery" {
+                return None;
+            }
+            let percent = fs::read_to_string(path.join("capacity")).ok()?
+                .trim().parse::<u8>().ok()?;
+            Some(format!("BAT {percent}%"))
+        })
+        .unwrap_or_else(|| "BAT n/a".to_owned());
+    let volume_label = std::process::Command::new("wpctl")
+        .args(["get-volume", "@DEFAULT_AUDIO_SINK@"])
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .and_then(|output| {
+            let value = String::from_utf8_lossy(&output.stdout).to_string();
+            let volume = value.split_whitespace().nth(1)?.parse::<f32>().ok()?;
+            let suffix = if value.contains("[MUTED]") { " MUTE" } else { "" };
+            Some(format!("VOL {}%{suffix}", (volume * 100.0).round() as u32))
+        })
+        .unwrap_or_else(|| "VOL n/a".to_owned());
+    format!("LOAD {load}  {memory_label}  {network_label}  {battery_label}  {volume_label}")
+}
+
+#[cfg(feature = "slint-ui")]
+fn run_audio_command(wpctl_args: &[&str], pactl_args: &[&str]) -> Result<(), String> {
+    use std::process::Command;
+
+    let mut failures = Vec::new();
+    for (program, args) in [("wpctl", wpctl_args), ("pactl", pactl_args)] {
+        match Command::new(program).args(args).status() {
+            Ok(status) if status.success() => return Ok(()),
+            Ok(status) => failures.push(format!("{program} exited with {status}")),
+            Err(error) => failures.push(format!("{program}: {error}")),
+        }
+    }
+    Err(format!("Audio control unavailable ({})", failures.join("; ")))
 }
 
 #[cfg(feature = "slint-ui")]
@@ -357,6 +404,41 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
     ui.set_clock_text(initial_clock.into());
 
     ui.set_system_text(system_status_summary().into());
+
+    let volume_weak = ui.as_weak();
+    ui.on_adjust_volume(move |delta| {
+        let amount = if delta >= 0 { "5%+" } else { "5%-" };
+        let result = run_audio_command(
+            &["set-volume", "@DEFAULT_AUDIO_SINK@", amount],
+            &["set-sink-volume", "@DEFAULT_SINK@", amount],
+        );
+        let message = match result {
+            Ok(()) => format!("Audio volume adjusted {amount}"),
+            Err(error) => error,
+        };
+        if let Some(ui) = volume_weak.upgrade() {
+            ui.set_system_text(system_status_summary().into());
+            ui.set_notification_text(message.clone().into());
+            ui.set_status_text(message.into());
+        }
+    });
+
+    let mute_weak = ui.as_weak();
+    ui.on_toggle_mute(move || {
+        let result = run_audio_command(
+            &["set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"],
+            &["set-sink-mute", "@DEFAULT_SINK@", "toggle"],
+        );
+        let message = match result {
+            Ok(()) => "Audio mute toggled".to_owned(),
+            Err(error) => error,
+        };
+        if let Some(ui) = mute_weak.upgrade() {
+            ui.set_system_text(system_status_summary().into());
+            ui.set_notification_text(message.clone().into());
+            ui.set_status_text(message.into());
+        }
+    });
 
     let lock_weak = ui.as_weak();
     ui.on_lock_session(move || {
