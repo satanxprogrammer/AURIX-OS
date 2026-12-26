@@ -181,7 +181,7 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
     // Top system strip.
     rect(pixels, width, height, 0, 0, width, 54, 0x00192331);
     rect(pixels, width, height, 20, 17, 4, 20, accent);
-    text(pixels, width, height, 34, 18, "AURIX", 0x00F2F5FA);
+    text_scaled(pixels, width, height, 34, 14, "AURIX", 0x00F2F5FA, 2);
     text(pixels, width, height, 92, 18, "NATIVE WORKSPACE", 0x008FA3BC);
     rect(pixels, width, height, width.saturating_sub(112), 17, 7, 7, 0x0046C28A);
     text(pixels, width, height, width.saturating_sub(98), 17, "SYSTEM READY", 0x0099B9AA);
@@ -215,11 +215,11 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
 
     // Main content surface.
     text(pixels, width, height, content_x, 78, "APPLICATION", 0x007D91AA);
-    text(pixels, width, height, content_x, 96, page.title(), 0x00F2F5FA);
-    rect(pixels, width, height, content_x, 110, content_w, 1, 0x00303F52);
+    text_scaled(pixels, width, height, content_x, 91, page.title(), 0x00F2F5FA, 2);
+    rect(pixels, width, height, content_x, 116, content_w, 1, 0x00303F52);
 
-    let panel_y = 120;
-    let panel_h = height.saturating_sub(174);
+    let panel_y = 128;
+    let panel_h = height.saturating_sub(182);
     if page == AppPage::Terminal {
         // Subtle glass-tinted terminal surface. XRGB backends cannot provide
         // real compositor transparency, so blend against this desktop backdrop.
@@ -240,14 +240,17 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
         rect(pixels, width, height, content_x, panel_y, 1, panel_h, 0x002A3A4E);
     }
 
-    let visible = height.saturating_sub(174) / 19;
+    let visible = height.saturating_sub(182) / 24;
     for (index, line) in lines.iter().take(visible as usize).enumerate() {
-        let y = 132 + index as u32 * 19;
+        let y = 141 + index as u32 * 24;
         if line.starts_with("> ") {
-            rect(pixels, width, height, content_x + 8, y.saturating_sub(3), content_w.saturating_sub(16), 17, 0x00283D55);
-            rect(pixels, width, height, content_x + 8, y.saturating_sub(3), 2, 17, accent);
+            rect(pixels, width, height, content_x + 8, y.saturating_sub(5), content_w.saturating_sub(16), 21, 0x00283D55);
+            rect(pixels, width, height, content_x + 8, y.saturating_sub(5), 2, 21, accent);
             text(pixels, width, height, content_x + 18, y, line, 0x00F4F7FC);
         } else {
+            if !line.is_empty() {
+                rect(pixels, width, height, content_x + 10, y + 20, content_w.saturating_sub(20), 1, 0x001F2C3B);
+            }
             text(pixels, width, height, content_x + 18, y, line, 0x00B8C5D6);
         }
     }
@@ -289,6 +292,24 @@ pub fn render_app_page(width: u32, height: u32, pixels: &mut [u32], page: AppPag
         AppPage::Network => text(pixels, width, height, 24, 116, "NETWORKMANAGER WIFI SERVICE READY", 0x00A9B8CB),
     }
     text(pixels, width, height, 24, height.saturating_sub(28), "AURIX APPS  |  ESC: BACK  |  LOW-OVERHEAD UI", 0x007C8DA4);
+}
+
+fn text_scaled(p: &mut [u32], w: u32, h: u32, x: u32, y: u32, value: &str, color: u32, scale: u32) {
+    let mut cursor = x;
+    for ch in value.chars() {
+        let glyph = BASIC_FONTS.get(ch).or_else(|| BASIC_FONTS.get('?'));
+        if let Some(glyph) = glyph {
+            for (gy, bits) in glyph.iter().enumerate() {
+                for gx in 0..8 {
+                    if *bits & (1 << gx) != 0 {
+                        rect(p, w, h, cursor + gx * scale, y + gy as u32 * scale, scale, scale, color);
+                    }
+                }
+            }
+        }
+        cursor = cursor.saturating_add(8 * scale);
+        if cursor >= w { break; }
+    }
 }
 
 fn alpha_blend(background: u32, foreground: u32, alpha: u32) -> u32 {
