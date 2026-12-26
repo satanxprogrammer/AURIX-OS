@@ -1,79 +1,135 @@
-//! Hardware-session bring-up for the future direct DRM/KMS compositor.
+//! Direct DRM device initialization and connector discovery.
 //!
-//! This module acquires the active seat through libseat and opens DRM primary
-//! nodes through that session. It is a diagnostic/bring-up stage: it does not
-//! modeset, create GBM buffers, or present frames.
+//! This is the first hardware-backed output milestone. It opens DRM primary
+//! nodes through the active libseat session, initializes Smithay's DrmDevice,
+//! and enumerates connectors and modes without changing the current display
+//! configuration. It does not allocate scanout buffers or present frames.
 
 use std::{error::Error, os::fd::AsRawFd};
 
 use smithay::{
     backend::{
+        drm::{DrmDevice, DrmDeviceFd},
         session::{libseat::LibSeatSession, Session},
         udev::UdevBackend,
     },
-    reexports::rustix::fs::OFlags,
+    reexports::{
+        drm::control::{connector, Device as ControlDevice},
+        rustix::fs::OFlags,
+    },
+    utils::DeviceFd,
 };
 
-/// Acquire the active seat and verify that its DRM primary nodes can be opened.
+/// Initialize Smithay DRM devices and report their connected outputs.
 pub fn run() -> Result<(), Box<dyn Error>> {
     let (mut session, _notifier) = LibSeatSession::new()?;
     let seat = session.seat();
 
-    println!("[AURIX] Direct graphics session probe");
+    println!("[AURIX] Smithay DRM/KMS device initialization");
     println!("[AURIX] Seat: {seat}");
     let active = session.is_active();
     println!("[AURIX] Session active: {active}");
 
     // Containers such as Codespaces can enumerate host DRM nodes while having
-    // no active logind/libseat session. Do not attempt to open devices from an
-    // inactive session: report the environment limitation as a successful
-    // diagnostic result rather than a misleading permission failure.
+    // no active logind/libseat session. Never attempt device access in that case.
     if !active {
         println!("[AURIX] No active graphics session is available to this process.");
-        println!("[AURIX] DRM device access cannot be tested in this environment.");
-        println!("[AURIX] Run this probe from an active local graphical session or a VM with a seat.");
+        println!("[AURIX] DRM initialization and connector discovery cannot run here.");
+        println!("[AURIX] Use a local graphical session or a VM with an assigned DRM device.");
         return Ok(());
     }
 
     let udev = UdevBackend::new(&seat)?;
-    let devices = udev.device_list().map(|(_, path)| path.to_path_buf()).collect::<Vec<_>>();
+    let devices = udev
+        .device_list()
+        .map(|(_, path)| path.to_path_buf())
+        .collect::<Vec<_>>();
 
     if devices.is_empty() {
         println!("[AURIX] No DRM primary nodes were discovered for this seat.");
-        println!("[AURIX] Check the kernel DRM driver, udev, and device permissions.");
         return Ok(());
     }
 
     println!("[AURIX] Discovered {} DRM primary node(s).", devices.len());
-    let mut opened = Vec::new();
+    let mut initialized = 0usize;
+    let mut connected_outputs = 0usize;
 
     for path in devices {
-        match session.open(&path, OFlags::RDWR | OFlags::CLOEXEC) {
-            Ok(fd) => {
-                println!(
-                    "[AURIX] Session acquired {} (fd {}).",
-                    path.display(),
-                    fd.as_raw_fd()
-                );
-                opened.push(fd);
-            }
+        println!("[AURIX] Opening {}", path.display());
+        let fd = match session.open(
+            &path,
+            OFlags::RDWR | OFlags::CLOEXEC | OFlags::NOCTTY | OFlags::NONBLOCK,
+        ) {
+            Ok(fd) => fd,
             Err(error) => {
                 eprintln!("[AURIX] Cannot acquire {} through libseat: {error}", path.display());
+                continue;
+            }
+        };
+
+        let device_fd = DrmDeviceFd::new(DeviceFd::from(fd));
+        // Keep existing connector state intact while inspecting a running seat.
+        let (drm, _drm_notifier) = match DrmDevice::new(device_fd, false) {
+            Ok(device) => device,
+            Err(error) => {
+                eprintln!("[AURIX] Smithay could not initialize {}: {error}", path.display());
+                continue;
+            }
+        };
+
+        initialized += 1;
+        println!(
+            "[AURIX] Initialized {} (fd {}, atomic modesetting: {}).",
+            path.display(),
+            drm.as_fd().as_raw_fd(),
+            drm.is_atomic()
+        );
+        println!("[AURIX] Available CRTCs: {}", drm.crtcs().len());
+
+        let resources = match drm.resource_handles() {
+            Ok(resources) => resources,
+            Err(error) => {
+                eprintln!("[AURIX] Could not read DRM resources: {error}");
+                continue;
+            }
+        };
+
+        for handle in resources.connectors() {
+            let info = match drm.get_connector(*handle, false) {
+                Ok(info) => info,
+                Err(error) => {
+                    eprintln!("[AURIX] Could not inspect connector {handle:?}: {error}");
+                    continue;
+                }
+            };
+
+            println!(
+                "[AURIX] Connector {}-{}: {:?}",
+                info.interface(),
+                info.interface_id(),
+                info.state()
+            );
+
+            if info.state() != connector::State::Connected {
+                continue;
+            }
+
+            connected_outputs += 1;
+            if info.modes().is_empty() {
+                println!("[AURIX]   Connected, but no display modes were reported.");
+                continue;
+            }
+
+            for (index, mode) in info.modes().iter().enumerate() {
+                let (width, height) = mode.size();
+                println!("[AURIX]   Mode {index}: {width}x{height}");
             }
         }
     }
 
-    if opened.is_empty() {
-        return Err("DRM nodes were found, but the active seat could not grant access".into());
-    }
-
-    println!(
-        "[AURIX] Successfully acquired {} DRM device(s) through the active seat.",
-        opened.len()
-    );
-    println!("[AURIX] Probe complete; KMS modesetting and frame presentation are not implemented yet.");
-
-    // Keep device descriptors alive until the probe has completed.
-    drop(opened);
+    println!("[AURIX] Initialized DRM devices: {initialized}");
+    println!("[AURIX] Connected display outputs: {connected_outputs}");
+    println!("[AURIX] Connector discovery complete.");
+    println!("[AURIX] No modes were changed and no frames were presented.");
     Ok(())
 }
