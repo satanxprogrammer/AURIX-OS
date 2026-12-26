@@ -607,8 +607,8 @@ impl AppState {
 
     fn click_at(&mut self, x: f64, y: f64, window_width: u32) {
         if self.page == AppPage::Files && self.file_editor.is_none() && self.file_prompt.is_none() {
-            if x < 188.0 && y >= 140.0 && y < 310.0 {
-                self.open_file_location(((y - 140.0) / 24.0) as usize);
+            if x < 188.0 && y >= 110.0 && y < 280.0 {
+                self.open_file_location(((y - 110.0) / 24.0) as usize);
                 return;
             }
             if x < 188.0 && y >= 315.0 && y < 350.0 {
