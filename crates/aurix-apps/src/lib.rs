@@ -3,6 +3,8 @@
 
 pub mod network;
 pub mod files;
+#[cfg(feature = "gui")]
+pub mod terminal;
 
 use aurix_core::AurixConfig;
 use font8x8::{UnicodeFonts, BASIC_FONTS};
