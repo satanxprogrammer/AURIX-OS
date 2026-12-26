@@ -23,6 +23,7 @@ jobs:
         run: |
           bash -n scripts/codespaces-gui.sh
           bash -n scripts/test-fluxbox-config.sh
+          bash -n scripts/test-aurishell-ui.sh
           bash scripts/test-fluxbox-config.sh
           test -s config/fluxbox/aurix.style
           test -s config/fluxbox/aurix.menu
@@ -45,9 +46,10 @@ jobs:
         run: cargo test --workspace
       - name: Compile optional GUI and compositor backends
         run: |
-          cargo check -p aurix-apps --features gui
+          cargo build -p aurix-apps --features gui
+          cargo build -p aurix-shell --features slint-ui
+          bash scripts/test-aurishell-ui.sh
           cargo check -p aurix-shell --features gui
-          cargo check -p aurix-shell --features slint-ui
           cargo check -p aurix-compositor --features smithay-winit
           cargo check -p aurix-vgpu
           cargo check -p aurix-ui
