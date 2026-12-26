@@ -86,6 +86,7 @@ fn network_cli(args: Vec<String>) -> Result<(), String> {
 }
 
 #[cfg(feature = "gui")]
+#[derive(Clone)]
 struct GameEntry {
     name: String,
     exec: String,
