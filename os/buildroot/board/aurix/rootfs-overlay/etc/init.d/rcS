@@ -40,6 +40,15 @@ else
 fi
 printf '\n'
 
+# Probe Vulkan only when the diagnostic utility is installed.
+if command -v vulkaninfo >/dev/null 2>&1; then
+  printf '  Vulkan device probe:\n'
+  vulkaninfo --summary 2>&1 | sed -n '1,24p' || printf '  Vulkan probe failed; software rendering remains available.\n'
+else
+  printf '  Vulkan tools: not installed\n'
+fi
+printf '\n'
+
 if command -v aurix >/dev/null 2>&1; then
   printf '  AURIX command-line tools:\n'
   aurix --version
