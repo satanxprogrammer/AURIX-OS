@@ -1,7 +1,17 @@
-# No loadable modules in the minimal image; required drivers are built in.
+# Build a compact kernel without loadable modules.
 # CONFIG_MODULES is not set
+CONFIG_CC_OPTIMIZE_FOR_SIZE=y
+# CONFIG_DEBUG_KERNEL is not set
+# CONFIG_DEBUG_INFO is not set
+# CONFIG_KALLSYMS is not set
+# CONFIG_FTRACE is not set
+# CONFIG_TRACING is not set
+# CONFIG_PROFILING is not set
+# CONFIG_KPROBES is not set
+# CONFIG_MAGIC_SYSRQ is not set
+# CONFIG_PRINTK_TIME is not set
 
-# Keep the kernel headless and console-only. Graphics/input are desktop-layer work.
+# Console-only base: graphics, input, audio and radios are optional layers.
 # CONFIG_DRM is not set
 # CONFIG_FB is not set
 # CONFIG_INPUT is not set
@@ -13,7 +23,7 @@
 # CONFIG_MAC80211 is not set
 # CONFIG_BT is not set
 
-# Built-in storage drivers needed to boot from common physical and virtual disks.
+# Required storage and filesystems.
 CONFIG_ATA=y
 CONFIG_SATA_AHCI=y
 CONFIG_BLK_DEV_NVME=y
@@ -30,7 +40,7 @@ CONFIG_MSDOS_PARTITION=y
 CONFIG_EFI_PARTITION=y
 CONFIG_TMPFS=y
 
-# Wired networking only; Wi-Fi and graphics are optional layers.
+# Wired Ethernet only.
 CONFIG_NETDEVICES=y
 CONFIG_ETHERNET=y
 CONFIG_E1000=y
