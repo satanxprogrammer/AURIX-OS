@@ -17,8 +17,8 @@ slint::slint! {
         VerticalLayout {
             alignment: center;
             spacing: 7px;
-            Text { text: root.glyph; color: #f3ddff; font-size: 27px; horizontal-alignment: center; }
-            Text { text: root.caption; color: #e9def2; font-size: 11px; horizontal-alignment: center; }
+            Text { text: root.glyph; color: #f1d7ff; font-size: 27px; horizontal-alignment: center; }
+            Text { text: root.caption; color: #f0e7fa; font-size: 11px; horizontal-alignment: center; }
         }
         TouchArea { clicked => { root.activated(); } }
     }
@@ -34,8 +34,8 @@ slint::slint! {
         VerticalLayout {
             alignment: center;
             spacing: 2px;
-            Text { text: root.glyph; color: #fff4ff; font-size: 31px; horizontal-alignment: center; }
-            Text { text: root.caption; color: #fff8ff; font-size: 10px; horizontal-alignment: center; }
+            Text { text: root.glyph; color: #f7eaff; font-size: 31px; horizontal-alignment: center; }
+            Text { text: root.caption; color: #f7eaff; font-size: 10px; horizontal-alignment: center; }
         }
         TouchArea { clicked => { root.activated(); } }
     }
@@ -47,18 +47,18 @@ slint::slint! {
         callback activated();
         width: 68px;
         height: 60px;
-        background: #eaddec;
+        background: #38244b;
         border-radius: 12px;
         VerticalLayout {
             alignment: center;
             spacing: 1px;
-            Text { text: root.glyph; color: #674875; font-size: 27px; horizontal-alignment: center; }
-            Text { text: root.caption; color: #796486; font-size: 9px; horizontal-alignment: center; }
+            Text { text: root.glyph; color: #e4c8ff; font-size: 27px; horizontal-alignment: center; }
+            Text { text: root.caption; color: #d0b7e5; font-size: 9px; horizontal-alignment: center; }
         }
         Rectangle {
             x: (root.width - 7px) / 2; y: root.height - 5px;
             width: 7px; height: 3px; border-radius: 2px;
-            background: root.running ? #bd559f : #d3bfd3;
+            background: root.running ? #d28aff : #6c527d;
         }
         TouchArea { clicked => { root.activated(); } }
     }
@@ -85,7 +85,7 @@ slint::slint! {
         width: 1280px;
         height: 800px;
         full-screen: true;
-        background: #100b1b;
+        background: #10091d;
 
         callback launch_app(string);
         callback switch_workspace(int);
@@ -132,15 +132,15 @@ slint::slint! {
             // Top panel: launcher, workspaces, clock and control-center entry.
             Rectangle {
                 x: 0px; y: 0px; width: 100%; height: 48px;
-                background: #e9d9e9; opacity: 0.96;
+                background: #160d27; opacity: 0.94;
                 HorizontalLayout {
                     padding-left: 17px; padding-right: 17px; spacing: 12px; alignment: center;
                     Rectangle {
-                        width: 92px; height: 29px; background: #ffffff80; border-radius: 8px;
+                        width: 92px; height: 29px; background: #30203f; border-radius: 8px;
                         HorizontalLayout {
                             alignment: center; spacing: 7px;
-                            Text { text: "◈"; color: #86518a; font-size: 15px; }
-                            Text { text: "AURIX"; color: #3e2d47; font-size: 10px; font-weight: 700; }
+                            Text { text: "◈"; color: #d9b5ff; font-size: 15px; }
+                            Text { text: "AURIX"; color: #f1e8ff; font-size: 10px; font-weight: 700; }
                         }
                         TouchArea { clicked => { root.launcher_open = !root.launcher_open; root.control_center_open = false; root.notification_center_open = false; } }
                     }
@@ -174,17 +174,17 @@ slint::slint! {
                         TouchArea { clicked => { root.active_workspace = 3; root.switch_workspace(3); } }
                     }
                     Rectangle { }
-                    Text { text: root.system_text; color: #68566f; font-size: 9px; }
+                    Text { text: root.system_text; color: #cbb9dd; font-size: 9px; }
                     Rectangle { width: 1px; height: 18px; background: #9f8aa3; }
-                    Text { text: root.clock_text; color: #3f2e47; font-size: 12px; }
+                    Text { text: root.clock_text; color: #f6edff; font-size: 12px; font-weight: 700; }
                     Rectangle {
-                        width: 34px; height: 28px; background: root.notification_center_open ? #79518f : #ffffff12; border-radius: 7px;
-                        Text { text: "◉"; color: #65456f; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+                        width: 34px; height: 28px; background: root.notification_center_open ? #a76be0 : #30203f; border-radius: 7px;
+                        Text { text: "◉"; color: #eadbff; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.notification_center_open = !root.notification_center_open; root.control_center_open = false; root.launcher_open = false; } }
                     }
                     Rectangle {
-                        width: 34px; height: 28px; background: root.control_center_open ? #79518f : #ffffff12; border-radius: 7px;
-                        Text { text: "☷"; color: #65456f; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
+                        width: 34px; height: 28px; background: root.control_center_open ? #a76be0 : #30203f; border-radius: 7px;
+                        Text { text: "☷"; color: #eadbff; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.control_center_open = !root.control_center_open; root.notification_center_open = false; root.launcher_open = false; } }
                     }
                 }
@@ -289,7 +289,7 @@ slint::slint! {
             Rectangle {
                 x: (parent.width - 620px) / 2; y: parent.height - 78px;
                 width: 620px; height: 70px;
-                background: #f5e9f3; opacity: 0.97; border-color: #ffffffc0; border-width: 1px; border-radius: 17px;
+                background: #21142f; opacity: 0.94; border-color: #76538e; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
                     padding: 5px; spacing: 5px; alignment: center;
                     DockItem { glyph: "⌂"; caption: "Home"; running: root.home_running; activated => { root.launch_app("home"); } }
@@ -467,11 +467,19 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
             "games" => "AURIGAME CENTER",
             _ => "AURIX APPLICATIONS",
         };
-        let focused = Command::new("wmctrl")
-            .args(["-a", window_title])
-            .status()
-            .map(|status| status.success())
-            .unwrap_or(false);
+        let existing_windows = Command::new("wmctrl")
+            .arg("-l")
+            .output()
+            .ok()
+            .filter(|output| output.status.success())
+            .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
+            .unwrap_or_default();
+        let focused = existing_windows.lines().any(|line| line.contains(window_title))
+            && Command::new("wmctrl")
+                .args(["-a", window_title])
+                .status()
+                .map(|status| status.success())
+                .unwrap_or(false);
         let message = if focused {
             format!("Focused {app_name}")
         } else {
