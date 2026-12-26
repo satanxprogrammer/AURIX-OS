@@ -292,12 +292,33 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
 
     ui.on_launch_app(move |app| {
         let app_name = app.to_string();
-        let result = Command::new("aurix-apps").args(["gui", app_name.as_str()]).spawn();
-        if let Some(ui) = weak.upgrade() {
-            let message = match result {
+        let window_title = match app_name.as_str() {
+            "files" => "AURIFILES",
+            "terminal" => "AURITERM",
+            "settings" => "AURISETTINGS",
+            "tasks" => "AURITASK",
+            "store" => "AURISTORE",
+            "network" => "AURINETWORK",
+            "games" => "AURIGAME CENTER",
+            _ => "AURIX APPLICATIONS",
+        };
+        let focused = Command::new("wmctrl")
+            .args(["-a", window_title])
+            .status()
+            .map(|status| status.success())
+            .unwrap_or(false);
+        let message = if focused {
+            format!("Focused {app_name}")
+        } else {
+            match Command::new("aurix-apps")
+                .args(["gui", app_name.as_str()])
+                .spawn()
+            {
                 Ok(_) => format!("Opening {app_name}"),
                 Err(error) => format!("Cannot start {app_name}: {error}"),
-            };
+            }
+        };
+        if let Some(ui) = weak.upgrade() {
             ui.set_notification_text(message.clone().into());
             ui.set_status_text(message.into());
         }
