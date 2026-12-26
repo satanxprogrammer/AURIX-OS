@@ -44,11 +44,11 @@ fn fields(line: &str) -> Vec<String> {
     let mut escaped = false;
     for ch in line.chars() {
         if escaped { current.push(ch); escaped = false; }
-        else if ch == '\\\\' { escaped = true; }
+        else if ch == '\\' { escaped = true; }
         else if ch == ':' { values.push(std::mem::take(&mut current)); }
         else { current.push(ch); }
     }
-    if escaped { current.push('\\\\'); }
+    if escaped { current.push('\\'); }
     values.push(current);
     values
 }
