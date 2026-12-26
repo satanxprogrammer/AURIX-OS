@@ -9,40 +9,42 @@ slint::slint! {
 
     export component AurixDesktop inherits Window {
         title: "AuriShell — AURIX OS";
-        width: 960px;
-        height: 640px;
-        background: #101927;
+        width: 1120px;
+        height: 720px;
+        background: #0b1220;
 
-        in-out property <string> active_app: "Home";
-        in-out property <string> status_text: "AURIX native desktop session";
+        in-out property <string> status_text: "AURIX desktop ready";
+        callback launch_app(string);
 
         VerticalLayout {
             spacing: 0px;
 
             Rectangle {
-                background: #172231;
-                min-height: 54px;
+                background: #111c2d;
+                min-height: 56px;
                 HorizontalLayout {
-                    padding-left: 22px;
-                    padding-right: 22px;
+                    padding-left: 24px;
+                    padding-right: 24px;
                     alignment: center;
-                    spacing: 12px;
+                    spacing: 14px;
                     Text {
                         text: "AURIX";
-                        color: #f2f6fc;
-                        font-size: 22px;
-                        font-weight: 700;
+                        color: #f3f7ff;
+                        font-size: 23px;
+                        font-weight: 800;
                     }
                     Text {
                         text: "AURISHELL";
-                        color: #8fa3bc;
-                        font-size: 12px;
+                        color: #7e9cbd;
+                        font-size: 11px;
+                        letter-spacing: 2px;
                     }
                     Rectangle { }
                     Text {
-                        text: "NATIVE SESSION";
-                        color: #9aacc2;
-                        font-size: 11px;
+                        text: "LIGHTWEIGHT RUST DESKTOP";
+                        color: #91a8c4;
+                        font-size: 10px;
+                        letter-spacing: 1px;
                     }
                 }
             }
@@ -51,81 +53,149 @@ slint::slint! {
                 spacing: 0px;
 
                 Rectangle {
-                    background: #131d2a;
-                    width: 190px;
+                    background: #0e1929;
+                    width: 218px;
                     VerticalLayout {
                         padding: 18px;
-                        spacing: 10px;
+                        spacing: 9px;
                         Text {
                             text: "WORKSPACE";
-                            color: #71839b;
-                            font-size: 11px;
+                            color: #617d9d;
+                            font-size: 10px;
+                            letter-spacing: 1px;
                         }
-                        Button { text: "⌂  Home"; clicked => { root.active_app = "Home"; root.status_text = "Desktop overview"; } }
-                        Button { text: "▣  Files"; clicked => { root.active_app = "Files"; root.status_text = "Files app integration is being connected"; } }
-                        Button { text: ">_  Terminal"; clicked => { root.active_app = "Terminal"; root.status_text = "Terminal app integration is being connected"; } }
-                        Button { text: "⚙  Settings"; clicked => { root.active_app = "Settings"; root.status_text = "Settings app integration is being connected"; } }
-                        Button { text: "◈  Network"; clicked => { root.active_app = "Network"; root.status_text = "Network status is provided by AuriNetwork"; } }
+                        Button { text: "⌂   Home"; clicked => { root.status_text = "AURIX desktop overview"; } }
+                        Button { text: "▣   Files"; clicked => { root.launch_app("files"); } }
+                        Button { text: ">_   Terminal"; clicked => { root.launch_app("terminal"); } }
+                        Button { text: "⚙   Settings"; clicked => { root.launch_app("settings"); } }
+                        Button { text: "◈   Network"; clicked => { root.launch_app("network"); } }
+                        Button { text: "▤   Tasks"; clicked => { root.launch_app("tasks"); } }
+                        Button { text: "⬡   App Store"; clicked => { root.launch_app("store"); } }
                         Rectangle { }
                         Text {
-                            text: "RUST-FIRST USERSPACE";
-                            color: #5f7188;
+                            text: "SYSTEM";
+                            color: #617d9d;
+                            font-size: 10px;
+                            letter-spacing: 1px;
+                        }
+                        Text {
+                            text: "Alpine Linux base";
+                            color: #9db0c7;
+                            font-size: 12px;
+                        }
+                        Text {
+                            text: "musl  •  OpenRC  •  Rust";
+                            color: #617d9d;
                             font-size: 10px;
                         }
                     }
                 }
 
                 Rectangle {
-                    background: #101927;
+                    background: #0b1220;
                     VerticalLayout {
-                        padding: 28px;
-                        spacing: 16px;
+                        padding: 30px;
+                        spacing: 18px;
                         Text {
                             text: "AURIX OS  /  DESKTOP";
-                            color: #7d91aa;
-                            font-size: 11px;
+                            color: #6d8baa;
+                            font-size: 10px;
+                            letter-spacing: 2px;
                         }
                         Text {
-                            text: root.active_app == "Home" ? "Welcome to AURIX" : root.active_app;
-                            color: #f2f5fa;
-                            font-size: 30px;
+                            text: "Your workspace.";
+                            color: #f1f6ff;
+                            font-size: 34px;
                             font-weight: 700;
                         }
                         Text {
-                            text: root.status_text;
-                            color: #9aacc2;
+                            text: "A lean Linux foundation with a native Rust desktop.";
+                            color: #9aafc8;
                             font-size: 14px;
                         }
+
+                        GridLayout {
+                            spacing: 12px;
+                            Row {
+                                Rectangle {
+                                    background: #14243a;
+                                    border-color: #294461;
+                                    border-width: 1px;
+                                    border-radius: 12px;
+                                    min-height: 128px;
+                                    VerticalLayout {
+                                        padding: 18px;
+                                        spacing: 8px;
+                                        Text { text: "▣  Files"; color: #e9f2ff; font-size: 19px; font-weight: 650; }
+                                        Text { text: "Browse, open and manage your files."; color: #91a8c4; wrap: word-wrap; }
+                                        Button { text: "Open Files"; clicked => { root.launch_app("files"); } }
+                                    }
+                                }
+                                Rectangle {
+                                    background: #14243a;
+                                    border-color: #294461;
+                                    border-width: 1px;
+                                    border-radius: 12px;
+                                    min-height: 128px;
+                                    VerticalLayout {
+                                        padding: 18px;
+                                        spacing: 8px;
+                                        Text { text: ">_  Terminal"; color: #e9f2ff; font-size: 19px; font-weight: 650; }
+                                        Text { text: "Run commands in a native terminal window."; color: #91a8c4; wrap: word-wrap; }
+                                        Button { text: "Open Terminal"; clicked => { root.launch_app("terminal"); } }
+                                    }
+                                }
+                            }
+                            Row {
+                                Rectangle {
+                                    background: #14243a;
+                                    border-color: #294461;
+                                    border-width: 1px;
+                                    border-radius: 12px;
+                                    min-height: 128px;
+                                    VerticalLayout {
+                                        padding: 18px;
+                                        spacing: 8px;
+                                        Text { text: "⚙  Settings"; color: #e9f2ff; font-size: 19px; font-weight: 650; }
+                                        Text { text: "Desktop theme and workspace preferences."; color: #91a8c4; wrap: word-wrap; }
+                                        Button { text: "Open Settings"; clicked => { root.launch_app("settings"); } }
+                                    }
+                                }
+                                Rectangle {
+                                    background: #14243a;
+                                    border-color: #294461;
+                                    border-width: 1px;
+                                    border-radius: 12px;
+                                    min-height: 128px;
+                                    VerticalLayout {
+                                        padding: 18px;
+                                        spacing: 8px;
+                                        Text { text: "◈  Network"; color: #e9f2ff; font-size: 19px; font-weight: 650; }
+                                        Text { text: "Inspect interfaces and manage connections."; color: #91a8c4; wrap: word-wrap; }
+                                        Button { text: "Open Network"; clicked => { root.launch_app("network"); } }
+                                    }
+                                }
+                            }
+                        }
+
                         Rectangle {
-                            background: #192331;
-                            border-color: #2f435a;
+                            background: #111d2e;
+                            border-color: #263c56;
                             border-width: 1px;
-                            border-radius: 12px;
+                            border-radius: 10px;
+                            min-height: 76px;
                             VerticalLayout {
-                                padding: 22px;
-                                spacing: 12px;
-                                Text {
-                                    text: "Native desktop foundation";
-                                    color: #eaf1f9;
-                                    font-size: 18px;
-                                }
-                                Text {
-                                    text: "Slint frontend  •  Rust userspace  •  Smithay Wayland compositor";
-                                    color: #9aacc2;
-                                    wrap: word-wrap;
-                                }
-                                Text {
-                                    text: "This is the first integrated shell frontend. App process hosting, window management, and direct DRM/KMS presentation remain separate integration milestones.";
-                                    color: #8fa3bc;
-                                    wrap: word-wrap;
-                                }
+                                padding: 16px;
+                                spacing: 6px;
+                                Text { text: "SESSION STATUS"; color: #6d8baa; font-size: 10px; letter-spacing: 1px; }
+                                Text { text: root.status_text; color: #d8e7f8; font-size: 13px; }
                             }
                         }
                         Rectangle { }
                         Text {
-                            text: "AURIX OS  •  Lightweight native desktop";
-                            color: #5f7188;
-                            font-size: 11px;
+                            text: "AURIX OS  •  Alpine base  •  Native Rust applications";
+                            color: #526b88;
+                            font-size: 10px;
                         }
                     }
                 }
@@ -134,10 +204,27 @@ slint::slint! {
     }
 }
 
-/// Start the Slint-backed AuriShell desktop window.
+/// Start the Slint-backed AuriShell and connect launcher actions to app windows.
 #[cfg(feature = "slint-ui")]
 pub fn run_aurishell() -> Result<(), slint::PlatformError> {
-    AurixDesktop::new()?.run()
+    use std::process::Command;
+
+    let ui = AurixDesktop::new()?;
+    let weak = ui.as_weak();
+    ui.on_launch_app(move |app| {
+        let app_name = app.to_string();
+        let result = Command::new("aurix-apps")
+            .args(["gui", app_name.as_str()])
+            .spawn();
+        if let Some(ui) = weak.upgrade() {
+            let message = match result {
+                Ok(_) => format!("Launching {app_name}…"),
+                Err(error) => format!("Could not launch {app_name}: {error}"),
+            };
+            ui.set_status_text(message.into());
+        }
+    });
+    ui.run()
 }
 
 /// Reports whether this build includes the optional Slint frontend.
