@@ -25,7 +25,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("--probe-drm") => run_drm_probe(),
         Some("--help") | Some("-h") => {
             println!("AURIX compositor");
-            println!("  --probe-drm   acquire a logind/libseat session and inspect DRM devices");
+            println!("  --probe-drm   initialize Smithay DRM devices and enumerate connected outputs");
             println!("  (no argument) start the nested Winit compositor");
             Ok(())
         }
