@@ -114,14 +114,19 @@ PIDS+=("$!")
 websockify --web="$NOVNC_WEB" "0.0.0.0:$DISPLAY_PORT" "localhost:$VNC_PORT" >/tmp/aurix-websockify.log 2>&1 &
 PIDS+=("$!")
 
-# Wait for Fluxbox to become the active window manager before configuring desktops.
+# Give Fluxbox time to claim the display. Some Fluxbox builds do not publish
+# all EWMH properties expected by wmctrl; keep the session usable in that case.
+WM_READY=false
 for _ in $(seq 1 40); do
-  if wmctrl -m >/dev/null 2>&1; then break; fi
+  if wmctrl -m >/dev/null 2>&1; then WM_READY=true; break; fi
   sleep 0.25
 done
-# Configure four real X11 workspaces; AuriShell's workspace buttons use wmctrl.
-wmctrl -n 4
-wmctrl -s 0
+if [[ "$WM_READY" != true ]]; then
+  echo "Warning: Fluxbox is running but wmctrl cannot read EWMH metadata; continuing with X11 windows." >&2
+fi
+# Configure workspaces when the window manager exposes the EWMH workspace API.
+wmctrl -n 4 >/dev/null 2>&1 || true
+wmctrl -s 0 >/dev/null 2>&1 || true
 
 if ! pgrep -x x11vnc >/dev/null 2>&1 || ! pgrep -af "websockify.*6080" >/dev/null 2>&1 || ! pgrep -af "fluxbox.*:99" >/dev/null 2>&1 || ! pgrep -x dunst >/dev/null 2>&1; then
   echo "A display service failed to start. Check /tmp/aurix-{xvfb,x11vnc,websockify,fluxbox,dunst}.log" >&2
