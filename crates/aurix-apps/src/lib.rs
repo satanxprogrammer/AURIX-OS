@@ -1,6 +1,8 @@
 //! Shared services and lightweight UI primitives for standalone AURIX applications.
 //! This crate is deliberately independent of AuriShell.
 
+pub mod network;
+
 use aurix_core::AurixConfig;
 use font8x8::{UnicodeFonts, BASIC_FONTS};
 use std::path::{Path, PathBuf};
