@@ -50,7 +50,8 @@ install -Dm755 "$ROOT/target/release/aurix-shell" /usr/local/bin/aurix-shell
 install -d -m755 /usr/local/bin
 cat > /usr/local/bin/aurix-session <<'SESSION'
 #!/bin/sh
-exec startx /usr/local/bin/aurix-shell -- -keeptty
+# Let startx load the user's ~/.xinitrc, which starts Openbox before AuriShell.
+exec startx -- -keeptty
 SESSION
 chmod 755 /usr/local/bin/aurix-session
 
