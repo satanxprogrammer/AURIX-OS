@@ -465,8 +465,8 @@ impl AppState {
     fn click_at(&mut self, x: f64, y: f64, window_width: u32) {
         // The native navigation rail is directly interactive; keep row-based
         // content activation for compact layouts and keyboard parity.
-        if window_width >= 620 && x < 176.0 && y >= 88.0 && y < 88.0 + 6.0 * 38.0 {
-            let index = ((y - 88.0) / 38.0) as usize;
+        if window_width >= 760 && x < 196.0 && y >= 115.0 && y < 115.0 + 6.0 * 46.0 {
+            let index = ((y - 115.0) / 46.0) as usize;
             if let Some(page) = AppPage::ALL.get(index).copied() {
                 self.open(page);
             }
