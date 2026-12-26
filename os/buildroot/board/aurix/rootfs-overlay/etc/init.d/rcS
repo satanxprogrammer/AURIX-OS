@@ -1,0 +1,20 @@
+#!/bin/sh
+# Minimal early userspace for the AURIX live development image.
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null || true
+mkdir -p /dev/pts /dev/shm /run
+mount -t devpts devpts /dev/pts
+mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
+hostname aurix
+
+printf '\n'
+printf '  AURIX OS - independent development root filesystem\n'
+printf '  Kernel: '
+uname -r
+printf '  Userspace: Buildroot + BusyBox + musl\n'
+printf '\n'
+printf '  This is an early bootable base. The graphical AURIX session\n'
+printf '  will be started here after compositor/session integration.\n'
+printf '\n'
