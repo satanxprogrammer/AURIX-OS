@@ -1,3 +1,18 @@
+# No loadable modules in the minimal image; required drivers are built in.
+# CONFIG_MODULES is not set
+
+# Keep the kernel headless and console-only. Graphics/input are desktop-layer work.
+# CONFIG_DRM is not set
+# CONFIG_FB is not set
+# CONFIG_INPUT is not set
+# CONFIG_HID is not set
+# CONFIG_SOUND is not set
+# CONFIG_MEDIA_SUPPORT is not set
+# CONFIG_WLAN is not set
+# CONFIG_CFG80211 is not set
+# CONFIG_MAC80211 is not set
+# CONFIG_BT is not set
+
 # Built-in storage drivers needed to boot from common physical and virtual disks.
 CONFIG_ATA=y
 CONFIG_SATA_AHCI=y
