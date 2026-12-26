@@ -85,6 +85,7 @@ slint::slint! {
         in-out property <bool> network_running: false;
         in-out property <bool> tasks_running: false;
         in-out property <bool> store_running: false;
+        in-out property <bool> games_running: false;
         in-out property <int> active_workspace: 0;
         in-out property <bool> launcher_open: false;
         in-out property <bool> control_center_open: false;
@@ -172,7 +173,7 @@ slint::slint! {
 
             // App launcher. Every tile starts the corresponding real app.
             Rectangle {
-                x: 18px; y: 50px; width: 360px; height: 390px;
+                x: 18px; y: 50px; width: 440px; height: 390px;
                 visible: root.launcher_open;
                 background: #1c1728f5; border-color: #ffffff28; border-width: 1px; border-radius: 16px;
                 VerticalLayout {
@@ -184,12 +185,14 @@ slint::slint! {
                         AppTile { glyph: "▰"; caption: "Files"; activated => { root.launcher_open = false; root.launch_app("files"); } }
                         AppTile { glyph: ">_"; caption: "Terminal"; activated => { root.launcher_open = false; root.launch_app("terminal"); } }
                         AppTile { glyph: "⚙"; caption: "Settings"; activated => { root.launcher_open = false; root.launch_app("settings"); } }
+                        AppTile { glyph: "◈"; caption: "Network"; activated => { root.launcher_open = false; root.launch_app("network"); } }
                     }
                     HorizontalLayout {
                         spacing: 8px;
-                        AppTile { glyph: "◈"; caption: "Network"; activated => { root.launcher_open = false; root.launch_app("network"); } }
                         AppTile { glyph: "▦"; caption: "Tasks"; activated => { root.launcher_open = false; root.launch_app("tasks"); } }
                         AppTile { glyph: "⬡"; caption: "Store"; activated => { root.launcher_open = false; root.launch_app("store"); } }
+                        AppTile { glyph: "✦"; caption: "Games"; activated => { root.launcher_open = false; root.launch_app("games"); } }
+                        AppTile { glyph: "⌂"; caption: "Home"; activated => { root.launcher_open = false; root.launch_app("home"); } }
                     }
                     Rectangle { }
                     Text { text: "Click outside the launcher by selecting AURIX to close it."; color: #9d8eaa; font-size: 9px; }
@@ -240,7 +243,7 @@ slint::slint! {
             // Centered dock with app launchers. App windows are independent X11 windows.
             Rectangle {
                 x: (parent.width - 492px) / 2; y: parent.height - 76px;
-                width: 492px; height: 62px;
+                width: 560px; height: 62px;
                 background: #191426; opacity: 0.94; border-color: #ffffff30; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
                     padding: 5px; spacing: 5px; alignment: center;
@@ -251,6 +254,7 @@ slint::slint! {
                     DockItem { glyph: "◈"; caption: "Network"; running: root.network_running; activated => { root.launch_app("network"); } }
                     DockItem { glyph: "▦"; caption: "Tasks"; running: root.tasks_running; activated => { root.launch_app("tasks"); } }
                     DockItem { glyph: "⬡"; caption: "Store"; running: root.store_running; activated => { root.launch_app("store"); } }
+                    DockItem { glyph: "✦"; caption: "Games"; running: root.games_running; activated => { root.launch_app("games"); } }
                 }
             }
         }
@@ -494,6 +498,7 @@ fn poll_window_state(ui: &AurixDesktop) {
     ui.set_network_running(is_open("AURINETWORK"));
     ui.set_tasks_running(is_open("AURITASK"));
     ui.set_store_running(is_open("AURISTORE"));
+    ui.set_games_running(is_open("AURIGAME CENTER"));
 
     if let Some(workspace) = Command::new("wmctrl").arg("-d").output().ok()
         .filter(|output| output.status.success())
