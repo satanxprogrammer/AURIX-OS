@@ -2,6 +2,9 @@
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]] && command -v dbus-run-session >/dev/null 2>&1; then
+  exec dbus-run-session -- "$0" "$@"
+fi
 TMP="$(mktemp -d)"
 cleanup() {
   status=$?
@@ -41,8 +44,10 @@ export PATH="$ROOT/target/debug:$PATH"
 xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
   fluxbox -display "$DISPLAY" -rc "$AURIX_SMOKE_INIT" -no-toolbar >"$AURIX_SMOKE_TMP/fluxbox.log" 2>&1 &
   WM_PID=$!
+  dunst -config "$ROOT/config/dunst/dunstrc" >"$AURIX_SMOKE_TMP/dunst.log" 2>&1 &
+  DUNST_PID=$!
   cleanup_inner() {
-    for pid in "${APP_PID:-}" "${SHELL_PID:-}" "$WM_PID"; do
+    for pid in "${APP_PID:-}" "${SHELL_PID:-}" "$DUNST_PID" "$WM_PID"; do
       [[ -n "$pid" ]] && kill "$pid" 2>/dev/null || true
     done
     wait 2>/dev/null || true
@@ -55,6 +60,13 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
     sleep 0.1
   done
   test "$ready" = true
+  dunst_ready=false
+  for _ in $(seq 1 30); do
+    if kill -0 "$DUNST_PID" 2>/dev/null; then dunst_ready=true; break; fi
+    sleep 0.1
+  done
+  test "$dunst_ready" = true
+  notify-send --app-name="AURIX OS" "Notification smoke test" "Dunst is receiving desktop notifications."
   wmctrl -n 4
 
   "$ROOT/target/debug/aurix-shell" >"$AURIX_SMOKE_TMP/shell.log" 2>&1 &
