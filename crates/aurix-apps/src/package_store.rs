@@ -26,8 +26,9 @@ pub const CATALOG: &[Package] = &[
 enum Manager { Apt, Dnf, Pacman }
 
 fn executable(name: &str) -> bool {
-    std::env::var_os("PATH").into_iter().flat_map(|p| std::env::split_paths(&p))
-        .any(|dir| dir.join(name).is_file())
+    std::env::var_os("PATH")
+        .map(|paths| std::env::split_paths(&paths).any(|dir| dir.join(name).is_file()))
+        .unwrap_or(false)
 }
 
 fn manager() -> Result<Manager, String> {
