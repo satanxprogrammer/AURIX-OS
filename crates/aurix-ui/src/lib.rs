@@ -184,8 +184,15 @@ slint::slint! {
                     Rectangle {
                         height: 36px; background: #100c19; border-radius: 8px;
                         border-width: 1px; border-color: #76538c;
+                        Text {
+                            x: 11px; y: 10px;
+                            text: "Search apps…";
+                            color: #8e809d; font-size: 11px;
+                            visible: root.launcher_query == "";
+                        }
                         TextInput {
                             x: 11px; y: 2px; width: parent.width - 22px; height: 32px;
+                            vertical-alignment: center;
                             text <=> root.launcher_query;
                             color: #f6effb; font-size: 12px;
                             input-type: search;
