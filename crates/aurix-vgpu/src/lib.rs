@@ -217,8 +217,13 @@ mod tests {
         assert!(SoftwareSurface::new(10, 10, 399).is_none());
         let mut surface = SoftwareSurface::new(10, 10, 400).unwrap();
         surface.fill_rect(-2, -2, 4, 4, 0xff12_3456);
+        // The rectangle spans x/y -2..2, so clipping must paint only
+        // the top-left 2x2 area rather than expanding it from the origin.
         assert_eq!(surface.pixels[0], 0xff12_3456);
+        assert_eq!(surface.pixels[1], 0xff12_3456);
+        assert_eq!(surface.pixels[2], 0xff00_0000);
         assert_eq!(surface.pixels[3], 0xff00_0000);
+        assert_eq!(surface.pixels[2 * 10], 0xff00_0000);
     }
     #[test] fn triangle_rasterizes_inside_bounds() {
         let mut surface = SoftwareSurface::new(8, 8, 256).unwrap();
