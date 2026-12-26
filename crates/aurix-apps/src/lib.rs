@@ -2,6 +2,7 @@
 //! This crate is deliberately independent of AuriShell.
 
 pub mod network;
+pub mod files;
 
 use aurix_core::AurixConfig;
 use font8x8::{UnicodeFonts, BASIC_FONTS};
