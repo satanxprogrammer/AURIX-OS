@@ -241,7 +241,12 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
     // Content card with a quiet border and inset highlight.
     let panel_y = 164;
     let panel_h = height.saturating_sub(222);
-    rounded_panel(pixels, width, height, content_x, panel_y, content_w, panel_h, 0x00192331);
+    let panel_color = if page == AppPage::Terminal {
+        alpha_blend(0x00101927, 0x002A3B50, 112)
+    } else {
+        0x00192331
+    };
+    rounded_panel(pixels, width, height, content_x, panel_y, content_w, panel_h, panel_color);
     rect(pixels, width, height, content_x + 1, panel_y + 1, content_w.saturating_sub(2), 1, 0x002F435A);
 
     // Keep row positions aligned with the host's pointer hit-testing and keyboard selection.
