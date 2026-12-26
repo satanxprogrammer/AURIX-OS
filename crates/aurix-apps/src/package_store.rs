@@ -45,18 +45,19 @@ pub fn installed(id: &str) -> Result<bool, String> {
     let package = CATALOG.iter().find(|item| item.id == id).ok_or("Unknown catalogue item")?;
     let manager = manager()?;
     let name = package_name(package, manager);
-    let status = match manager {
-        Manager::Apt => Command::new("dpkg-query").args(["-W", "-f=${Status}", name]).stderr(Stdio::null()).output().map(|output| {
-            if !output.status.success() { return false; }
-            String::from_utf8_lossy(&output.stdout).trim() == "install ok installed"
-        }),
-        Manager::Dnf => Command::new("rpm").args(["-q", name]).stdout(Stdio::null()).stderr(Stdio::null()).status(),
-        Manager::Pacman => Command::new("pacman").args(["-Q", name]).stdout(Stdio::null()).stderr(Stdio::null()).status(),
-    }.map_err(|error| format!("Cannot query installed packages: {error}"))?;
-    match status {
-        Ok(installed) => Ok(installed),
-        Err(error) => Err(format!("Cannot query installed packages: {error}")),
-    }
+    let result = match manager {
+        Manager::Apt => Command::new("dpkg-query")
+            .args(["-W", "-f=${Status}", name])
+            .stderr(Stdio::null())
+            .output()
+            .map(|output| output.status.success()
+                && String::from_utf8_lossy(&output.stdout).trim() == "install ok installed"),
+        Manager::Dnf => Command::new("rpm").args(["-q", name])
+            .stdout(Stdio::null()).stderr(Stdio::null()).status().map(|status| status.success()),
+        Manager::Pacman => Command::new("pacman").args(["-Q", name])
+            .stdout(Stdio::null()).stderr(Stdio::null()).status().map(|status| status.success()),
+    };
+    result.map_err(|error| format!("Cannot query installed packages: {error}"))
 }
 
 /// Starts a privileged package-manager operation through PolicyKit. The caller
