@@ -1,5 +1,6 @@
 use aurix_apps::{list_directory, system_snapshot, STORE_CATALOG};
 use aurix_apps::network;
+#[cfg(feature = "gui")]
 use aurix_apps::files as file_ops;
 #[cfg(feature = "gui")]
 use aurix_apps::{default_settings, load_settings, render_app_lines, save_settings, AppPage, FileEntry};
