@@ -279,7 +279,7 @@ slint::slint! {
             Rectangle {
                 x: (parent.width - 560px) / 2; y: parent.height - 70px;
                 width: 560px; height: 60px;
-                background: #21142f; opacity: 0.94; border-color: #76538e; border-width: 1px; border-radius: 17px;
+                background: #21142f; opacity: 0.94; border-color: #76538f; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
                     padding: 5px; spacing: 5px; alignment: center;
                     DockItem { glyph: "⌂"; caption: ""; running: root.home_running; activated => { root.launch_app("home"); } }
