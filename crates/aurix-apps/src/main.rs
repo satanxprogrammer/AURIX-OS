@@ -1044,7 +1044,11 @@ fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     {
         return Err("no graphical display is available; in GitHub Codespaces run AURIX_GUI_APP=home ./scripts/codespaces-gui.sh and open forwarded port 6080".into());
     }
-    let start_page = match app.unwrap_or("home").to_ascii_lowercase().as_str() {
+    let app_name = app.unwrap_or("home").to_ascii_lowercase();
+    if app_name == "browser" || app_name == "web" {
+        return aurix_apps::browser::launch().map_err(|error| error.into());
+    }
+    let start_page = match app_name.as_str() {
         "home" => AppPage::Home,
         "files" | "aurifiles" => AppPage::Files,
         "terminal" | "term" | "auriterm" => AppPage::Terminal,
@@ -1053,7 +1057,7 @@ fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
         "store" | "auristore" => AppPage::Store,
         "network" | "aurinetwork" => AppPage::Network,
         "games" | "gamecenter" | "aurigame" => AppPage::Games,
-        other => return Err(format!("unknown GUI app '{other}'; choose home, files, terminal, settings, tasks, store, network, or games").into()),
+        other => return Err(format!("unknown GUI app '{other}'; choose home, files, terminal, settings, tasks, store, network, games, or browser").into()),
     };
     let event_loop = winit::event_loop::EventLoop::new()?;
     let mut app = NativeApp::new(start_page);
