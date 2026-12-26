@@ -58,7 +58,7 @@ set timeout=5
 set default=0
 
 menuentry "AURIX OS (development image)" {
-    linux /boot/bzImage console=ttyS0,115200 console=tty0
+    linux /boot/bzImage console=tty0 console=ttyS0,115200
     initrd /boot/rootfs.cpio.gz
 }
 GRUB
