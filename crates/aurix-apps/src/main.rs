@@ -692,7 +692,10 @@ impl AppState {
                 if index < self.visible_files().len() { self.selected = index; self.activate(); }
             }
             AppPage::Settings if row < 5 => { self.selected = row; }
-            AppPage::Store if row < package_store::CATALOG.len() => { self.selected = row; self.activate(); }
+            AppPage::Store if row >= 2 && row - 2 < package_store::CATALOG.len() => {
+                self.selected = row - 2;
+                self.activate();
+            }
             AppPage::Network if row < 3 + self.network.as_ref().map_or(0, |n| n.networks.len()) => { self.selected = row; self.activate(); }
             _ => {}
         }
