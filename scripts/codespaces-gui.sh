@@ -82,8 +82,23 @@ fi
 
 x11vnc -display "$DISPLAY" -localhost -forever -shared -nopw -rfbport "$VNC_PORT" >/tmp/aurix-x11vnc.log 2>&1 &
 PIDS+=("$!")
-# Start the window manager on this display. A fluxbox on another DISPLAY is irrelevant.
-fluxbox -display "$DISPLAY" >/tmp/aurix-fluxbox.log 2>&1 &
+
+# Use repository-owned AURIX Fluxbox resources without modifying the user's home config.
+FLUXBOX_CONFIG="$RUNTIME_DIR/fluxbox"
+mkdir -p "$FLUXBOX_CONFIG"
+cat >"$FLUXBOX_CONFIG/init" <<EOF
+session.styleFile: $ROOT/config/fluxbox/aurix.style
+session.menuFile: $ROOT/config/fluxbox/aurix.menu
+session.keyFile: $ROOT/config/fluxbox/aurix.keys
+session.screen0.workspaces: 4
+session.screen0.toolbar.visible: false
+session.screen0.focusModel: ClickToFocus
+session.screen0.focusNewWindows: true
+EOF
+
+# The AURIX desktop provides its own panel and dock; Fluxbox supplies window
+# borders, move/resize/minimize/maximize, keyboard shortcuts and context menus.
+fluxbox -display "$DISPLAY" -rc "$FLUXBOX_CONFIG/init" -no-toolbar >/tmp/aurix-fluxbox.log 2>&1 &
 PIDS+=("$!")
 websockify --web="$NOVNC_WEB" "0.0.0.0:$DISPLAY_PORT" "localhost:$VNC_PORT" >/tmp/aurix-websockify.log 2>&1 &
 PIDS+=("$!")
