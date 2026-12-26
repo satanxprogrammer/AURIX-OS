@@ -124,7 +124,7 @@ APP_PID=$!
 # Promote the actual AURIX window to fullscreen after the window manager maps it.
 for _ in $(seq 1 40); do
   if wmctrl -l 2>/dev/null | grep -q "AURIX OS"; then
-    wmctrl -r "AURIX OS" -b add,fullscreen || true
+    wmctrl -r "AURIX OS" -b add,fullscreen,sticky || true
     break
   fi
   sleep 0.25
