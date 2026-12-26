@@ -9,6 +9,7 @@ use std::error::Error;
 
 use smithay::{
     backend::{
+        allocator::{gbm::{GbmAllocator, GbmBufferFlags, GbmDevice}, Allocator, Buffer as AllocatedBuffer, Fourcc, Modifier},
         drm::{DrmDevice, DrmDeviceFd},
         session::{libseat::LibSeatSession, Session},
         udev::UdevBackend,
@@ -68,6 +69,42 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         };
 
         let device_fd = DrmDeviceFd::new(DeviceFd::from(fd));
+        // GBM shares the same seat-authorized DRM file descriptor. Do not open
+        // the node independently, which could bypass the active session policy.
+        let gbm = match GbmDevice::new(device_fd.clone()) {
+            Ok(device) => device,
+            Err(error) => {
+                eprintln!("[AURIX] GBM initialization failed for {}: {error}", path.display());
+                continue;
+            }
+        };
+        println!("[AURIX] Initialized GBM device for {}.", path.display());
+
+        let mut allocator = GbmAllocator::new(
+            gbm,
+            GbmBufferFlags::RENDERING | GbmBufferFlags::SCANOUT,
+        );
+        // Allocate a small validation buffer only. This does not attach it to
+        // a CRTC, change a mode, or present anything to a connected display.
+        let allocation = allocator.create_buffer(
+            64,
+            64,
+            Fourcc::Argb8888,
+            &[Modifier::Invalid],
+        );
+        match allocation {
+            Ok(buffer) => {
+                let size = buffer.size();
+                println!(
+                    "[AURIX] GBM scanout/render allocation succeeded: {}x{}.",
+                    size.w, size.h
+                );
+            }
+            Err(error) => {
+                eprintln!("[AURIX] GBM test-buffer allocation failed: {error}");
+            }
+        }
+
         // Keep existing connector state intact while inspecting a running seat.
         let (drm, _drm_notifier) = match DrmDevice::new(device_fd, false) {
             Ok(device) => device,
