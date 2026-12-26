@@ -67,7 +67,9 @@ tested.
 
 The next integration milestone is to package the compositor's DRM/GBM/EGL
 runtime dependencies and add a native AURIX session launcher, then start the
-graphical session from AURIX init.
+graphical session from AURIX init. Network support still needs validation on
+real wired and wireless adapters, including DHCP, DNS, saved Wi-Fi profiles,
+firmware availability, and reconnect behavior.
 
 ## Graphics bring-up foundations
 
