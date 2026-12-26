@@ -103,7 +103,7 @@ pub fn run() -> Result<(), Box<dyn Error>> {
             };
 
             println!(
-                "[AURIX] Connector {}-{}: {:?}",
+                "[AURIX] Connector {:?}-{}: {:?}",
                 info.interface(),
                 info.interface_id(),
                 info.state()
