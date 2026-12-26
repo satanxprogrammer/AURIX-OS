@@ -2,6 +2,7 @@
 //! This crate is deliberately independent of AuriShell.
 
 pub mod network;
+pub mod package_store;
 pub mod files;
 #[cfg(feature = "gui")]
 pub mod terminal;
