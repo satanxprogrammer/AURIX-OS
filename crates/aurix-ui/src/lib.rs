@@ -184,25 +184,25 @@ slint::slint! {
             Rectangle {
                 x: 18px; y: 50px; width: 440px; height: 390px;
                 visible: root.launcher_open;
-                background: #f8eef5f5; border-color: #dfcfe0; border-width: 1px; border-radius: 16px;
+                background: #21152ff5; border-color: #65467c; border-width: 1px; border-radius: 16px;
                 VerticalLayout {
                     padding: 16px; spacing: 12px;
-                    Text { text: "Applications"; color: #3f2e47; font-size: 19px; font-weight: 700; }
-                    Text { text: "Search and launch"; color: #88758f; font-size: 10px; }
+                    Text { text: "Applications"; color: #f1e8ff; font-size: 19px; font-weight: 700; }
+                    Text { text: "Search and launch"; color: #bda7d2; font-size: 10px; }
                     Rectangle {
-                        height: 36px; background: #ffffff; border-radius: 8px;
-                        border-width: 1px; border-color: #c6a9ca;
+                        height: 36px; background: #38264b; border-radius: 8px;
+                        border-width: 1px; border-color: #73548a;
                         Text {
                             x: 11px; y: 10px;
                             text: "Search apps…";
-                            color: #9989a0; font-size: 11px;
+                            color: #bba7cb; font-size: 11px;
                             visible: root.launcher_query == "";
                         }
                         TextInput {
                             x: 11px; y: 2px; width: parent.width - 22px; height: 32px;
                             vertical-alignment: center;
                             text <=> root.launcher_query;
-                            color: #493951; font-size: 12px;
+                            color: #f0e6fa; font-size: 12px;
                             input-type: search;
                             accepted => {
                                 if root.launcher_query != "" {
@@ -213,7 +213,7 @@ slint::slint! {
                             }
                         }
                     }
-                    Text { text: "Type an app name and press Enter, or choose below."; color: #8d7b94; font-size: 9px; }
+                    Text { text: "Type an app name and press Enter, or choose below."; color: #b39dc8; font-size: 9px; }
                     HorizontalLayout {
                         spacing: 8px;
                         AppTile { glyph: "▰"; caption: ""; activated => { root.launcher_open = false; root.launch_app("files"); } }
@@ -229,7 +229,7 @@ slint::slint! {
                         AppTile { glyph: "⌂"; caption: ""; activated => { root.launcher_open = false; root.launch_app("home"); } }
                     }
                     Rectangle { }
-                    Text { text: "Click outside the launcher by selecting AURIX to close it."; color: #8d7b94; font-size: 9px; }
+                    Text { text: "Click outside the launcher by selecting AURIX to close it."; color: #b39dc8; font-size: 9px; }
                 }
             }
 
@@ -237,13 +237,13 @@ slint::slint! {
             Rectangle {
                 x: parent.width - 310px; y: 58px; width: 292px; height: 420px;
                 visible: root.control_center_open;
-                background: #f8eef5f5; border-color: #dfcfe0; border-width: 1px; border-radius: 15px;
+                background: #21152ff5; border-color: #65467c; border-width: 1px; border-radius: 15px;
                 VerticalLayout {
                     padding: 14px; spacing: 8px;
-                    Text { text: "Sound mixer & system"; color: #493951; font-size: 17px; font-weight: 700; }
-                    Text { text: root.audio_text; color: #66566f; font-size: 11px; }
-                    Text { text: root.system_text; color: #76677e; font-size: 9px; }
-                    Text { text: "Output controls"; color: #88758f; font-size: 10px; }
+                    Text { text: "Sound mixer & system"; color: #f1e8ff; font-size: 17px; font-weight: 700; }
+                    Text { text: root.audio_text; color: #d0bde0; font-size: 11px; }
+                    Text { text: root.system_text; color: #bda7d2; font-size: 9px; }
+                    Text { text: "Output controls"; color: #bda7d2; font-size: 10px; }
                     PanelAction { glyph: "◈"; caption: "Network settings"; activated => { root.control_center_open = false; root.launch_app("network"); } }
                     PanelAction { glyph: "⚙"; caption: "System settings"; activated => { root.control_center_open = false; root.launch_app("settings"); } }
                     PanelAction { glyph: "▦"; caption: "Running tasks"; activated => { root.control_center_open = false; root.launch_app("tasks"); } }
@@ -251,7 +251,7 @@ slint::slint! {
                     PanelAction { glyph: "+"; caption: "Volume up"; activated => { root.adjust_volume(5); } }
                     PanelAction { glyph: "◖"; caption: "Mute / unmute audio"; activated => { root.toggle_mute(); } }
                     PanelAction { glyph: "⌑"; caption: "Lock session"; activated => { root.control_center_open = false; root.lock_session(); } }
-                    Text { text: "Window controls: drag title bars, resize edges, minimize or maximize."; color: #8d7b94; font-size: 9px; }
+                    Text { text: "Window controls: drag title bars, resize edges, minimize or maximize."; color: #b39dc8; font-size: 9px; }
                 }
             }
 
@@ -259,17 +259,17 @@ slint::slint! {
             Rectangle {
                 x: parent.width - 320px; y: 58px; width: 300px; height: 190px;
                 visible: root.notification_center_open;
-                background: #f8eef5f5; border-color: #dfcfe0; border-width: 1px; border-radius: 15px;
+                background: #21152ff5; border-color: #65467c; border-width: 1px; border-radius: 15px;
                 VerticalLayout {
                     padding: 15px; spacing: 9px;
-                    Text { text: "Notifications"; color: #493951; font-size: 17px; font-weight: 700; }
-                    Text { text: "Recent AURIX activity"; color: #88758f; font-size: 10px; }
+                    Text { text: "Notifications"; color: #f1e8ff; font-size: 17px; font-weight: 700; }
+                    Text { text: "Recent AURIX activity"; color: #bda7d2; font-size: 10px; }
                     Rectangle { height: 1px; background: #ffffff20; }
-                    Text { text: root.notification_text; color: #5f4e69; font-size: 12px; wrap: word-wrap; }
+                    Text { text: root.notification_text; color: #e4d7f0; font-size: 12px; wrap: word-wrap; }
                     Rectangle { }
                     Rectangle {
-                        width: 74px; height: 27px; background: #ffffff80; border-radius: 7px;
-                        Text { text: "Clear"; color: #5f4e69; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        width: 74px; height: 27px; background: #38264b; border-radius: 7px;
+                        Text { text: "Clear"; color: #e4d7f0; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.notification_text = "No new notifications"; } }
                     }
                 }
