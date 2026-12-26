@@ -34,14 +34,14 @@ slint::slint! {
     component FolderTile inherits Rectangle {
         in property <string> glyph;
         in property <string> caption;
-        width: 104px;
-        height: 82px;
+        width: 80px;
+        height: 72px;
         background: #ffffff08;
         border-radius: 9px;
         VerticalLayout {
             alignment: center;
             spacing: 4px;
-            Text { text: root.glyph; color: #d8c1ff; font-size: 28px; horizontal-alignment: center; }
+            Text { text: root.glyph; color: #d8c1ff; font-size: 24px; horizontal-alignment: center; }
             Text { text: root.caption; color: #e9def3; font-size: 10px; horizontal-alignment: center; }
         }
     }
@@ -69,7 +69,7 @@ slint::slint! {
             Rectangle { x: 0px; y: parent.height * 0.82; width: 100%; height: 18%; background: #100b20; border-radius: 180px; }
             // Top system panel
             Rectangle {
-                x: 0px; y: 0px; width: 100%; height: 30px;
+                x: 0px; y: 0px; width: 100%; height: 34px;
                 background: #171323e8;
                 HorizontalLayout {
                     padding-left: 13px; padding-right: 13px; spacing: 10px; alignment: center;
@@ -83,7 +83,7 @@ slint::slint! {
             }
             // Floating file manager window
             Rectangle {
-                x: parent.width * 0.38; y: parent.height * 0.17; width: 46%; height: 59%;
+                x: parent.width * 0.14; y: parent.height * 0.10; width: 72%; height: 78%;
                 background: #241b31f2;
                 border-color: #a88bbd80; border-width: 1px; border-radius: 11px;
                 VerticalLayout {
@@ -111,7 +111,7 @@ slint::slint! {
                     HorizontalLayout {
                         spacing: 0px;
                         Rectangle {
-                            width: 26%; background: #32213c;
+                            width: 22%; background: #32213c;
                             VerticalLayout {
                                 padding: 10px; spacing: 9px;
                                 Text { text: "PLACES"; color: #a98abf; font-size: 9px; }
@@ -130,10 +130,10 @@ slint::slint! {
                         Rectangle {
                             background: #281d35;
                             VerticalLayout {
-                                padding: 16px; spacing: 13px;
+                                padding: 12px; spacing: 10px;
                                 Text { text: "⌂   Home"; color: #f2e8f8; font-size: 11px; }
                                 HorizontalLayout {
-                                    spacing: 10px;
+                                    spacing: 8px;
                                     FolderTile { glyph: "▰"; caption: "Desktop"; }
                                     FolderTile { glyph: "▰"; caption: "Documents"; }
                                     FolderTile { glyph: "▰"; caption: "Downloads"; }
@@ -155,7 +155,7 @@ slint::slint! {
             }
             // Centered translucent dock
             Rectangle {
-                x: parent.width * 0.27; y: parent.height * 0.92; width: 46%; height: 58px;
+                x: (parent.width - 430px) / 2; y: parent.height - 72px; width: 430px; height: 60px;
                 background: #211a35d9;
                 border-color: #ffffff24; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
