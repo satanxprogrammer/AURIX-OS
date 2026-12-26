@@ -14,7 +14,7 @@ require_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
-if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo || ! require_command flock || ! require_command fluxbox; then
+if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo || ! require_command flock || ! require_command fluxbox || ! require_command wmctrl; then
   if ! command -v apt-get >/dev/null 2>&1; then
     echo "Missing Xvfb, x11vnc, websockify or xdpyinfo. Install the required packages with your distro package manager." >&2
     exit 1
@@ -28,7 +28,7 @@ if ! require_command Xvfb || ! require_command x11vnc || ! require_command webso
     exit 1
   fi
   "${APT[@]}" update
-  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils util-linux fluxbox
+  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils util-linux fluxbox wmctrl
 fi
 
 NOVNC_WEB=""
@@ -82,17 +82,14 @@ fi
 
 x11vnc -display "$DISPLAY" -localhost -forever -shared -nopw -rfbport "$VNC_PORT" >/tmp/aurix-x11vnc.log 2>&1 &
 PIDS+=("$!")
-# A lightweight window manager is required for X11 fullscreen hints to take effect.
-# Avoid spawning a duplicate if a previous manually-started session left one behind.
-if ! pgrep -x fluxbox >/dev/null 2>&1; then
-  fluxbox -display "$DISPLAY" >/tmp/aurix-fluxbox.log 2>&1 &
-  PIDS+=("$!")
-fi
+# Start the window manager on this display. A fluxbox on another DISPLAY is irrelevant.
+fluxbox -display "$DISPLAY" >/tmp/aurix-fluxbox.log 2>&1 &
+PIDS+=("$!")
 websockify --web="$NOVNC_WEB" "0.0.0.0:$DISPLAY_PORT" "localhost:$VNC_PORT" >/tmp/aurix-websockify.log 2>&1 &
 PIDS+=("$!")
 
 sleep 1
-if ! pgrep -x x11vnc >/dev/null 2>&1 || ! pgrep -af "websockify.*6080" >/dev/null 2>&1; then
+if ! pgrep -x x11vnc >/dev/null 2>&1 || ! pgrep -af "websockify.*6080" >/dev/null 2>&1 || ! pgrep -af "fluxbox.*:99" >/dev/null 2>&1; then
   echo "A display service failed to start. Check /tmp/aurix-{xvfb,x11vnc,websockify}.log" >&2
   exit 1
 fi
@@ -117,4 +114,15 @@ cargo build -p aurix-apps --features gui
 export PATH="$ROOT/target/debug:$PATH"
 
 echo "Starting AuriShell desktop..."
-cargo run -p aurix-shell --features slint-ui
+cargo run -p aurix-shell --features slint-ui &
+APP_PID=$!
+# Slint's X11 window may initially appear at its preferred 800x600 size.
+# Promote the actual AURIX window to fullscreen after the window manager maps it.
+for _ in $(seq 1 40); do
+  if wmctrl -l 2>/dev/null | grep -q "AURIX OS"; then
+    wmctrl -r "AURIX OS" -b add,fullscreen || true
+    break
+  fi
+  sleep 0.25
+done
+wait "$APP_PID"
