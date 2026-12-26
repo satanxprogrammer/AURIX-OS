@@ -75,7 +75,6 @@ window.addEventListener("online",function(){if(w.isConnected)setStatus("Network 
 window.addEventListener("offline",function(){if(w.isConnected)setStatus("Network offline.")});
 }
 }
-}
 var appGrid=$("#appgrid");if(appGrid){extra.forEach(function(a){var b=document.createElement("button");b.className="apptile";b.dataset.extraApp=a[0];b.innerHTML="<span>"+a[2]+"</span><b>"+a[1]+"</b><small>Open app</small>";appGrid.appendChild(b)});appGrid.addEventListener("click",function(e){var b=e.target.closest("[data-extra-app]");if(b){openExtra(b.dataset.extraApp);$("#launcher").style.display="none"}})}
 var dock=$("#dock");if(dock){extra.forEach(function(a){if(a[0]==="calendar-app")return;var b=document.createElement("button");b.className="dockbtn";b.dataset.extraApp=a[0];b.title=a[1];b.textContent=a[2];dock.appendChild(b)});dock.addEventListener("click",function(e){var b=e.target.closest("[data-extra-app]");if(b)openExtra(b.dataset.extraApp)})}
 var icons=$("#icons");if(icons){var n=document.createElement("button");n.className="deskicon";n.dataset.extraApp="notes";n.innerHTML="<b>📝</b>Notes";icons.appendChild(n);icons.addEventListener("click",function(e){var b=e.target.closest("[data-extra-app]");if(b)openExtra(b.dataset.extraApp)})}
