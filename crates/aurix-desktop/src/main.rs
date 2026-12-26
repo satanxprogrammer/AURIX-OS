@@ -64,7 +64,7 @@ fn main() -> gtk::glib::ExitCode {
         dock.set_margin_bottom(14);
         dock.style_context().add_class("dock");
         for (glyph, name) in [
-            ("⌂", "home"), ("▰", "files"), (">_", "terminal"),
+            ("⌂", "home"), ("▰", "files"), ("◎", "browser"), (">_", "terminal"),
             ("⚙", "settings"), ("◈", "network"), ("▦", "tasks"),
             ("⬡", "store"), ("✦", "games"),
         ] {
