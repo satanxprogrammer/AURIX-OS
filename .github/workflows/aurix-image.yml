@@ -36,7 +36,7 @@ jobs:
           sudo apt-get install -y build-essential git bc cpio unzip rsync file wget \
             python3 perl make gcc g++ patch bzip2 xz-utils gzip bison flex \
             libncurses-dev libssl-dev libelf-dev musl-tools \\
-            libseat-dev libudev-dev libdrm-dev \
+            libseat-dev libudev-dev libdrm-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev libxkbcommon-x11-dev \
             grub-common grub-pc-bin grub-efi-amd64-bin xorriso mtools \
             qemu-system-x86
 
