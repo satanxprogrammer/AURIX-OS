@@ -21,6 +21,10 @@ pub fn write_text(path: &Path, contents: &str) -> Result<(), String> {
     if !metadata.is_file() { return Err("only regular files can be edited".into()); }
     let temp = path.with_extension(format!("aurix-tmp-{}", std::process::id()));
     fs::write(&temp, contents).map_err(|e| format!("cannot write temporary file: {e}"))?;
+    fs::set_permissions(&temp, metadata.permissions()).map_err(|e| {
+        let _ = fs::remove_file(&temp);
+        format!("cannot preserve file permissions: {e}")
+    })?;
     fs::rename(&temp, path).map_err(|e| {
         let _ = fs::remove_file(&temp);
         format!("cannot replace {}: {e}", path.display())
