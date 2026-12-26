@@ -730,7 +730,7 @@ impl winit::application::ApplicationHandler for NativeApp {
         use winit::event::{ElementState, MouseButton, WindowEvent};
         use winit::keyboard::PhysicalKey;
 
-        if self.window.as_ref().is_none_or(|window| window.id() != window_id) {
+        if self.window.as_ref().map_or(true, |window| window.id() != window_id) {
             return;
         }
         match event {
@@ -749,10 +749,11 @@ impl winit::application::ApplicationHandler for NativeApp {
                 }
             }
             WindowEvent::ScaleFactorChanged { .. } => {
-                if let Some(window) = self.window.as_ref() {
-                    let size = window.inner_size();
+                if let Some(size) = self.window.as_ref().map(|window| window.inner_size()) {
                     self.resize_surface(size.width, size.height);
-                    window.request_redraw();
+                    if let Some(window) = self.window.as_ref() {
+                        window.request_redraw();
+                    }
                 }
             }
             WindowEvent::ModifiersChanged(modifiers) => {
@@ -817,6 +818,12 @@ impl winit::application::ApplicationHandler for NativeApp {
 
 #[cfg(feature = "gui")]
 fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
+    if env::var_os("WAYLAND_DISPLAY").is_none()
+        && env::var_os("WAYLAND_SOCKET").is_none()
+        && env::var_os("DISPLAY").is_none()
+    {
+        return Err("no graphical display is available; in GitHub Codespaces run AURIX_GUI_APP=home ./scripts/codespaces-gui.sh and open forwarded port 6080".into());
+    }
     let start_page = match app.unwrap_or("home").to_ascii_lowercase().as_str() {
         "home" => AppPage::Home,
         "files" | "aurifiles" => AppPage::Files,
