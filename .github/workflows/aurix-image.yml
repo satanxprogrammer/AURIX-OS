@@ -35,7 +35,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential git bc cpio unzip rsync file wget \
             python3 perl make gcc g++ patch bzip2 xz-utils gzip bison flex \
-            libncurses-dev libssl-dev libelf-dev musl-tools \
+            libncurses-dev libssl-dev libelf-dev musl-tools \\
+            libseat-dev libudev-dev libdrm-dev \
             grub-common grub-pc-bin grub-efi-amd64-bin xorriso mtools \
             qemu-system-x86
 
@@ -43,6 +44,9 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-unknown-linux-musl
+
+      - name: Check Smithay direct DRM session backend
+        run: cargo check -p aurix-compositor --features smithay-drm
 
       - name: Build AURIX Rust userspace
         run: |
