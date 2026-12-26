@@ -1,6 +1,13 @@
 name: AURIX bootable image
 
 on:
+  push:
+    branches: [os/bootable-buildroot-base]
+    paths:
+      - "os/buildroot/**"
+      - "scripts/build-aurix-iso.sh"
+      - "docs/BOOTABLE_IMAGE.md"
+      - ".github/workflows/aurix-image.yml"
   pull_request:
     branches: [apps/first-party-apps-foundation, main]
     paths:
