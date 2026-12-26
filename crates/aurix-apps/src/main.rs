@@ -613,16 +613,210 @@ impl AppState {
 }
 
 #[cfg(feature = "gui")]
-fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
-    use std::num::NonZeroU32;
-    use std::sync::Arc;
-    use winit::{
-        event::{ElementState, Event, MouseButton, WindowEvent},
-        event_loop::{ControlFlow, EventLoop},
-        keyboard::PhysicalKey,
-        window::Window,
-    };
+struct NativeApp {
+    start_page: AppPage,
+    state: Option<AppState>,
+    window: Option<std::sync::Arc<winit::window::Window>>,
+    context: Option<softbuffer::Context<std::sync::Arc<winit::window::Window>>>,
+    surface: Option<softbuffer::Surface<std::sync::Arc<winit::window::Window>, std::sync::Arc<winit::window::Window>>>,
+    cursor_x: f64,
+    cursor_y: f64,
+    startup_error: Option<String>,
+}
 
+#[cfg(feature = "gui")]
+impl NativeApp {
+    fn new(start_page: AppPage) -> Self {
+        Self {
+            start_page,
+            state: None,
+            window: None,
+            context: None,
+            surface: None,
+            cursor_x: 0.0,
+            cursor_y: 0.0,
+            startup_error: None,
+        }
+    }
+
+    fn resize_surface(&mut self, width: u32, height: u32) {
+        use std::num::NonZeroU32;
+        let (Some(width), Some(height)) = (NonZeroU32::new(width), NonZeroU32::new(height)) else {
+            return;
+        };
+        if let Some(surface) = self.surface.as_mut() {
+            if let Err(error) = surface.resize(width, height) {
+                self.startup_error = Some(format!("cannot resize app surface: {error}"));
+            }
+        }
+    }
+
+    fn redraw(&mut self) {
+        let (Some(window), Some(surface), Some(state)) =
+            (self.window.as_ref(), self.surface.as_mut(), self.state.as_mut())
+        else {
+            return;
+        };
+        let size = window.inner_size();
+        let (Some(width), Some(height)) =
+            (std::num::NonZeroU32::new(size.width), std::num::NonZeroU32::new(size.height))
+        else {
+            return;
+        };
+        if let Err(error) = surface.resize(width, height) {
+            self.startup_error = Some(format!("cannot resize app surface: {error}"));
+            return;
+        }
+        let rows = state.lines();
+        window.set_title(&format!("{} — AURIX OS", state.page.title()));
+        let footer = format!(
+            "{}  |  1–6 OPEN  |  ↑/↓ SELECT  |  ENTER  |  ESC BACK  |  F5 REFRESH",
+            state.notice
+        );
+        if let Ok(mut buffer) = surface.buffer_mut() {
+            render_app_lines(width.get(), height.get(), &mut buffer, state.page, &rows, &footer);
+            let _ = buffer.present();
+        }
+    }
+}
+
+#[cfg(feature = "gui")]
+impl winit::application::ApplicationHandler for NativeApp {
+    fn resumed(&mut self, event_loop: &winit::event_loop::ActiveEventLoop) {
+        if self.window.is_some() {
+            return;
+        }
+        let attributes = winit::window::Window::default_attributes()
+            .with_title("AURIX Applications")
+            .with_inner_size(winit::dpi::LogicalSize::new(1000.0, 680.0))
+            .with_min_inner_size(winit::dpi::LogicalSize::new(640.0, 420.0));
+        let window = match event_loop.create_window(attributes) {
+            Ok(window) => std::sync::Arc::new(window),
+            Err(error) => {
+                self.startup_error = Some(format!("cannot create AURIX window: {error}"));
+                event_loop.exit();
+                return;
+            }
+        };
+        let context = match softbuffer::Context::new(window.clone()) {
+            Ok(context) => context,
+            Err(error) => {
+                self.startup_error = Some(format!("cannot create softbuffer context: {error}"));
+                event_loop.exit();
+                return;
+            }
+        };
+        let surface = match softbuffer::Surface::new(&context, window.clone()) {
+            Ok(surface) => surface,
+            Err(error) => {
+                self.startup_error = Some(format!("cannot create app surface: {error}"));
+                event_loop.exit();
+                return;
+            }
+        };
+        self.state = Some(AppState::new(self.start_page));
+        self.context = Some(context);
+        self.surface = Some(surface);
+        self.window = Some(window.clone());
+        window.request_redraw();
+    }
+
+    fn window_event(
+        &mut self,
+        event_loop: &winit::event_loop::ActiveEventLoop,
+        window_id: winit::window::WindowId,
+        event: winit::event::WindowEvent,
+    ) {
+        use winit::event::{ElementState, MouseButton, WindowEvent};
+        use winit::keyboard::PhysicalKey;
+
+        if self.window.as_ref().is_none_or(|window| window.id() != window_id) {
+            return;
+        }
+        match event {
+            WindowEvent::CloseRequested => event_loop.exit(),
+            WindowEvent::Resized(size) => {
+                self.resize_surface(size.width, size.height);
+                if let Some(state) = self.state.as_ref() {
+                    if let Some(session) = state.terminal.as_ref() {
+                        let cols = (size.width / 8).clamp(20, u16::MAX as u32) as u16;
+                        let rows = (size.height / 19).clamp(5, u16::MAX as u32) as u16;
+                        let _ = session.resize(rows, cols);
+                    }
+                }
+                if let Some(window) = self.window.as_ref() {
+                    window.request_redraw();
+                }
+            }
+            WindowEvent::ScaleFactorChanged { .. } => {
+                if let Some(window) = self.window.as_ref() {
+                    let size = window.inner_size();
+                    self.resize_surface(size.width, size.height);
+                    window.request_redraw();
+                }
+            }
+            WindowEvent::ModifiersChanged(modifiers) => {
+                if let Some(state) = self.state.as_mut() {
+                    state.modifiers = modifiers.state();
+                }
+            }
+            WindowEvent::CursorMoved { position, .. } => {
+                self.cursor_x = position.x;
+                self.cursor_y = position.y;
+            }
+            WindowEvent::MouseInput {
+                state: ElementState::Pressed,
+                button: MouseButton::Left,
+                ..
+            } => {
+                if let (Some(state), Some(window)) = (self.state.as_mut(), self.window.as_ref()) {
+                    state.click_at(self.cursor_x, self.cursor_y, window.inner_size().width);
+                    window.request_redraw();
+                }
+            }
+            WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Pressed => {
+                if let PhysicalKey::Code(key) = event.physical_key {
+                    if let Some(state) = self.state.as_mut() {
+                        state.handle_key(key, event.text.as_deref());
+                    }
+                    if let Some(window) = self.window.as_ref() {
+                        window.request_redraw();
+                    }
+                }
+            }
+            WindowEvent::RedrawRequested => self.redraw(),
+            _ => {}
+        }
+    }
+
+    fn about_to_wait(&mut self, event_loop: &winit::event_loop::ActiveEventLoop) {
+        let terminal_active = self.state.as_mut().is_some_and(|state| {
+            if state.page == AppPage::Terminal {
+                let changed = state.poll_terminal();
+                if changed {
+                    if let Some(window) = self.window.as_ref() {
+                        window.request_redraw();
+                    }
+                }
+            }
+            state.page == AppPage::Terminal && state.terminal_exit.is_none()
+        });
+        if terminal_active {
+            event_loop.set_control_flow(winit::event_loop::ControlFlow::WaitUntil(
+                std::time::Instant::now() + std::time::Duration::from_millis(33),
+            ));
+        } else {
+            event_loop.set_control_flow(winit::event_loop::ControlFlow::Wait);
+        }
+        if let Some(error) = self.startup_error.take() {
+            eprintln!("aurix-apps: {error}");
+            event_loop.exit();
+        }
+    }
+}
+
+#[cfg(feature = "gui")]
+fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     let start_page = match app.unwrap_or("home").to_ascii_lowercase().as_str() {
         "home" => AppPage::Home,
         "files" | "aurifiles" => AppPage::Files,
@@ -633,74 +827,11 @@ fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
         "network" | "aurinetwork" => AppPage::Network,
         other => return Err(format!("unknown GUI app '{other}'; choose home, files, terminal, settings, tasks, store, or network").into()),
     };
-    let event_loop = EventLoop::new()?;
-    let window = Arc::new(event_loop.create_window(
-        Window::default_attributes()
-            .with_title("AURIX Applications")
-            .with_inner_size(winit::dpi::LogicalSize::new(1000.0, 680.0))
-            .with_min_inner_size(winit::dpi::LogicalSize::new(640.0, 420.0)),
-    )?);
-    let context = softbuffer::Context::new(window.clone())?;
-    let mut surface = softbuffer::Surface::new(&context, window.clone())?;
-    let mut state = AppState::new(start_page);
-    let mut cursor_x = 0.0_f64;
-    let mut cursor_y = 0.0_f64;
-    window.request_redraw();
-
-    event_loop.run(move |event, target| {
-        target.set_control_flow(if state.page == AppPage::Terminal && state.terminal_exit.is_none() { ControlFlow::WaitUntil(std::time::Instant::now() + std::time::Duration::from_millis(33)) } else { ControlFlow::Wait });
-        match event {
-            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => target.exit(),
-            Event::WindowEvent { event: WindowEvent::Resized(size), .. } => {
-                if let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) {
-                    if surface.resize(w, h).is_ok() { window.request_redraw(); }
-                }
-                if let Some(session) = state.terminal.as_ref() {
-                    let cols = (size.width / 8).clamp(20, u16::MAX as u32) as u16;
-                    let rows = (size.height / 19).clamp(5, u16::MAX as u32) as u16;
-                    let _ = session.resize(rows, cols);
-                }
-            }
-            Event::WindowEvent { event: WindowEvent::ScaleFactorChanged { .. }, .. } => {
-                let size = window.inner_size();
-                if let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) {
-                    if surface.resize(w, h).is_ok() { window.request_redraw(); }
-                }
-            }
-            Event::WindowEvent { event: WindowEvent::ModifiersChanged(modifiers), .. } => {
-                state.modifiers = modifiers.state();
-            }
-            Event::WindowEvent { event: WindowEvent::CursorMoved { position, .. }, .. } => {
-                cursor_x = position.x;
-                cursor_y = position.y;
-            }
-            Event::WindowEvent { event: WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. }, .. } => {
-                state.click_at(cursor_x, cursor_y, window.inner_size().width as u32);
-                window.request_redraw();
-            }
-            Event::WindowEvent { event: WindowEvent::KeyboardInput { event, .. }, .. } if event.state == ElementState::Pressed => {
-                if let PhysicalKey::Code(key) = event.physical_key {
-                    state.handle_key(key, event.text.as_deref());
-                    window.request_redraw();
-                }
-            }
-            Event::AboutToWait => {
-                if state.page == AppPage::Terminal && state.poll_terminal() { window.request_redraw(); }
-            }
-            Event::WindowEvent { event: WindowEvent::RedrawRequested, .. } => {
-                let size = window.inner_size();
-                let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) else { return };
-                if surface.resize(w, h).is_err() { return; }
-                let rows = state.lines();
-                window.set_title(&format!("{} — AURIX OS", state.page.title()));
-                let footer = format!("{}  |  1–6 OPEN  |  ↑/↓ SELECT  |  ENTER  |  ESC BACK  |  F5 REFRESH", state.notice);
-                if let Ok(mut buffer) = surface.buffer_mut() {
-                    render_app_lines(w.get(), h.get(), &mut buffer, state.page, &rows, &footer);
-                    let _ = buffer.present();
-                }
-            }
-            _ => {}
-        }
-    })?;
+    let event_loop = winit::event_loop::EventLoop::new()?;
+    let mut app = NativeApp::new(start_page);
+    event_loop.run_app(&mut app)?;
+    if let Some(error) = app.startup_error {
+        return Err(error.into());
+    }
     Ok(())
 }
