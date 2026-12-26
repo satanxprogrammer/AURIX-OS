@@ -2,9 +2,9 @@ name: Rust checks
 
 on:
   push:
-    branches: [main, os/bootable-buildroot-base]
+    branches: [main, os/bootable-buildroot-base, os/lightweight-core]
   pull_request:
-    branches: [main]
+    branches: [main, os/lightweight-core]
 
 permissions:
   contents: read
@@ -31,6 +31,7 @@ jobs:
         run: cargo test --workspace
       - name: Compile optional GUI and compositor backends
         run: |
+          cargo check -p aurix-apps --features gui
           cargo check -p aurix-shell --features gui
           cargo check -p aurix-shell --features slint-ui
           cargo check -p aurix-compositor --features smithay-winit
