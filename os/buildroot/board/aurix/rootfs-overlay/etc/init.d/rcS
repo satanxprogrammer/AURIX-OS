@@ -12,7 +12,7 @@ hostname aurix
 # Start Buildroot package services (D-Bus, device manager, networking).
 for service in /etc/init.d/S??*; do
   [ -x "$service" ] || continue
-  "$service" start || printf '  Service start failed: %s\\n' "$service"
+  "$service" start || printf '  Service start failed: %s\n' "$service"
 done
 
 # Enable networking and Wi-Fi radios when NetworkManager is installed.
