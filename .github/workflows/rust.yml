@@ -2,7 +2,7 @@ name: Rust checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, os/bootable-buildroot-base]
   pull_request:
     branches: [main]
 
@@ -16,7 +16,7 @@ jobs:
       - name: Install native graphics dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev libxkbcommon-x11-dev
+          sudo apt-get install -y build-essential pkg-config libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev libxkbcommon-x11-dev libfontconfig1-dev
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Install stable Rust
@@ -34,3 +34,5 @@ jobs:
           cargo check -p aurix-shell --features gui
           cargo check -p aurix-compositor --features smithay-winit
           cargo check -p aurix-vgpu
+          cargo check -p aurix-ui
+          cargo check -p aurix-ui --features slint-ui
