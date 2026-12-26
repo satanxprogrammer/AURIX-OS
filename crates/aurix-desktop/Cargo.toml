@@ -1,0 +1,13 @@
+[package]
+name = "aurix-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "GTK3 Rust desktop session for AURIX"
+
+[dependencies]
+gtk = { package = "gtk", version = "0.18" }
+aurix-theme = { path = "../aurix-theme" }
+
+[lints]
+workspace = true
