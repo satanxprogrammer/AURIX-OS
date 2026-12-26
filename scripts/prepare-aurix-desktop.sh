@@ -80,11 +80,40 @@ archive, destination = map(pathlib.Path, sys.argv[1:])
 root = destination.resolve()
 with tarfile.open(archive, "r:gz") as bundle:
     members = bundle.getmembers()
+    names = set()
+    symlinks = set()
+
+    # The release archive is SHA-256 pinned by this script. Validate every
+    # member before allowing upstream absolute symlinks to be recreated.
     for member in members:
         name = pathlib.PurePosixPath(member.name)
         if name.is_absolute() or ".." in name.parts:
             raise SystemExit(f"Unsafe archive path: {member.name}")
-    bundle.extractall(root, members=members, filter="data")
+        normalized = pathlib.PurePosixPath(*[part for part in name.parts if part not in ("", ".")])
+        if not normalized.parts:
+            continue
+        key = normalized.as_posix()
+        if key in names:
+            raise SystemExit(f"Duplicate archive path: {member.name}")
+        names.add(key)
+        if member.issym():
+            symlinks.add(key)
+        elif member.islnk():
+            target = pathlib.PurePosixPath(member.linkname)
+            if target.is_absolute() or ".." in target.parts:
+                raise SystemExit(f"Unsafe hard-link target: {member.name} -> {member.linkname}")
+
+    # Never extract another archive member through a symlink. This allows
+    # standalone absolute symlinks shipped by the pinned source bundle while
+    # preventing them from redirecting extraction outside the staging tree.
+    for member in members:
+        name = pathlib.PurePosixPath(member.name)
+        parts = [part for part in name.parts if part not in ("", ".")]
+        for index in range(1, len(parts)):
+            if pathlib.PurePosixPath(*parts[:index]).as_posix() in symlinks:
+                raise SystemExit(f"Archive member is nested under a symlink: {member.name}")
+
+    bundle.extractall(root, members=members, filter="fully_trusted")
 PY
   RELEASE_BUILDER="$(find "$STAGING" -type f -path '*/dependencies/sdk/make-packages.sh' -print -quit)"
   if [[ -z "$RELEASE_BUILDER" ]]; then
