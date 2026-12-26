@@ -16,7 +16,7 @@ require_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
-if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo || ! require_command flock || ! require_command fluxbox || ! require_command wmctrl || ! require_command dbus-run-session || ! require_command dunst || ! require_command notify-send; then
+if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo || ! require_command flock || ! require_command fluxbox || ! require_command wmctrl || ! require_command dbus-run-session || ! require_command dunst || ! require_command notify-send || ! pkg-config --exists gtk+-3.0; then
   if ! command -v apt-get >/dev/null 2>&1; then
     echo "Missing Xvfb, x11vnc, websockify or xdpyinfo. Install the required packages with your distro package manager." >&2
     exit 1
@@ -30,7 +30,7 @@ if ! require_command Xvfb || ! require_command x11vnc || ! require_command webso
     exit 1
   fi
   "${APT[@]}" update
-  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils util-linux fluxbox wmctrl dbus dunst libnotify-bin
+  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils util-linux fluxbox wmctrl dbus dunst libnotify-bin libgtk-3-dev
 fi
 
 NOVNC_WEB=""
