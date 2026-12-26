@@ -165,6 +165,31 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
     let len = width as usize * height as usize;
     if width == 0 || height == 0 || pixels.len() < len { return; }
     pixels[..len].fill(0x00111620);
+    if page == AppPage::Terminal {
+        // Give AuriTerm a layered backdrop so the translucent panel has something
+        // visible beneath it even on compositors that only expose XRGB buffers.
+        for y in 54..height.saturating_sub(42) {
+            let shade = 0x00101829_u32.saturating_add(((y.saturating_sub(54) * 7 / height.max(1)) & 0x0f) << 16);
+            rect(pixels, width, height, 0, y, width, 1, shade);
+        }
+        rect(pixels, width, height, width.saturating_sub(190), 82, 150, 2, 0x003A668B);
+        rect(pixels, width, height, 42, height.saturating_sub(104), 230, 2, 0x002C526F);
+        let panel_x = 16;
+        let panel_y = 112;
+        let panel_w = width.saturating_sub(32);
+        let panel_h = height.saturating_sub(168);
+        // Alpha-composite a dark glass tint over the patterned desktop backdrop.
+        for y in panel_y..panel_y.saturating_add(panel_h).min(height) {
+            for x in panel_x..panel_x.saturating_add(panel_w).min(width) {
+                let index = y as usize * width as usize + x as usize;
+                pixels[index] = alpha_blend(pixels[index], 0x00D9E8F8, 42);
+            }
+        }
+        rect(pixels, width, height, panel_x, panel_y, panel_w, 1, 0x00506B88);
+        rect(pixels, width, height, panel_x, panel_y.saturating_add(panel_h).saturating_sub(1), panel_w, 1, 0x00334660);
+        rect(pixels, width, height, panel_x, panel_y, 1, panel_h, 0x00334660);
+        rect(pixels, width, height, panel_x.saturating_add(panel_w).saturating_sub(1), panel_y, 1, panel_h, 0x00334660);
+    }
     rect(pixels, width, height, 0, 0, width, 54, 0x001D2635);
     rect(pixels, width, height, 22, 17, 4, 20, 0x006EA8FE);
     text(pixels, width, height, 38, 18, "AURIX / APPS", 0x00F2F5FA);
@@ -215,6 +240,15 @@ pub fn render_app_page(width: u32, height: u32, pixels: &mut [u32], page: AppPag
         AppPage::Network => text(pixels, width, height, 24, 116, "NETWORKMANAGER WIFI SERVICE READY", 0x00A9B8CB),
     }
     text(pixels, width, height, 24, height.saturating_sub(28), "AURIX APPS  |  ESC: BACK  |  LOW-OVERHEAD UI", 0x007C8DA4);
+}
+
+fn alpha_blend(background: u32, foreground: u32, alpha: u32) -> u32 {
+    let inverse = 255 - alpha.min(255);
+    let channel = |shift: u32| {
+        ((((background >> shift) & 0xff) * inverse
+            + ((foreground >> shift) & 0xff) * alpha.min(255)) / 255) << shift
+    };
+    channel(16) | channel(8) | channel(0)
 }
 
 fn rect(p: &mut [u32], w: u32, h: u32, x: u32, y: u32, rw: u32, rh: u32, color: u32) {
