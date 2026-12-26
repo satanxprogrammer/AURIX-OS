@@ -90,6 +90,7 @@ cat >"$FLUXBOX_CONFIG/init" <<EOF
 session.styleFile: $ROOT/config/fluxbox/aurix.style
 session.menuFile: $ROOT/config/fluxbox/aurix.menu
 session.keyFile: $ROOT/config/fluxbox/aurix.keys
+session.screen0.windowMenu: $ROOT/config/fluxbox/aurix.windowmenu
 session.screen0.workspaces: 4
 session.screen0.toolbar.visible: false
 session.screen0.focusModel: ClickToFocus
