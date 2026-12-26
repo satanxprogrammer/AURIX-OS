@@ -73,6 +73,8 @@ slint::slint! {
         in-out property <int> active_workspace: 0;
         in-out property <bool> launcher_open: false;
         in-out property <bool> control_center_open: false;
+        in-out property <bool> notification_center_open: false;
+        in-out property <string> notification_text: "No new notifications";
 
         Rectangle {
             width: 100%; height: 100%;
@@ -120,9 +122,14 @@ slint::slint! {
                     Rectangle { width: 1px; height: 18px; background: #ffffff24; }
                     Text { text: root.clock_text; color: #f5edf9; font-size: 12px; }
                     Rectangle {
+                        width: 34px; height: 28px; background: root.notification_center_open ? #79518f : #ffffff12; border-radius: 7px;
+                        Text { text: "◉"; color: #f6eafa; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.notification_center_open = !root.notification_center_open; root.control_center_open = false; root.launcher_open = false; } }
+                    }
+                    Rectangle {
                         width: 34px; height: 28px; background: root.control_center_open ? #79518f : #ffffff12; border-radius: 7px;
                         Text { text: "☷"; color: #f6eafa; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
-                        TouchArea { clicked => { root.control_center_open = !root.control_center_open; root.launcher_open = false; } }
+                        TouchArea { clicked => { root.control_center_open = !root.control_center_open; root.notification_center_open = false; root.launcher_open = false; } }
                     }
                 }
             }
@@ -168,6 +175,26 @@ slint::slint! {
                     PanelAction { glyph: "▦"; caption: "Running tasks"; activated => { root.control_center_open = false; root.launch_app("tasks"); } }
                     PanelAction { glyph: "⌑"; caption: "Lock session"; activated => { root.control_center_open = false; root.lock_session(); } }
                     Text { text: "Windows can be moved, resized and minimized with the window manager."; color: #9d8eaa; font-size: 9px; }
+                }
+            }
+
+            // Notification center: exposes recent shell actions without pretending to be a D-Bus daemon.
+            Rectangle {
+                x: parent.width - 312px; y: 50px; width: 294px; height: 176px;
+                visible: root.notification_center_open;
+                background: #1c1728f5; border-color: #ffffff28; border-width: 1px; border-radius: 15px;
+                VerticalLayout {
+                    padding: 15px; spacing: 9px;
+                    Text { text: "Notifications"; color: #f6effb; font-size: 17px; font-weight: 700; }
+                    Text { text: "Recent AURIX activity"; color: #bbaec8; font-size: 10px; }
+                    Rectangle { height: 1px; background: #ffffff20; }
+                    Text { text: root.notification_text; color: #eee5f5; font-size: 12px; wrap: word-wrap; }
+                    Rectangle { }
+                    Rectangle {
+                        width: 74px; height: 27px; background: #ffffff12; border-radius: 7px;
+                        Text { text: "Clear"; color: #e8d8f1; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.notification_text = "No new notifications"; } }
+                    }
                 }
             }
 
@@ -250,6 +277,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
                 Ok(_) => format!("Opening {app_name}"),
                 Err(error) => format!("Cannot start {app_name}: {error}"),
             };
+            ui.set_notification_text(message.clone().into());
             ui.set_status_text(message.into());
         }
     });
@@ -258,7 +286,9 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
     ui.on_switch_workspace(move |workspace| {
         let _ = Command::new("wmctrl").args(["-s", &workspace.to_string()]).status();
         if let Some(ui) = weak.upgrade() {
-            ui.set_status_text(format!("Workspace {}", workspace + 1).into());
+            let message = format!("Workspace {}", workspace + 1);
+            ui.set_notification_text(message.clone().into());
+            ui.set_status_text(message.into());
         }
     });
 
@@ -282,6 +312,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
                 Ok(status) => format!("Session lock unavailable (exit {})", status),
                 Err(error) => format!("Cannot request session lock: {error}"),
             };
+            ui.set_notification_text(message.clone().into());
             ui.set_status_text(message.into());
         }
     });
