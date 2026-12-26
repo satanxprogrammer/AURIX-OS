@@ -1,0 +1,42 @@
+name: AURIX bootable image
+
+on:
+  pull_request:
+    branches: [apps/first-party-apps-foundation, main]
+    paths:
+      - "os/buildroot/**"
+      - "scripts/build-aurix-iso.sh"
+      - "docs/BOOTABLE_IMAGE.md"
+      - ".github/workflows/aurix-image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-x86_64-iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out AURIX
+        uses: actions/checkout@v4
+
+      - name: Install image build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git bc cpio unzip rsync file wget \
+            python3 perl make gcc g++ patch bzip2 xz-utils gzip bison flex \
+            libncurses-dev libssl-dev libelf-dev grub-common grub-pc-bin xorriso mtools
+
+      - name: Build AURIX x86_64 ISO
+        run: |
+          chmod +x scripts/build-aurix-iso.sh
+          AURIX_BUILD_JOBS=2 ./scripts/build-aurix-iso.sh
+
+      - name: Upload bootable image
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurix-x86_64-development-iso
+          path: dist/aurix-x86_64.iso
+          if-no-files-found: error
+          retention-days: 7
