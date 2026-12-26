@@ -40,7 +40,13 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
   wmctrl -n 4
   test "$(wmctrl -d | wc -l)" -eq 4
   wmctrl -s 2
-  active="$(wmctrl -d | grep " \\* " | awk "{print \\$1}")"
+  active=""
+  while read -r index marker _; do
+    if [[ "$marker" == "*" ]]; then
+      active="$index"
+      break
+    fi
+  done < <(wmctrl -d)
   test "$active" = 2
   kill -0 "$wm_pid"
 '
