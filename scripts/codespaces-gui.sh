@@ -152,14 +152,14 @@ notify-send --app-name="AURIX OS" "AURIX desktop started" "Workspace, dock and a
 echo "Building AURIX first-party app windows..."
 cargo build -p aurix-apps --features gui
 
-echo "Starting AuriShell desktop..."
-cargo run -p aurix-shell --features slint-ui &
+echo "Starting GTK-based AURIX desktop..."
+cargo run -p aurix-desktop &
 APP_PID=$!
 # Slint's X11 window may initially appear at its preferred 800x600 size.
 # Promote the actual AURIX window to fullscreen after the window manager maps it.
 for _ in $(seq 1 40); do
-  if wmctrl -l 2>/dev/null | grep -q "AURIX OS"; then
-    wmctrl -r "AURIX OS" -b add,fullscreen,sticky || true
+  if wmctrl -l 2>/dev/null | grep -q "AURIX Desktop"; then
+    wmctrl -r "AURIX Desktop" -b add,fullscreen,sticky || true
     break
   fi
   sleep 0.25
