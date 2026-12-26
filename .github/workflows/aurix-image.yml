@@ -33,10 +33,10 @@ jobs:
       - name: Install image build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential git bc cpio unzip rsync file wget \\
-            python3 perl make gcc g++ patch bzip2 xz-utils gzip bison flex \\
-            libncurses-dev libssl-dev libelf-dev musl-tools \\
-            grub-common grub-pc-bin grub-efi-amd64-bin xorriso mtools \\
+          sudo apt-get install -y build-essential git bc cpio unzip rsync file wget \
+            python3 perl make gcc g++ patch bzip2 xz-utils gzip bison flex \
+            libncurses-dev libssl-dev libelf-dev musl-tools \
+            grub-common grub-pc-bin grub-efi-amd64-bin xorriso mtools \
             qemu-system-x86
 
       - name: Install Rust stable and musl target
@@ -58,12 +58,12 @@ jobs:
         shell: bash
         run: |
           set +e
-          timeout 120s qemu-system-x86_64 \\
-            -machine accel=tcg -cpu max -m 1024 -smp 2 \\
-            -cdrom dist/aurix-x86_64.iso -boot d \\
-            -display none -monitor none -serial stdio -no-reboot \\
+          timeout 120s qemu-system-x86_64 \
+            -machine accel=tcg -cpu max -m 1024 -smp 2 \
+            -cdrom dist/aurix-x86_64.iso -boot d \
+            -display none -monitor none -serial stdio -no-reboot \
             2>&1 | tee /tmp/aurix-qemu-boot.log
-          qemu_status=${PIPESTATUS[0]}
+          qemu_status=\${PIPESTATUS[0]}
           set -e
           if [[ "$qemu_status" -ne 0 && "$qemu_status" -ne 124 ]]; then
             echo "QEMU exited unexpectedly with status $qemu_status" >&2
