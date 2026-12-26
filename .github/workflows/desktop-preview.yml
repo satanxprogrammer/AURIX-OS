@@ -23,9 +23,11 @@ jobs:
       - name: Check preview JavaScript syntax
         run: |
           node --check web/desktop-preview/enhancements.js
+          node --check web/desktop-preview/code-editor.js
           sed -n '/<script>/,/<\/script>/p' web/desktop-preview/index.html | sed '1d;$d' > /tmp/aurix-inline.js
           node --check /tmp/aurix-inline.js
       - name: Verify preview entry points
         run: |
           grep -q 'src="enhancements.js"' web/desktop-preview/index.html
+          grep -q 'src="code-editor.js"' web/desktop-preview/index.html
           test -s web/desktop-preview/README.md
