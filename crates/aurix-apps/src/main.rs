@@ -48,7 +48,7 @@ fn main() {
         #[cfg(feature = "gui")]
         "gui" => run_gui(args.next().as_deref()).map_err(|e| e.to_string()),
         "help" | "--help" | "-h" => {
-            println!("AURIX standalone apps\n\nUsage: aurix-apps <gui|files|tasks|network|store> [args]\n  gui           Open the native graphical app hub\n  files [path]  Browse a directory in the terminal\n  tasks         Inspect Linux processes and memory\n  network       Inspect and control NetworkManager Wi-Fi\n  store         View the offline app catalogue\n\nBuild the GUI with: cargo run -p aurix-apps --features gui -- gui");
+            println!("AURIX standalone apps\n\nUsage: aurix-apps <gui|files|tasks|network|store> [args]\n  gui [app]     Open an app directly (home/files/terminal/settings/tasks/store/network)\n  files [path]  Browse a directory in the terminal\n  tasks         Inspect Linux processes and memory\n  network       Inspect and control NetworkManager Wi-Fi\n  store         View the offline app catalogue\n\nBuild the GUI with: cargo run -p aurix-apps --features gui -- gui\nInstall desktop launchers: bash scripts/install-native-apps.sh");
             Ok(())
         }
         other => Err(format!("unknown app command: {other}")),
