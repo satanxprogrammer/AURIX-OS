@@ -90,7 +90,7 @@ if command -v apt-get >/dev/null 2>&1 && ! ldconfig -p 2>/dev/null | grep -q "li
   if [[ "$(id -u)" -eq 0 ]]; then APT=(apt-get); else APT=(sudo apt-get); fi
   "${APT[@]}" update
   "${APT[@]}" install -y libxkbcommon-x11-0
-  ldconfig
+  # The package post-install trigger refreshes the linker cache as root.
 fi
 
 echo
