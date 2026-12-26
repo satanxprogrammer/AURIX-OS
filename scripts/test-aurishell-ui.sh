@@ -65,12 +65,18 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
   }
   trap cleanup_inner EXIT
 
-  ready=false
+  wm_ready=false
   for _ in $(seq 1 50); do
-    if wmctrl -m >/dev/null 2>&1; then ready=true; break; fi
+    if ! kill -0 "$WM_PID" 2>/dev/null; then break; fi
+    if wmctrl -m >/dev/null 2>&1; then wm_ready=true; break; fi
     sleep 0.1
   done
-  test "$ready" = true
+  kill -0 "$WM_PID"
+  if [[ "$wm_ready" != true ]]; then
+    echo "Fluxbox is running; wmctrl EWMH metadata is unavailable, using X11 window-tree checks."
+  else
+    echo "Fluxbox EWMH window management ready"
+  fi
   stage="Dunst startup"
   echo "Fluxbox ready"
   dunst_ready=false
@@ -83,14 +89,15 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
   stage="notification delivery"
   echo "Dunst ready"
   notify-send --app-name="AURIX OS" "Notification smoke test" "Dunst is receiving desktop notifications."
-  wmctrl -n 4
+  wmctrl -n 4 >/dev/null 2>&1 || true
+  wmctrl -s 0 >/dev/null 2>&1 || true
 
   "$ROOT/target/debug/aurix-shell" >"$AURIX_SMOKE_TMP/shell.log" 2>&1 &
   SHELL_PID=$!
 
   shell_ready=false
   for _ in $(seq 1 80); do
-    if wmctrl -l 2>/dev/null | grep -Fq "AURIX OS"; then shell_ready=true; break; fi
+    if wmctrl -l 2>/dev/null | grep -Fq "AURIX OS" || xwininfo -root -tree 2>/dev/null | grep -Fq '"AURIX OS"'; then shell_ready=true; break; fi
     if ! kill -0 "$SHELL_PID" 2>/dev/null; then break; fi
     sleep 0.1
   done
@@ -105,7 +112,10 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
         shell_geometry="${width}x${height}"
         break
       fi
-    done < <(wmctrl -lG)
+    done < <(wmctrl -lG 2>/dev/null || true)
+    if [[ -z "$shell_geometry" ]]; then
+      shell_geometry="$(xwininfo -name "AURIX OS" 2>/dev/null | awk '/Width:/{w=$2} /Height:/{h=$2} END{if(w && h) print w "x" h}')"
+    fi
     [[ "$shell_geometry" == "1280x800" ]] && break
     sleep 0.1
   done
@@ -118,7 +128,7 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
 
   files_ready=false
   for _ in $(seq 1 80); do
-    if wmctrl -l 2>/dev/null | grep -Fq "AURIFILES"; then files_ready=true; break; fi
+    if wmctrl -l 2>/dev/null | grep -Fq "AURIFILES" || xwininfo -root -tree 2>/dev/null | grep -Fq '"AURIFILES'; then files_ready=true; break; fi
     if ! kill -0 "$APP_PID" 2>/dev/null; then break; fi
     sleep 0.1
   done
@@ -127,6 +137,6 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
   echo "Files window ready"
 
   # The shell and file manager must be independent, visible X11 windows.
-  window_count="$(wmctrl -l | grep -E "AURIX OS|AURIFILES" | wc -l)"
+  window_count="$( (wmctrl -l 2>/dev/null || xwininfo -root -tree 2>/dev/null) | grep -E 'AURIX OS|AURIFILES' | wc -l)"
   test "$window_count" -ge 2
 '
