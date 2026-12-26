@@ -92,7 +92,7 @@ websockify --web="$NOVNC_WEB" "0.0.0.0:$DISPLAY_PORT" "localhost:$VNC_PORT" >/tm
 PIDS+=("$!")
 
 sleep 1
-if ! kill -0 "${PIDS[1]}" 2>/dev/null || ! kill -0 "${PIDS[2]}" 2>/dev/null; then
+if ! pgrep -x x11vnc >/dev/null 2>&1 || ! pgrep -af "websockify.*6080" >/dev/null 2>&1; then
   echo "A display service failed to start. Check /tmp/aurix-{xvfb,x11vnc,websockify}.log" >&2
   exit 1
 fi
