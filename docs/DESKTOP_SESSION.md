@@ -12,13 +12,13 @@ This is a development session, not yet a boot-to-desktop image. The direct DRM p
 In Codespaces, first start the existing noVNC desktop:
 
 ```bash
-./scripts/codespaces-gui.sh
+bash scripts/codespaces-gui.sh
 ```
 
 Then run the integrated AURIX session in another terminal:
 
 ```bash
-./scripts/run-aurix-desktop.sh
+bash scripts/run-aurix-desktop.sh
 ```
 
 The script starts the nested Smithay compositor, waits for its Wayland socket, then starts the Slint AuriShell client. Closing AuriShell stops the nested compositor.
