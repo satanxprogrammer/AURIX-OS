@@ -546,6 +546,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
         send_system_notification("Audio", &message);
         if let Some(ui) = mute_weak.upgrade() {
             ui.set_system_text(system_status_summary().into());
+            ui.set_audio_text(audio_status_summary().into());
             push_notification(&ui, &message);
             ui.set_status_text(message.into());
         }
