@@ -462,10 +462,10 @@ impl AppState {
         }
     }
 
-    fn click_at(&mut self, x: f64, y: f64) {
+    fn click_at(&mut self, x: f64, y: f64, window_width: u32) {
         // The native navigation rail is directly interactive; keep row-based
         // content activation for compact layouts and keyboard parity.
-        if x < 176.0 && y >= 88.0 && y < 88.0 + 6.0 * 38.0 {
+        if window_width >= 620 && x < 176.0 && y >= 88.0 && y < 88.0 + 6.0 * 38.0 {
             let index = ((y - 88.0) / 38.0) as usize;
             if let Some(page) = AppPage::ALL.get(index).copied() {
                 self.open(page);
@@ -673,7 +673,7 @@ fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
                 cursor_x = position.x;\n                cursor_y = position.y;
             }
             Event::WindowEvent { event: WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. }, .. } => {
-                state.click_at(cursor_x, cursor_y);
+                state.click_at(cursor_x, cursor_y, window.inner_size().width as u32);
                 window.request_redraw();
             }
             Event::WindowEvent { event: WindowEvent::KeyboardInput { event, .. }, .. } if event.state == ElementState::Pressed => {
