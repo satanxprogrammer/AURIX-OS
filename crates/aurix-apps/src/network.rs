@@ -16,6 +16,9 @@ pub struct NetworkSnapshot {
     pub active_connection: Option<String>,
     pub interface: Option<String>,
     pub state: String,
+    pub ipv4_addresses: Vec<String>,
+    pub gateway: Option<String>,
+    pub dns_servers: Vec<String>,
     pub networks: Vec<WifiNetwork>,
 }
 
@@ -68,6 +71,20 @@ pub fn snapshot() -> Result<NetworkSnapshot, String> {
             break;
         }
     }
+    let mut ipv4_addresses = Vec::new();
+    let mut gateway = None;
+    let mut dns_servers = Vec::new();
+    if let Some(device) = interface.as_deref() {
+        if let Ok(details) = checked(&["-t", "-f", "IP4.ADDRESS,IP4.GATEWAY,IP4.DNS", "device", "show", device]) {
+            for line in details.lines() {
+                if let Some((key, value)) = line.split_once(":") {
+                    if key.starts_with("IP4.ADDRESS") && !value.is_empty() { ipv4_addresses.push(value.to_owned()); }
+                    else if key.starts_with("IP4.GATEWAY") && !value.is_empty() { gateway = Some(value.to_owned()); }
+                    else if key.starts_with("IP4.DNS") && !value.is_empty() { dns_servers.push(value.to_owned()); }
+                }
+            }
+        }
+    }
     let raw = checked(&["-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "--rescan", "no"])?;
     let networks = raw.lines().filter_map(|line| {
         let f = fields(line);
@@ -80,7 +97,7 @@ pub fn snapshot() -> Result<NetworkSnapshot, String> {
             security: f.get(3).cloned().unwrap_or_default(),
         })
     }).collect();
-    Ok(NetworkSnapshot { wifi_enabled, active_connection, interface, state, networks })
+    Ok(NetworkSnapshot { wifi_enabled, active_connection, interface, state, ipv4_addresses, gateway, dns_servers, networks })
 }
 
 pub fn set_wifi_enabled(enabled: bool) -> Result<(), String> {
