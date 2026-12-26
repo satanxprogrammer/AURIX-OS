@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AuriFiles
+Comment=Browse and manage files
+Exec=aurix-apps gui files
+Icon=system-file-manager
+Terminal=false
+Categories=System;FileTools;
