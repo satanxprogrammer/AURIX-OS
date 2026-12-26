@@ -26,7 +26,7 @@ fn launch(name: &'static str) {
     }
 }
 
-fn main() -> glib::ExitCode {
+fn main() -> gtk::glib::ExitCode {
     let app = Application::new(Some("org.aurix.desktop"), Default::default());
     app.connect_activate(|app| {
         let theme = ThemeManager::default().snapshot().theme;
