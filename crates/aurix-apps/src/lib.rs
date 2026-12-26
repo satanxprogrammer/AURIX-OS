@@ -534,8 +534,8 @@ mod tests {
             "  [FILE] notes.txt".to_owned(),
         ];
         render_app_lines(1000, 680, &mut pixels, AppPage::Files, &rows, "Ready");
-        assert_eq!(pixels[0], 0x00F8F7F8);
-        assert!(pixels.iter().any(|pixel| *pixel == 0x00D95F2E));
+        assert_eq!(pixels[0], 0x00241932); // file-manager menu surface
+        assert!(pixels.iter().any(|pixel| *pixel == 0x009C65C8)); // folder icon
     }
 
     #[test]
