@@ -1,3 +1,9 @@
 [submodule "vendor/hextk"]
 	path = vendor/hextk
 	url = https://github.com/NullMagic2/HexTk.git
+[submodule "vendor/hexface"]
+	path = vendor/hexface
+	url = https://github.com/NullMagic2/Hexface.git
+[submodule "vendor/umbra"]
+	path = vendor/umbra
+	url = https://github.com/NullMagic2/Umbra.git

@@ -16,30 +16,25 @@ jobs:
       - name: Install native graphics dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev libxkbcommon-x11-dev libfontconfig1-dev fluxbox xvfb xauth wmctrl xdotool x11-utils dbus dunst libnotify-bin
+          sudo apt-get install -y build-essential pkg-config libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev libxkbcommon-x11-dev libfontconfig1-dev fluxbox xvfb xauth wmctrl xdotool x11-utils dbus libnotify-bin
       - name: Check out repository
         uses: actions/checkout@v4
         with:
           submodules: true
-      - name: Prepare HexTk source dependency
-        run: bash scripts/prepare-hextk.sh
-      - name: Validate AURIX desktop session assets
+      - name: Validate pinned upstream desktop sources
         run: |
           bash -n scripts/codespaces-gui.sh
-          bash -n scripts/prepare-hextk.sh
+          bash -n scripts/prepare-aurix-desktop.sh
           bash -n scripts/test-fluxbox-config.sh
           bash -n scripts/test-aurishell-ui.sh
-          bash -n scripts/test-native-desktop.sh
+          test "$(git -C vendor/hexface rev-parse HEAD)" = "655ab5cdbbc1e8a190acf20c2ba0bb7aba08a284"
+          test "$(git -C vendor/umbra rev-parse HEAD)" = "88f723ad55d1440e0328905d7f9f328fa39bc1f2"
+          grep -Fq 'license = "MIT"' vendor/umbra/Cargo.toml
+          grep -Fq 'LGPL-2.0-or-later' vendor/hexface/Cargo.toml
+          test -s vendor/hexface/LICENSE
+          test -s vendor/umbra/LICENSE
+          test -s vendor/hextk/LICENSE
           bash scripts/test-fluxbox-config.sh
-          test -s config/fluxbox/aurix.style
-          test -s config/fluxbox/aurix.menu
-          test -s config/fluxbox/aurix.keys
-          test -s config/fluxbox/aurix.windowmenu
-          test -s config/dunst/dunstrc
-          test -s vendor/hextk/src/lib.rs
-          grep -Fq 'hex-toolkit = { path = "../../vendor/hextk" }' crates/aurix-desktop/Cargo.toml
-          grep -Fq 'serde_json = "=1.0.145"' vendor/hextk/Cargo.toml
-          grep -Fq 'prepare-hextk.sh' scripts/codespaces-gui.sh
           git diff --check
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
@@ -54,8 +49,6 @@ jobs:
       - name: Compile optional GUI and compositor backends
         run: |
           cargo build -p aurix-apps --features gui
-          cargo build -p aurix-desktop
-          bash scripts/test-native-desktop.sh
           cargo build -p aurix-shell --features slint-ui
           bash scripts/test-aurishell-ui.sh
           cargo check -p aurix-shell --features gui
