@@ -84,3 +84,16 @@ DRM/KMS session. A direct DRM backend, seat management, compositor packaging,
 and session lifecycle still need to be implemented and tested before the
 image can start a native graphical desktop. The image intentionally remains
 console-first until that work is complete.
+
+
+## AuriGame Center
+
+The native applications host includes a lightweight Game Center page. It scans
+standard system and per-user application directories for visible `.desktop`
+entries categorized as games, lists the discovered launchers, and starts the
+selected game's executable directly without invoking a command shell. It does
+not download games, install game packages, provide Windows compatibility, or
+include a game engine. Those capabilities require separate package/repository
+and compatibility-layer work. The Game Center itself is on-demand and does not
+run a background service. Its launcher is installed by
+`scripts/install-native-apps.sh`.
