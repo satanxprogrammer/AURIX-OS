@@ -22,7 +22,7 @@ slint::slint! {
             spacing: 7px;
             Text { text: root.glyph; color: #82b9ff; font-size: 24px; }
             Text { text: root.app_name; color: #edf4ff; font-size: 16px; font-weight: 700; }
-            Text { text: root.detail; color: #8ea5c2; font-size: 11px; wrap: word-wrap; }
+            Text { text: root.detail; color: rgb(142, 165, 194); font-size: 11px; wrap: word-wrap; }
             Button { text: "Launch"; clicked => { root.open(); } }
         }
     }
@@ -31,8 +31,6 @@ slint::slint! {
         title: "AuriShell — AURIX OS";
         width: 1180px;
         height: 760px;
-        min-width: 820px;
-        min-height: 600px;
         background: #0a101b;
 
         in-out property <string> status_text: "All systems ready";
