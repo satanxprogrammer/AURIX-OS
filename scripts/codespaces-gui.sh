@@ -14,7 +14,7 @@ require_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
-if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command fluxbox || ! require_command xdpyinfo || ! ldconfig -p 2>/dev/null | grep -q "libxkbcommon-x11\.so"; then
+if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command fluxbox || ! require_command xdpyinfo; then
   if ! command -v apt-get >/dev/null 2>&1; then
     echo "Missing Xvfb/x11vnc/websockify/fluxbox. Install them with your distro package manager." >&2
     exit 1
@@ -82,6 +82,15 @@ sleep 1
 if ! kill -0 "${PIDS[1]}" 2>/dev/null || ! kill -0 "${PIDS[2]}" 2>/dev/null || ! kill -0 "${PIDS[3]}" 2>/dev/null; then
   echo "A display service failed to start. Check /tmp/aurix-{fluxbox,x11vnc,websockify}.log" >&2
   exit 1
+fi
+
+# winit uses xkbcommon-x11 dynamically on X11; install it explicitly even when
+# the other GUI packages were already present in the Codespaces image.
+if command -v apt-get >/dev/null 2>&1 && ! ldconfig -p 2>/dev/null | grep -q "libxkbcommon-x11\.so"; then
+  if [[ "$(id -u)" -eq 0 ]]; then APT=(apt-get); else APT=(sudo apt-get); fi
+  "${APT[@]}" update
+  "${APT[@]}" install -y libxkbcommon-x11-0
+  ldconfig
 fi
 
 echo
