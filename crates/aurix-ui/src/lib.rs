@@ -409,7 +409,19 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
     let weak = ui.as_weak();
 
     ui.on_launch_app(move |app| {
-        let app_name = app.to_string();
+        let requested = app.to_string();
+        let normalized = requested.trim().to_ascii_lowercase();
+        let app_name = match normalized.as_str() {
+            "file" | "files" | "file manager" | "explorer" => "files".to_owned(),
+            "term" | "terminal" | "console" => "terminal".to_owned(),
+            "settings" | "preferences" | "control panel" => "settings".to_owned(),
+            "task" | "tasks" | "task manager" => "tasks".to_owned(),
+            "store" | "app store" | "software" => "store".to_owned(),
+            "network" | "wifi" | "internet" => "network".to_owned(),
+            "game" | "games" | "game center" => "games".to_owned(),
+            "home" | "applications" | "app launcher" => "home".to_owned(),
+            _ => normalized,
+        };
         let window_title = match app_name.as_str() {
             "files" => "AURIFILES",
             "terminal" => "AURITERM",
