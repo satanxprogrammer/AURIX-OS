@@ -72,8 +72,7 @@ graphical session from AURIX init.
 The x86_64 image now enables the Linux DRM/KMS core and common display drivers
 for virtual and physical hardware (simpledrm, Bochs, VirtIO GPU, VMware, Intel,
 AMD, and Nouveau), plus framebuffer console and evdev input support. The
-Buildroot configuration also selects libdrm, Mesa's software Gallium driver
-and EGL, eudev device management, libinput, libxkbcommon, Wayland, and Wayland protocols.
+Buildroot configuration also selects libdrm, Mesa's software Gallium and VirtIO Gallium drivers with EGL in the lean default profile; legacy/vendor-specific Mesa drivers remain optional, eudev device management, libinput, libxkbcommon, Wayland, and Wayland protocols.
 
 At startup, AURIX reports any DRM card and render-node devices exposed under
 `/dev/dri`. This is a hardware-discovery checkpoint, not proof that a
