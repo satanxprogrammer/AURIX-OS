@@ -5,7 +5,24 @@
 
 #[cfg(feature = "slint-ui")]
 slint::slint! {
-    import { Button } from "std-widgets.slint";
+    component AurixButton inherits Rectangle {
+        in property <string> text;
+        callback clicked();
+        height: 34px;
+        background: #1b2d49;
+        border-color: #35577e;
+        border-width: 1px;
+        border-radius: 8px;
+        Text {
+            text: root.text;
+            color: #e7f0ff;
+            font-size: 12px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        TouchArea { clicked => { root.clicked(); } }
+    }
 
     component AppTile inherits Rectangle {
         in property <string> glyph;
@@ -23,7 +40,7 @@ slint::slint! {
             Text { text: root.glyph; color: #82b9ff; font-size: 24px; }
             Text { text: root.app_name; color: #edf4ff; font-size: 16px; font-weight: 700; }
             Text { text: root.detail; color: rgb(142, 165, 194); font-size: 11px; wrap: word-wrap; }
-            Button { text: "Launch"; clicked => { root.open(); } }
+            AurixAurixButton { text: "Open application"; clicked => { root.open(); } }
         }
     }
 
@@ -31,6 +48,7 @@ slint::slint! {
         title: "AuriShell — AURIX OS";
         width: 1180px;
         height: 760px;
+        full-screen: true;
         background: #0a101b;
 
         in-out property <string> status_text: "All systems ready";
@@ -100,7 +118,9 @@ slint::slint! {
 
                 // Main dashboard
                 Rectangle {
-                    background: #0a101b;
+                    background: #0b1425;
+                    Rectangle { x: 360px; y: 80px; width: 560px; height: 560px; background: #142b4c; border-radius: 280px; opacity: 0.38; }
+                    Rectangle { x: 620px; y: 220px; width: 340px; height: 340px; background: #20345a; border-radius: 170px; opacity: 0.32; }
                     VerticalLayout {
                         padding: 26px;
                         spacing: 17px;
@@ -111,8 +131,8 @@ slint::slint! {
                             spacing: 10px;
                             VerticalLayout {
                                 spacing: 4px;
-                                Text { text: "Good to see you."; color: #f0f5ff; font-size: 30px; font-weight: 750; }
-                                Text { text: "A focused workspace. Everything you need, nothing you don't."; color: #91a6c0; font-size: 13px; }
+                                Text { text: "A desktop that stays out of your way."; color: #f0f5ff; font-size: 28px; font-weight: 750; }
+                                Text { text: "AURIX workspace  /  Lightweight by design"; color: #91a6c0; font-size: 13px; }
                             }
                             Rectangle { }
                             Button { text: "Open Terminal"; clicked => { root.launch_app("terminal"); } }
@@ -183,7 +203,7 @@ slint::slint! {
                         HorizontalLayout {
                             Text { text: "AURIX OS  ·  Alpine base  ·  Lightweight Rust desktop"; color: #526983; font-size: 9px; }
                             Rectangle { }
-                            Text { text: "AURISHELL PREVIEW"; color: #526983; font-size: 9px; letter-spacing: 1px; }
+                            Text { text: "AURIX DESKTOP"; color: #526983; font-size: 9px; letter-spacing: 1px; }
                         }
                     }
                 }
@@ -198,6 +218,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
     use std::process::Command;
 
     let ui = AurixDesktop::new()?;
+    ui.window().set_fullscreen(true);
     let weak = ui.as_weak();
     ui.on_launch_app(move |app| {
         let app_name = app.to_string();
