@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AuriTerm
+Comment=Interactive terminal
+Exec=aurix-apps gui terminal
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;
