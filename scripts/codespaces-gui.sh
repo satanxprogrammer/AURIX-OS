@@ -14,7 +14,7 @@ require_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
-if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command fluxbox || ! require_command xdpyinfo; then
+if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command fluxbox || ! require_command xdpyinfo || ! ldconfig -p 2>/dev/null | grep -q "libxkbcommon-x11\.so"; then
   if ! command -v apt-get >/dev/null 2>&1; then
     echo "Missing Xvfb/x11vnc/websockify/fluxbox. Install them with your distro package manager." >&2
     exit 1
@@ -24,7 +24,7 @@ if ! require_command Xvfb || ! require_command x11vnc || ! require_command webso
   elif command -v sudo >/dev/null 2>&1; then
     APT=(sudo apt-get)
   else
-    echo "Install dependencies with sudo: xvfb x11vnc novnc websockify fluxbox x11-utils" >&2
+    echo "Install dependencies with sudo: xvfb x11vnc novnc websockify fluxbox x11-utils libxkbcommon-x11-0" >&2
     exit 1
   fi
   "${APT[@]}" update
