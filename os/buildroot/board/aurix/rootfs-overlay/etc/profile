@@ -1,0 +1,9 @@
+# Small login environment for the AURIX console.
+export PATH="/bin:/sbin:/usr/bin:/usr/sbin"
+export HOME="/root"
+export TERM="${TERM:-linux}"
+export EDITOR="vi"
+export PAGER="less"
+umask 022
+PS1='[aurix]# '
+export PS1
