@@ -690,9 +690,10 @@ fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
                 let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) else { return };
                 if surface.resize(w, h).is_err() { return; }
                 let rows = state.lines();
+                window.set_title(&format!("{} — AURIX OS", state.page.title()));
+                let footer = format!("{}  |  1–6 OPEN  |  ↑/↓ SELECT  |  ENTER  |  ESC BACK  |  F5 REFRESH", state.notice);
                 if let Ok(mut buffer) = surface.buffer_mut() {
-                    render_app_lines(w.get(), h.get(), &mut buffer, state.page, &rows,
-                        "1–6 OPEN  |  ↑/↓ SELECT  |  ENTER ACTIVATE  |  ESC BACK  |  F5 REFRESH");
+                    render_app_lines(w.get(), h.get(), &mut buffer, state.page, &rows, &footer);
                     let _ = buffer.present();
                 }
             }
