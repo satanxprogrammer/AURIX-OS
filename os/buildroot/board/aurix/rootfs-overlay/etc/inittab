@@ -1,6 +1,5 @@
-# BusyBox init: one local console and one serial console.
+# BusyBox init: only the primary local console.
 ::sysinit:/bin/sh /etc/init.d/rcS
 ::respawn:/sbin/getty -L tty1 0 vt100
-ttyS0::respawn:/sbin/getty -L ttyS0 115200 vt100
 ::ctrlaltdel:/sbin/reboot
 ::shutdown:/bin/umount -a -r
