@@ -14,7 +14,7 @@ require_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
-if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo || ! require_command flock; then
+if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo || ! require_command flock || ! require_command fluxbox; then
   if ! command -v apt-get >/dev/null 2>&1; then
     echo "Missing Xvfb, x11vnc, websockify or xdpyinfo. Install the required packages with your distro package manager." >&2
     exit 1
@@ -28,7 +28,7 @@ if ! require_command Xvfb || ! require_command x11vnc || ! require_command webso
     exit 1
   fi
   "${APT[@]}" update
-  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils util-linux
+  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils util-linux fluxbox
 fi
 
 NOVNC_WEB=""
@@ -82,6 +82,12 @@ fi
 
 x11vnc -display "$DISPLAY" -localhost -forever -shared -nopw -rfbport "$VNC_PORT" >/tmp/aurix-x11vnc.log 2>&1 &
 PIDS+=("$!")
+# A lightweight window manager is required for X11 fullscreen hints to take effect.
+# Avoid spawning a duplicate if a previous manually-started session left one behind.
+if ! pgrep -x fluxbox >/dev/null 2>&1; then
+  fluxbox -display "$DISPLAY" >/tmp/aurix-fluxbox.log 2>&1 &
+  PIDS+=("$!")
+fi
 websockify --web="$NOVNC_WEB" "0.0.0.0:$DISPLAY_PORT" "localhost:$VNC_PORT" >/tmp/aurix-websockify.log 2>&1 &
 PIDS+=("$!")
 
