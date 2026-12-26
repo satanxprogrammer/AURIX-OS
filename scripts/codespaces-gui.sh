@@ -123,8 +123,8 @@ done
 wmctrl -n 4
 wmctrl -s 0
 
-if ! pgrep -x x11vnc >/dev/null 2>&1 || ! pgrep -af "websockify.*6080" >/dev/null 2>&1 || ! pgrep -af "fluxbox.*:99" >/dev/null 2>&1; then
-  echo "A display service failed to start. Check /tmp/aurix-{xvfb,x11vnc,websockify}.log" >&2
+if ! pgrep -x x11vnc >/dev/null 2>&1 || ! pgrep -af "websockify.*6080" >/dev/null 2>&1 || ! pgrep -af "fluxbox.*:99" >/dev/null 2>&1 || ! pgrep -x dunst >/dev/null 2>&1; then
+  echo "A display service failed to start. Check /tmp/aurix-{xvfb,x11vnc,websockify,fluxbox,dunst}.log" >&2
   exit 1
 fi
 
