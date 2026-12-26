@@ -40,29 +40,40 @@ function draw(){var y=currentMonth.getFullYear(),m=currentMonth.getMonth(),first
 $("#cal-prev",w).onclick=function(){currentMonth.setMonth(currentMonth.getMonth()-1);draw()};$("#cal-next",w).onclick=function(){currentMonth.setMonth(currentMonth.getMonth()+1);draw()};$("#cal-grid",w).onclick=function(e){var b=e.target.closest("[data-day]");if(b)$("#cal-info",w).textContent=new Date(currentMonth.getFullYear(),currentMonth.getMonth(),Number(b.dataset.day)).toDateString()};draw();
 }
 if(id==="browser"){
-var w=makeWindow("browser","Web Browser","🌐",'<div style="display:flex;gap:7px;margin-bottom:12px"><button id="browser-back" title="Back to start">←</button><input id="browser-url" value="https://www.google.com" aria-label="Website address" placeholder="Enter a website or search"><button id="browser-go">Go</button></div><p id="browser-status" class="muted" style="margin:0 0 12px"></p><div id="browser-content" style="background:#f1f5fb;color:#1b2940;border-radius:10px;padding:24px;min-height:230px"><div style="font-size:30px">✦ AURIX Web</div><h2>Internet browser</h2><p>Enter a website address or search phrase, then select Go. Pages open in a new browser tab and use your existing internet connection.</p><p>Some websites block embedding or require sign-in. Your browser applies its normal security and privacy protections.</p></div>');
-var address=$("#browser-url",w),status=$("#browser-status",w),page=$("#browser-content",w);
-function updateNetwork(){status.textContent="Network: "+(navigator.onLine?"online":"offline")+" · External pages open in a new tab."}
-function navigate(){
-var value=address.value.trim();if(!value){status.textContent="Enter a website address or search phrase.";return}
+var w=makeWindow("browser","AURIX Web Browser","🌐",'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><button id="browser-back" title="Back">←</button><button id="browser-forward" title="Forward">→</button><button id="browser-reload" title="Reload">⟳</button><button id="browser-home" title="Home">⌂</button><input id="browser-url" value="" aria-label="Website address" placeholder="Search DuckDuckGo or enter a website address" style="flex:1;min-width:160px"><button id="browser-go">Go</button><button id="browser-external" title="Open current page in a separate tab">↗</button></div><div id="browser-status" class="muted" style="font-size:11px;margin:0 0 8px">AURIX Browser · Ready</div><div id="browser-content" style="height:calc(100% - 58px);min-height:260px;background:#fff;color:#17243a;border-radius:9px;overflow:hidden"><div id="browser-homepage" style="height:100%;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#dce8ff,#f7f9ff 65%)"><div style="font-size:46px">✦</div><h1 style="margin:8px 0;color:#182544">AURIX Web</h1><p style="color:#52617c">Browse the web inside your desktop window.</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px"><button data-browser-site="https://duckduckgo.com/">DuckDuckGo</button><button data-browser-site="https://wikipedia.org/">Wikipedia</button><button data-browser-site="https://github.com/">GitHub</button></div></div><iframe id="browser-frame" title="Web page" style="display:none;width:100%;height:100%;min-height:260px;border:0;background:white" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; clipboard-read; clipboard-write"></iframe></div><p class="muted" style="font-size:10px;margin:7px 0 0">Some websites block being shown inside other sites. If a page refuses to load, use ↗ to open it separately. This preview uses your host browser engine; it is not a standalone browser engine.</p>');
+var address=$("#browser-url",w),status=$("#browser-status",w),frame=$("#browser-frame",w),home=$("#browser-homepage",w),history=[],index=-1,currentUrl="";
+function setStatus(s){status.textContent=s}
+function normalise(value){
 var target;
 try{
-if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)&&value.indexOf(" ")>=0){target=new URL("https://www.google.com/search?q="+encodeURIComponent(value))}
-else{var candidate=/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)?value:"https://"+value;target=new URL(candidate)}
-}catch(_){status.textContent="That address is not valid.";return}
-if(target.protocol!=="https:"&&target.protocol!=="http:"){status.textContent="Only HTTP and HTTPS websites are allowed.";return}
-if(target.username||target.password){status.textContent="Addresses containing embedded credentials are not allowed.";return}
-address.value=target.href;
-window.open(target.href,"_blank","noopener,noreferrer");
-page.textContent="Requested: "+target.href+" · If no tab opened, allow pop-ups for this preview.";
-status.textContent=navigator.onLine?"Opening website in a new tab…":"Your device appears to be offline.";
+if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)&&/\s/.test(value)){target=new URL("https://duckduckgo.com/?q="+encodeURIComponent(value))}
+else{target=new URL(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)?value:"https://"+value)}
+}catch(_){return null}
+if(target.protocol!=="https:"&&target.protocol!=="http:")return null;
+if(target.username||target.password)return null;
+return target.href;
 }
-$("#browser-go",w).onclick=navigate;
-address.addEventListener("keydown",function(e){if(e.key==="Enter")navigate()});
-$("#browser-back",w).onclick=function(){address.value="https://www.google.com";page.innerHTML="<h2>AURIX Web</h2><p>Enter a website address or search phrase to open it in a new tab.</p>";updateNetwork()};
-updateNetwork();
-window.addEventListener("online",updateNetwork);
-window.addEventListener("offline",updateNetwork);
+function showHome(){currentUrl="";address.value="";frame.style.display="none";frame.removeAttribute("src");home.style.display="flex";setStatus("AURIX Browser · Home")}
+function load(url,add){
+if(!url){setStatus("Enter a valid HTTP or HTTPS address.");return}
+currentUrl=url;address.value=url;home.style.display="none";frame.style.display="block";
+if(add!==false){history=history.slice(0,index+1);history.push(url);index=history.length-1}
+setStatus("Loading inside AURIX Browser: "+url);
+frame.src=url;
+}
+frame.addEventListener("load",function(){if(currentUrl)setStatus("Page loaded · "+currentUrl+" · Some sites may restrict embedded browsing.")});
+$("#browser-go",w).onclick=function(){var url=normalise(address.value.trim());if(!url){setStatus("That address is invalid. Use an HTTP or HTTPS website.");return}load(url,true)};
+address.addEventListener("keydown",function(e){if(e.key==="Enter")$("#browser-go",w).click()});
+$("#browser-home",w).onclick=showHome;
+$("#browser-back",w).onclick=function(){if(index>0){index--;load(history[index],false)}else setStatus("No previous page in this browser session.")};
+$("#browser-forward",w).onclick=function(){if(index<history.length-1){index++;load(history[index],false)}else setStatus("No forward page in this browser session.")};
+$("#browser-reload",w).onclick=function(){if(currentUrl)load(currentUrl,false);else showHome()};
+$("#browser-external",w).onclick=function(){if(currentUrl)window.open(currentUrl,"_blank","noopener,noreferrer");else setStatus("Open a website first.")};
+$("#browser-content",w).addEventListener("click",function(e){var b=e.target.closest("[data-browser-site]");if(b)load(b.dataset.browserSite,true)});
+setStatus("Network: "+(navigator.onLine?"online":"offline")+" · Start with a search or website address.");
+window.addEventListener("online",function(){if(w.isConnected)setStatus("Network online.")});
+window.addEventListener("offline",function(){if(w.isConnected)setStatus("Network offline.")});
+}
 }
 }
 var appGrid=$("#appgrid");if(appGrid){extra.forEach(function(a){var b=document.createElement("button");b.className="apptile";b.dataset.extraApp=a[0];b.innerHTML="<span>"+a[2]+"</span><b>"+a[1]+"</b><small>Open app</small>";appGrid.appendChild(b)});appGrid.addEventListener("click",function(e){var b=e.target.closest("[data-extra-app]");if(b){openExtra(b.dataset.extraApp);$("#launcher").style.display="none"}})}
