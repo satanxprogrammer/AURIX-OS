@@ -4,12 +4,14 @@ use std::io::{Read, Write};
 use std::path::Path;
 use std::sync::mpsc::{self, Receiver};
 use std::thread;
+use vt100::Parser;
 
 pub struct PtySession {
     master: Box<dyn MasterPty + Send>,
     child: Box<dyn Child + Send>,
     writer: Box<dyn Write + Send>,
     output: Receiver<String>,
+    parser: Parser,
 }
 
 impl PtySession {
@@ -42,7 +44,7 @@ impl PtySession {
                 }
             }
         }).map_err(|e| format!("cannot start terminal reader: {e}"))?;
-        Ok(Self { master: pair.master, child, writer, output })
+        Ok(Self { master: pair.master, child, writer, output, parser: Parser::new(rows, cols, 1000) })
     }
 
     pub fn write(&mut self, bytes: &[u8]) -> Result<(), String> {
