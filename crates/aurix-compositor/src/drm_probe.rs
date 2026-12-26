@@ -21,7 +21,19 @@ pub fn run() -> Result<(), Box<dyn Error>> {
 
     println!("[AURIX] Direct graphics session probe");
     println!("[AURIX] Seat: {seat}");
-    println!("[AURIX] Session active: {}", session.is_active());
+    let active = session.is_active();
+    println!("[AURIX] Session active: {active}");
+
+    // Containers such as Codespaces can enumerate host DRM nodes while having
+    // no active logind/libseat session. Do not attempt to open devices from an
+    // inactive session: report the environment limitation as a successful
+    // diagnostic result rather than a misleading permission failure.
+    if !active {
+        println!("[AURIX] No active graphics session is available to this process.");
+        println!("[AURIX] DRM device access cannot be tested in this environment.");
+        println!("[AURIX] Run this probe from an active local graphical session or a VM with a seat.");
+        return Ok(());
+    }
 
     let udev = UdevBackend::new(&seat)?;
     let devices = udev.device_list().map(|(_, path)| path.to_path_buf()).collect::<Vec<_>>();
