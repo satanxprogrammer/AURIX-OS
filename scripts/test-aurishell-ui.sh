@@ -97,7 +97,7 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
 
   shell_ready=false
   for _ in $(seq 1 80); do
-    if wmctrl -l 2>/dev/null | grep -Fq "AURIX OS" || xwininfo -root -tree 2>/dev/null | grep -Fq '"AURIX OS"'; then shell_ready=true; break; fi
+    if wmctrl -l 2>/dev/null | grep -Fq "AURIX OS" || xwininfo -root -tree 2>/dev/null | grep -Fq "\"AURIX OS\""; then shell_ready=true; break; fi
     if ! kill -0 "$SHELL_PID" 2>/dev/null; then break; fi
     sleep 0.1
   done
@@ -114,7 +114,12 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
       fi
     done < <(wmctrl -lG 2>/dev/null || true)
     if [[ -z "$shell_geometry" ]]; then
-      shell_geometry="$(xwininfo -name "AURIX OS" 2>/dev/null | awk '/Width:/{w=$2} /Height:/{h=$2} END{if(w && h) print w "x" h}')"
+        shell_info="$(xwininfo -name "AURIX OS" 2>/dev/null || true)"
+      shell_width="$(printf "%s\\n" "$shell_info" | sed -n "/Width:/s/.*Width: *//p")"
+      shell_height="$(printf "%s\\n" "$shell_info" | sed -n "/Height:/s/.*Height: *//p")"
+      if [[ -n "$shell_width" && -n "$shell_height" ]]; then
+        shell_geometry="${shell_width}x${shell_height}"
+      fi
     fi
     [[ "$shell_geometry" == "1280x800" ]] && break
     sleep 0.1
@@ -128,7 +133,7 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
 
   files_ready=false
   for _ in $(seq 1 80); do
-    if wmctrl -l 2>/dev/null | grep -Fq "AURIFILES" || xwininfo -root -tree 2>/dev/null | grep -Fq '"AURIFILES'; then files_ready=true; break; fi
+    if wmctrl -l 2>/dev/null | grep -Fq "AURIFILES" || xwininfo -root -tree 2>/dev/null | grep -Fq "\"AURIFILES"; then files_ready=true; break; fi
     if ! kill -0 "$APP_PID" 2>/dev/null; then break; fi
     sleep 0.1
   done
@@ -137,6 +142,6 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
   echo "Files window ready"
 
   # The shell and file manager must be independent, visible X11 windows.
-  window_count="$( (wmctrl -l 2>/dev/null || xwininfo -root -tree 2>/dev/null) | grep -E 'AURIX OS|AURIFILES' | wc -l)"
+  window_count="$( (wmctrl -l 2>/dev/null || xwininfo -root -tree 2>/dev/null) | grep -E "AURIX OS|AURIFILES" | wc -l)"
   test "$window_count" -ge 2
 '
