@@ -164,51 +164,100 @@ impl AppPage {
 pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPage, lines: &[String], footer: &str) {
     let len = width as usize * height as usize;
     if width == 0 || height == 0 || pixels.len() < len { return; }
-    pixels[..len].fill(0x00111620);
-    if page == AppPage::Terminal {
-        // Give AuriTerm a layered backdrop so the translucent panel has something
-        // visible beneath it even on compositors that only expose XRGB buffers.
-        for y in 54..height.saturating_sub(42) {
-            let shade = 0x00101829_u32.saturating_add(((y.saturating_sub(54) * 7 / height.max(1)) & 0x0f) << 16);
-            rect(pixels, width, height, 0, y, width, 1, shade);
+
+    // Low-cost native desktop frame: no blur, GPU dependency, or per-frame assets.
+    for y in 0..height {
+        let t = y.saturating_mul(10) / height.max(1);
+        let shade = 0x00101825_u32.saturating_add((t << 16) | (t << 8));
+        rect(pixels, width, height, 0, y, width, 1, shade);
+    }
+
+    let compact = width < 620;
+    let sidebar = if compact { 0 } else { 176 };
+    let content_x = sidebar + 20;
+    let content_w = width.saturating_sub(content_x + 20);
+    let accent = 0x006EA8FE;
+
+    // Top system strip.
+    rect(pixels, width, height, 0, 0, width, 54, 0x00192331);
+    rect(pixels, width, height, 20, 17, 4, 20, accent);
+    text(pixels, width, height, 34, 18, "AURIX", 0x00F2F5FA);
+    text(pixels, width, height, 92, 18, "NATIVE WORKSPACE", 0x008FA3BC);
+    rect(pixels, width, height, width.saturating_sub(112), 17, 7, 7, 0x0046C28A);
+    text(pixels, width, height, width.saturating_sub(98), 17, "SYSTEM READY", 0x0099B9AA);
+
+    // App navigation rail is part of the native app host, not AuriShell.
+    if !compact {
+        rect(pixels, width, height, 0, 54, sidebar, height.saturating_sub(96), 0x00151E2B);
+        text(pixels, width, height, 18, 76, "WORKSPACE", 0x006F829B);
+        for (index, item) in AppPage::ALL.iter().enumerate() {
+            let y = 100 + index as u32 * 38;
+            if *item == page {
+                rect(pixels, width, height, 10, y.saturating_sub(7), sidebar - 20, 30, 0x00283D55);
+                rect(pixels, width, height, 10, y.saturating_sub(7), 3, 30, accent);
+            }
+            let label = match item {
+                AppPage::Files => "FILES",
+                AppPage::Terminal => "TERMINAL",
+                AppPage::Settings => "SETTINGS",
+                AppPage::Tasks => "TASK MANAGER",
+                AppPage::Store => "APP STORE",
+                AppPage::Network => "NETWORK",
+                AppPage::Home => "HOME",
+            };
+            text(pixels, width, height, 24, y, label,
+                if *item == page { 0x00F2F5FA } else { 0x0099A9BC });
         }
-        rect(pixels, width, height, width.saturating_sub(190), 82, 150, 2, 0x003A668B);
-        rect(pixels, width, height, 42, height.saturating_sub(104), 230, 2, 0x002C526F);
-        let panel_x: u32 = 16;
-        let panel_y: u32 = 112;
-        let panel_w = width.saturating_sub(32);
-        let panel_h = height.saturating_sub(168);
-        // Alpha-composite a dark glass tint over the patterned desktop backdrop.
+        rect(pixels, width, height, sidebar - 1, 70, 1, height.saturating_sub(120), 0x002A394B);
+        text(pixels, width, height, 18, height.saturating_sub(64), "AURIX OS", 0x008FA3BC);
+        text(pixels, width, height, 18, height.saturating_sub(48), "RUST NATIVE", 0x005F7188);
+    }
+
+    // Main content surface.
+    text(pixels, width, height, content_x, 78, "APPLICATION", 0x007D91AA);
+    text(pixels, width, height, content_x, 96, page.title(), 0x00F2F5FA);
+    rect(pixels, width, height, content_x, 110, content_w, 1, 0x00303F52);
+
+    let panel_y = 120;
+    let panel_h = height.saturating_sub(174);
+    if page == AppPage::Terminal {
+        // Subtle glass-tinted terminal surface. XRGB backends cannot provide
+        // real compositor transparency, so blend against this desktop backdrop.
+        rect(pixels, width, height, content_x, panel_y, content_w, panel_h, 0x00131D2A);
         for y in panel_y..panel_y.saturating_add(panel_h).min(height) {
-            for x in panel_x..panel_x.saturating_add(panel_w).min(width) {
+            for x in content_x..content_x.saturating_add(content_w).min(width) {
                 let index = y as usize * width as usize + x as usize;
-                pixels[index] = alpha_blend(pixels[index], 0x00D9E8F8, 42);
+                pixels[index] = alpha_blend(pixels[index], 0x00D9E8F8, 18);
             }
         }
-        rect(pixels, width, height, panel_x, panel_y, panel_w, 1, 0x00506B88);
-        rect(pixels, width, height, panel_x, panel_y.saturating_add(panel_h).saturating_sub(1), panel_w, 1, 0x00334660);
-        rect(pixels, width, height, panel_x, panel_y, 1, panel_h, 0x00334660);
-        rect(pixels, width, height, panel_x.saturating_add(panel_w).saturating_sub(1), panel_y, 1, panel_h, 0x00334660);
+        rect(pixels, width, height, content_x, panel_y, content_w, 1, 0x00435D78);
+        rect(pixels, width, height, content_x, panel_y.saturating_add(panel_h).saturating_sub(1), content_w, 1, 0x002B4057);
+        rect(pixels, width, height, content_x, panel_y, 1, panel_h, 0x002B4057);
+        rect(pixels, width, height, content_x.saturating_add(content_w).saturating_sub(1), panel_y, 1, panel_h, 0x002B4057);
+    } else {
+        rect(pixels, width, height, content_x, panel_y, content_w, panel_h, 0x00192331);
+        rect(pixels, width, height, content_x, panel_y, content_w, 1, 0x002A3A4E);
+        rect(pixels, width, height, content_x, panel_y, 1, panel_h, 0x002A3A4E);
     }
-    rect(pixels, width, height, 0, 0, width, 54, 0x001D2635);
-    rect(pixels, width, height, 22, 17, 4, 20, 0x006EA8FE);
-    text(pixels, width, height, 38, 18, "AURIX / APPS", 0x00F2F5FA);
-    text(pixels, width, height, 24, 78, page.title(), 0x00F2F5FA);
-    rect(pixels, width, height, 24, 106, width.saturating_sub(48), 1, 0x00303D50);
-    let visible = height.saturating_sub(160) / 19;
+
+    let visible = height.saturating_sub(174) / 19;
     for (index, line) in lines.iter().take(visible as usize).enumerate() {
-        let y = 120 + index as u32 * 19;
+        let y = 132 + index as u32 * 19;
         if line.starts_with("> ") {
-            rect(pixels, width, height, 20, y.saturating_sub(3), width.saturating_sub(40), 17, 0x0027384D);
-            text(pixels, width, height, 28, y, line, 0x00F4F7FC);
+            rect(pixels, width, height, content_x + 8, y.saturating_sub(3), content_w.saturating_sub(16), 17, 0x00283D55);
+            rect(pixels, width, height, content_x + 8, y.saturating_sub(3), 2, 17, accent);
+            text(pixels, width, height, content_x + 18, y, line, 0x00F4F7FC);
         } else {
-            text(pixels, width, height, 28, y, line, 0x00B8C5D6);
+            text(pixels, width, height, content_x + 18, y, line, 0x00B8C5D6);
         }
     }
-    rect(pixels, width, height, 0, height.saturating_sub(42), width, 42, 0x001A2330);
-    text(pixels, width, height, 24, height.saturating_sub(27), footer, 0x008FA3BC);
-}
 
+    // Persistent status/footer bar.
+    rect(pixels, width, height, 0, height.saturating_sub(42), width, 42, 0x00141D29);
+    rect(pixels, width, height, 0, height.saturating_sub(42), width, 1, 0x002A394B);
+    text(pixels, width, height, 20, height.saturating_sub(26), "AURIX OS", 0x007F93AB);
+    text(pixels, width, height, 112, height.saturating_sub(26), footer, 0x0096A8BD);
+}
 /// Draw a compact app-hub screen into an RGB 0x00RRGGBB framebuffer.
 /// The host window/event loop is kept outside this crate and outside AuriShell.
 pub fn render_app_page(width: u32, height: u32, pixels: &mut [u32], page: AppPage) {
