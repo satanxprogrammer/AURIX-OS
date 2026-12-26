@@ -202,7 +202,7 @@ impl AppState {
                     }
                 }
             }
-            AppPage::Terminal => self.run_terminal_command(),
+            AppPage::Terminal => {}
             AppPage::Settings => self.save_current_settings(),
             AppPage::Network => self.network_action(),
             AppPage::Tasks | AppPage::Store => {}
