@@ -66,8 +66,10 @@ slint::slint! {
 
         callback launch_app(string);
         callback switch_workspace(int);
+        callback lock_session();
         in-out property <string> status_text: "AURIX desktop ready";
         in-out property <string> clock_text: "--:--";
+        in-out property <string> system_text: "Loading system status";
         in-out property <int> active_workspace: 0;
         in-out property <bool> launcher_open: false;
         in-out property <bool> control_center_open: false;
@@ -114,7 +116,7 @@ slint::slint! {
                         TouchArea { clicked => { root.active_workspace = index; root.switch_workspace(index); } }
                     }
                     Rectangle { }
-                    Text { text: root.status_text; color: #bcaec9; font-size: 9px; }
+                    Text { text: root.system_text; color: #c9bbd5; font-size: 9px; }
                     Rectangle { width: 1px; height: 18px; background: #ffffff24; }
                     Text { text: root.clock_text; color: #f5edf9; font-size: 12px; }
                     Rectangle {
@@ -153,17 +155,19 @@ slint::slint! {
 
             // Control center contains working entry points, not fake hardware toggles.
             Rectangle {
-                x: parent.width - 286px; y: 50px; width: 268px; height: 236px;
+                x: parent.width - 302px; y: 50px; width: 284px; height: 292px;
                 visible: root.control_center_open;
                 background: #1c1728f5; border-color: #ffffff28; border-width: 1px; border-radius: 15px;
                 VerticalLayout {
                     padding: 14px; spacing: 8px;
                     Text { text: "Control center"; color: #f6effb; font-size: 17px; font-weight: 700; }
+                    Text { text: root.system_text; color: #d1c1de; font-size: 10px; }
                     Text { text: "System tools"; color: #bbaec8; font-size: 10px; }
                     PanelAction { glyph: "◈"; caption: "Network settings"; activated => { root.control_center_open = false; root.launch_app("network"); } }
                     PanelAction { glyph: "⚙"; caption: "System settings"; activated => { root.control_center_open = false; root.launch_app("settings"); } }
                     PanelAction { glyph: "▦"; caption: "Running tasks"; activated => { root.control_center_open = false; root.launch_app("tasks"); } }
-                    Text { text: "Window controls are provided by the desktop window manager."; color: #9d8eaa; font-size: 9px; }
+                    PanelAction { glyph: "⌑"; caption: "Lock session"; activated => { root.control_center_open = false; root.lock_session(); } }
+                    Text { text: "Windows can be moved, resized and minimized with the window manager."; color: #9d8eaa; font-size: 9px; }
                 }
             }
 
@@ -185,6 +189,48 @@ slint::slint! {
             }
         }
     }
+}
+
+#[cfg(feature = "slint-ui")]
+fn system_status_summary() -> String {
+    use std::fs;
+
+    let load = fs::read_to_string("/proc/loadavg")
+        .ok()
+        .and_then(|value| value.split_whitespace().next().map(str::to_owned))
+        .unwrap_or_else(|| "n/a".to_owned());
+
+    let memory = fs::read_to_string("/proc/meminfo").ok();
+    let (memory_label, memory_percent) = memory
+        .as_deref()
+        .map(|contents| {
+            let field = |name: &str| -> Option<u64> {
+                contents.lines().find(|line| line.starts_with(name))?
+                    .split_whitespace().nth(1)?.parse().ok()
+            };
+            let total = field("MemTotal:")?;
+            let available = field("MemAvailable:")?;
+            Some((total, available))
+        })
+        .flatten()
+        .map(|(total, available)| {
+            let used = total.saturating_sub(available);
+            (format!("RAM {}%", used.saturating_mul(100) / total.max(1)), used.saturating_mul(100) / total.max(1))
+        })
+        .unwrap_or_else(|| ("RAM n/a".to_owned(), 0));
+    let _ = memory_percent;
+
+    let network_up = fs::read_dir("/sys/class/net")
+        .ok()
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+        .filter(|entry| entry.file_name() != "lo")
+        .any(|entry| fs::read_to_string(entry.path().join("operstate"))
+            .map(|state| state.trim() == "up")
+            .unwrap_or(false));
+    let network_label = if network_up { "NET UP" } else { "NET DOWN" };
+    format!("LOAD {load}  {memory_label}  {network_label}")
 }
 
 #[cfg(feature = "slint-ui")]
@@ -225,6 +271,21 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
         .unwrap_or_else(|| "--:--".to_owned());
     ui.set_clock_text(initial_clock.into());
 
+    ui.set_system_text(system_status_summary().into());
+
+    let lock_weak = ui.as_weak();
+    ui.on_lock_session(move || {
+        let result = Command::new("loginctl").args(["lock-session"]).status();
+        if let Some(ui) = lock_weak.upgrade() {
+            let message = match result {
+                Ok(status) if status.success() => "Lock request sent to the session manager".to_owned(),
+                Ok(status) => format!("Session lock unavailable (exit {})", status),
+                Err(error) => format!("Cannot request session lock: {error}"),
+            };
+            ui.set_status_text(message.into());
+        }
+    });
+
     let clock = Timer::default();
     let weak = ui.as_weak();
     clock.start(TimerMode::Repeated, Duration::from_secs(15), move || {
@@ -234,6 +295,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
                 .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
                 .unwrap_or_else(|| "--:--".to_owned());
             ui.set_clock_text(value.into());
+            ui.set_system_text(system_status_summary().into());
         }
     });
 
