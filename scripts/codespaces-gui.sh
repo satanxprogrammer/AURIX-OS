@@ -88,7 +88,11 @@ PIDS+=("$!")
 websockify --web="$NOVNC_WEB" "0.0.0.0:$DISPLAY_PORT" "localhost:$VNC_PORT" >/tmp/aurix-websockify.log 2>&1 &
 PIDS+=("$!")
 
-sleep 1
+# Wait for Fluxbox to become the active window manager before configuring desktops.
+for _ in $(seq 1 40); do
+  if wmctrl -m >/dev/null 2>&1; then break; fi
+  sleep 0.25
+done
 # Configure four real X11 workspaces; AuriShell's workspace buttons use wmctrl.
 wmctrl -n 4
 wmctrl -s 0
