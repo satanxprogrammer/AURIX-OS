@@ -1,0 +1,7 @@
+NAME="AURIX OS"
+PRETTY_NAME="AURIX OS (Development Image)"
+ID=aurix
+ID_LIKE=buildroot
+VERSION="0.1.0-dev"
+VERSION_ID="0.1.0"
+HOME_URL="https://github.com/satanxprogrammer/AURIX-OS"

@@ -1,0 +1,16 @@
+[package]
+name = "aurix-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "AURIX first-party UI framework integration"
+
+[features]
+default = []
+slint-ui = ["dep:slint"]
+
+[dependencies]
+slint = { version = "1.13", optional = true }
+
+[lints]
+workspace = true

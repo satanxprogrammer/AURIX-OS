@@ -6,12 +6,15 @@
 #[cfg(feature = "smithay-winit")]
 pub mod runtime;
 
+#[cfg(feature = "smithay-drm")]
+pub mod drm_probe;
+
 /// Backend selected for local development.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Backend {
     /// Nested window useful for development and virtual machines.
     Winit,
-    /// Direct display output through DRM/KMS (not implemented yet).
+    /// Direct DRM device initialization and output discovery; rendering is not implemented yet.
     Drm,
 }
 
@@ -21,6 +24,7 @@ pub struct RuntimeStatus {
     pub smithay_version: &'static str,
     pub winit_feature_enabled: bool,
     pub wayland_runtime_ready: bool,
+    pub drm_session_feature_enabled: bool,
 }
 
 /// Report the selected build configuration.
@@ -29,6 +33,7 @@ pub const fn runtime_status() -> RuntimeStatus {
         smithay_version: "0.7.1",
         winit_feature_enabled: cfg!(feature = "smithay-winit"),
         wayland_runtime_ready: cfg!(feature = "smithay-winit"),
+        drm_session_feature_enabled: cfg!(feature = "smithay-drm"),
     }
 }
 

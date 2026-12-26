@@ -1,0 +1,86 @@
+name: AURIX bootable image
+
+on:
+  push:
+    branches: [os/bootable-buildroot-base]
+    paths:
+      - "os/buildroot/**"
+      - "scripts/build-aurix-iso.sh"
+      - "scripts/build-aurix-rust-userspace.sh"
+      - "docs/BOOTABLE_IMAGE.md"
+      - ".github/workflows/aurix-image.yml"
+  pull_request:
+    branches: [apps/first-party-apps-foundation, main]
+    paths:
+      - "os/buildroot/**"
+      - "scripts/build-aurix-iso.sh"
+      - "scripts/build-aurix-rust-userspace.sh"
+      - "docs/BOOTABLE_IMAGE.md"
+      - ".github/workflows/aurix-image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-x86_64-iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out AURIX
+        uses: actions/checkout@v4
+
+      - name: Install image build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git bc cpio unzip rsync file wget \
+            python3 perl make gcc g++ patch bzip2 xz-utils gzip bison flex \
+            libncurses-dev libssl-dev libelf-dev musl-tools \
+            libseat-dev libudev-dev libdrm-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev libx11-dev libxkbcommon-x11-dev \
+            grub-common grub-pc-bin grub-efi-amd64-bin xorriso mtools \
+            qemu-system-x86
+
+      - name: Install Rust stable and musl target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
+
+      - name: Check Smithay direct DRM session backend
+        run: cargo check -p aurix-compositor --features smithay-drm
+
+      - name: Build AURIX Rust userspace
+        run: |
+          chmod +x scripts/build-aurix-rust-userspace.sh
+          ./scripts/build-aurix-rust-userspace.sh
+
+      - name: Build AURIX x86_64 ISO
+        run: |
+          chmod +x scripts/build-aurix-iso.sh
+          AURIX_BUILD_JOBS=2 ./scripts/build-aurix-iso.sh
+
+      - name: Boot ISO in QEMU and verify AURIX userspace
+        shell: bash
+        run: |
+          set +e
+          timeout 120s qemu-system-x86_64 \
+            -machine accel=tcg -cpu max -m 1024 -smp 2 \
+            -cdrom dist/aurix-x86_64.iso -boot d \
+            -display none -monitor none -serial stdio -no-reboot \
+            2>&1 | tee /tmp/aurix-qemu-boot.log
+          qemu_status=${PIPESTATUS[0]}
+          set -e
+          if [[ "$qemu_status" -ne 0 && "$qemu_status" -ne 124 ]]; then
+            echo "QEMU exited unexpectedly with status $qemu_status" >&2
+            exit "$qemu_status"
+          fi
+          grep -Fq "AURIX OS - independent development root filesystem" /tmp/aurix-qemu-boot.log
+          grep -Fq "Userspace: Buildroot + BusyBox + musl" /tmp/aurix-qemu-boot.log
+          grep -Fq "Login prompt starting on tty1." /tmp/aurix-qemu-boot.log
+
+      - name: Upload bootable image
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurix-x86_64-development-iso
+          path: dist/aurix-x86_64.iso
+          if-no-files-found: error
+          retention-days: 7

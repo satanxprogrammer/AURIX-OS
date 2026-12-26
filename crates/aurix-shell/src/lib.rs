@@ -90,7 +90,7 @@ mod tests {
         render_frame(WIDTH as u32, HEIGHT as u32, &mut pixels);
 
         assert_eq!(pixels[0], PANEL, "the top panel should be painted");
-        assert_eq!(pixels[40 * WIDTH + 200], BACKGROUND, "the desktop area should retain its background");
+        assert_eq!(pixels[30 * WIDTH + 200], BACKGROUND, "the desktop area below the top panel should retain its background");
         assert_eq!(pixels[WIDTH * HEIGHT], sentinel, "rendering must not write past the framebuffer");
     }
 

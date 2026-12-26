@@ -1,0 +1,41 @@
+name: AURIX compositor DRM backend
+
+on:
+  push:
+    branches: [os/bootable-buildroot-base]
+    paths:
+      - "crates/aurix-compositor/**"
+      - "docs/COMPOSITOR.md"
+      - ".github/workflows/aurix-compositor.yml"
+  pull_request:
+    branches: [apps/first-party-apps-foundation, main]
+    paths:
+      - "crates/aurix-compositor/**"
+      - "docs/COMPOSITOR.md"
+      - ".github/workflows/aurix-compositor.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-drm-backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out AURIX
+        uses: actions/checkout@v4
+
+      - name: Install DRM session development libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libseat-dev libudev-dev libdrm-dev libgbm-dev libegl1-mesa-dev libgles2-mesa-dev libinput-dev libxkbcommon-dev
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Check Smithay DRM backend
+        run: cargo check -p aurix-compositor --features smithay-drm
+
+      - name: Test compositor crate with DRM backend
+        run: cargo test -p aurix-compositor --features smithay-drm

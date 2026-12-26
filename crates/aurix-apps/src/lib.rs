@@ -143,10 +143,10 @@ pub fn run_program(program: &str, args: &[String], cwd: Option<&Path>) -> Result
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AppPage { Home, Files, Terminal, Settings, Tasks, Store, Network }
+pub enum AppPage { Home, Files, Terminal, Settings, Tasks, Store, Network, Games }
 
 impl AppPage {
-    pub const ALL: [Self; 6] = [Self::Files, Self::Terminal, Self::Settings, Self::Tasks, Self::Store, Self::Network];
+    pub const ALL: [Self; 7] = [Self::Files, Self::Terminal, Self::Settings, Self::Tasks, Self::Store, Self::Network, Self::Games];
     pub fn title(self) -> &'static str {
         match self {
             Self::Home => "AURIX APPLICATIONS",
@@ -156,6 +156,7 @@ impl AppPage {
             Self::Tasks => "AURITASK",
             Self::Store => "AURISTORE",
             Self::Network => "AURINETWORK",
+            Self::Games => "AURIGAME CENTER",
         }
     }
 }
@@ -213,6 +214,7 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
                 AppPage::Store => ("A", "App Store"),
                 AppPage::Network => ("N", "Network"),
                 AppPage::Home => ("H", "Home"),
+                AppPage::Games => ("G", "Game Center"),
             };
             rounded_panel(pixels, width, height, 24, y - 5, 25, 25, if active { 0x003D5B7C } else { 0x00243141 });
             text(pixels, width, height, 32, y + 3, glyph, if active { 0x00FFFFFF } else { 0x0097A9BD });
@@ -235,6 +237,7 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
         AppPage::Tasks => "Live view of processes and system memory",
         AppPage::Store => "First-party applications catalogue",
         AppPage::Network => "Network interfaces and Wi-Fi connections",
+        AppPage::Games => "Find and launch installed Linux games",
     };
     text(pixels, width, height, content_x, 132, subtitle, 0x008FA3BC);
 
@@ -260,16 +263,16 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
         if selected {
             rounded_panel(pixels, width, height, content_x + 12, y - 4, content_w.saturating_sub(24), row_height.saturating_sub(1), 0x00283D55);
             rect(pixels, width, height, content_x + 12, y - 4, 3, row_height.saturating_sub(1), accent);
-        } else if page == AppPage::Home && index < 6 {
+        } else if page == AppPage::Home && index < 7 {
             rounded_panel(pixels, width, height, content_x + 12, y - 2, content_w.saturating_sub(24), row_height.saturating_sub(1), 0x001E2B3B);
             rounded_panel(pixels, width, height, content_x + 22, y - 1, 25, 25, 0x00304762);
-            let icon = ["F", "_", "S", "T", "A", "N"][index];
+            let icon = ["F", "_", "S", "T", "A", "N", "G"][index];
             text(pixels, width, height, content_x + 31, y + 7, icon, 0x00E4EDF8);
         }
         if is_heading {
             text(pixels, width, height, content_x + 22, y + 3, line, 0x00EAF1F9);
         } else {
-            let text_x = if page == AppPage::Home && index < 6 { content_x + 58 } else { content_x + 22 };
+            let text_x = if page == AppPage::Home && index < 7 { content_x + 58 } else { content_x + 22 };
             let color = if selected { 0x00F4F7FC } else if line.is_empty() { 0x007D91AA } else { 0x00B8C5D6 };
             text(pixels, width, height, text_x, y + 4, line, color);
         }
@@ -323,6 +326,7 @@ pub fn render_app_page(width: u32, height: u32, pixels: &mut [u32], page: AppPag
         AppPage::Tasks => text(pixels, width, height, 24, 116, "LINUX PROCESS MONITOR SERVICE READY", 0x00A9B8CB),
         AppPage::Store => text(pixels, width, height, 24, 116, "OFFLINE APPLICATION CATALOG READY", 0x00A9B8CB),
         AppPage::Network => text(pixels, width, height, 24, 116, "NETWORKMANAGER WIFI SERVICE READY", 0x00A9B8CB),
+        AppPage::Games => text(pixels, width, height, 24, 116, "GAME LIBRARY AND LAUNCHER READY", 0x00A9B8CB),
     }
     text(pixels, width, height, 24, height.saturating_sub(28), "AURIX APPS  |  ESC: BACK  |  LOW-OVERHEAD UI", 0x007C8DA4);
 }

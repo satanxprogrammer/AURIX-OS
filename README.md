@@ -6,9 +6,9 @@ AURIX uses the upstream Linux kernel for hardware, drivers, and process manageme
 
 ## Project status
 
-**Milestone 0 — workspace bootstrap.** This repository contains an early developer workspace, a typed desktop configuration model, a small configuration parser, a CLI, and a terminal layout preview.
+AURIX is under active development. The native application foundation and first independent x86_64 image scaffold are in progress. The Buildroot image is intended to provide an AURIX-owned musl/BusyBox root filesystem instead of relying on Ubuntu's userspace.
 
-The graphical compositor, graphical shell, installer, package manager, and bootable distribution are not implemented yet.
+The initial image is console-first. The graphical compositor/session, installer, package manager, and complete hardware integration are not yet integrated into the boot image. See [Bootable image status](docs/BOOTABLE_IMAGE.md).
 
 ## Build
 
@@ -40,14 +40,28 @@ Configuration is read from `~/.config/aurix/aurix.conf`, or from the path in `AU
 - Native AURIX applications as the first-party app ecosystem.
 - Separate compositor, shell, services, and applications with explicit interfaces.
 
-See [Architecture](docs/ARCHITECTURE.md) and [Roadmap](docs/ROADMAP.md).
+See [Architecture](docs/ARCHITECTURE.md), [Roadmap](docs/ROADMAP.md), and [Bootable image](docs/BOOTABLE_IMAGE.md).
+
+## Build the independent x86_64 image
+
+The Buildroot external tree builds a separate AURIX root filesystem using musl and BusyBox. Ubuntu may be used as the build host in Codespaces, but the generated image does not use Ubuntu's root filesystem at runtime.
+
+Follow [the bootable image guide](docs/BOOTABLE_IMAGE.md) to install build dependencies and run:
+
+```sh
+chmod +x scripts/build-aurix-iso.sh
+./scripts/build-aurix-iso.sh
+```
+
+The intended output is `dist/aurix-x86_64.iso`. The first milestone is a console-first bootable base; it is not yet the finished graphical AURIX desktop.
 
 ## Run the native GUI in GitHub Codespaces
 
 Codespaces terminals are headless by default. To run the Winit/Softbuffer app and view its window in your browser, use the Xvfb + Fluxbox + VNC/noVNC helper:
 
 ```sh
-git pull
+git fetch origin
+git merge --ff-only origin/apps/first-party-apps-foundation
 chmod +x scripts/codespaces-gui.sh
 ./scripts/codespaces-gui.sh
 ```

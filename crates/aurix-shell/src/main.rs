@@ -1,4 +1,10 @@
-#[cfg(feature = "gui")]
+#[cfg(feature = "slint-ui")]
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    aurix_ui::run_aurishell()?;
+    Ok(())
+}
+
+#[cfg(all(feature = "gui", not(feature = "slint-ui")))]
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     use std::num::NonZeroU32;
     use std::sync::Arc;
@@ -48,8 +54,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-#[cfg(not(feature = "gui"))]
+#[cfg(all(not(feature = "gui"), not(feature = "slint-ui")))]
 fn main() {
     println!("AuriShell GUI prototype is feature-gated.");
     println!("Run: cargo run -p aurix-shell --features gui");
+    println!("Or run the Slint desktop: cargo run -p aurix-shell --features slint-ui");
 }
