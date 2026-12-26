@@ -60,7 +60,9 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-Xvfb "$DISPLAY" -screen 0 "$SCREEN" -nolisten tcp -ac &
+# Xvfb emits host-level X11/XKB compatibility warnings on some Codespaces images.
+# Keep the terminal readable while preserving the full diagnostics for troubleshooting.
+Xvfb "$DISPLAY" -screen 0 "$SCREEN" -nolisten tcp -ac >/tmp/aurix-xvfb.log 2>&1 &
 PIDS+=("$!")
 for _ in $(seq 1 50); do
   if xdpyinfo -display "$DISPLAY" >/dev/null 2>&1; then break; fi
