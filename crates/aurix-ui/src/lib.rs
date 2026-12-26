@@ -96,7 +96,7 @@ slint::slint! {
             // Top panel: launcher, workspaces, clock and control-center entry.
             Rectangle {
                 x: 0px; y: 0px; width: 100%; height: 42px;
-                background: #130f1deF;
+                background: #130f1d; opacity: 0.94;
                 HorizontalLayout {
                     padding-left: 17px; padding-right: 17px; spacing: 12px; alignment: center;
                     Rectangle {
@@ -174,7 +174,7 @@ slint::slint! {
             Rectangle {
                 x: (parent.width - 492px) / 2; y: parent.height - 76px;
                 width: 492px; height: 62px;
-                background: #191426eF; border-color: #ffffff30; border-width: 1px; border-radius: 17px;
+                background: #191426; opacity: 0.94; border-color: #ffffff30; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
                     padding: 5px; spacing: 5px; alignment: center;
                     DockItem { glyph: "⌂"; caption: "Home"; activated => { root.launch_app("home"); } }
