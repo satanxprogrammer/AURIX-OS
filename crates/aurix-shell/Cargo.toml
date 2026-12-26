@@ -8,9 +8,11 @@ description = "AURIX lightweight graphical desktop shell"
 [features]
 default = []
 gui = ["dep:winit", "dep:softbuffer"]
+slint-ui = ["dep:aurix-ui", "aurix-ui/slint-ui"]
 
 [dependencies]
 aurix-core = { path = "../aurix-core" }
+aurix-ui = { path = "../aurix-ui", optional = true }
 winit = { version = "0.30", optional = true, default-features = false, features = ["wayland", "wayland-dlopen", "x11", "rwh_06"] }
 softbuffer = { version = "0.4", optional = true }
 
