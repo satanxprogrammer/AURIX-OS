@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TMP="$(mktemp -d)"
+cleanup() {
+  status=$?
+  for pid in "${APP_PID:-}" "${SHELL_PID:-}" "${WM_PID:-}"; do
+    [[ -n "$pid" ]] && kill "$pid" 2>/dev/null || true
+  done
+  if [[ "$status" -ne 0 ]]; then
+    echo "AURIX desktop UI smoke test failed." >&2
+    for log in "$TMP/fluxbox.log" "$TMP/shell.log" "$TMP/files.log"; do
+      if [[ -s "$log" ]]; then
+        echo "===== $log =====" >&2
+        cat "$log" >&2
+      fi
+    done
+  fi
+  rm -rf "$TMP"
+  exit "$status"
+}
+trap cleanup EXIT
+
+cat >"$TMP/init" <<EOF
+session.styleFile: $ROOT/config/fluxbox/aurix.style
+session.menuFile: $ROOT/config/fluxbox/aurix.menu
+session.keyFile: $ROOT/config/fluxbox/aurix.keys
+session.screen0.windowMenu: $ROOT/config/fluxbox/aurix.windowmenu
+session.screen0.workspaces: 4
+session.screen0.toolbar.visible: false
+session.screen0.focusModel: ClickToFocus
+session.screen0.focusNewWindows: true
+EOF
+
+export AURIX_SMOKE_INIT="$TMP/init"
+export AURIX_SMOKE_TMP="$TMP"
+export PATH="$ROOT/target/debug:$PATH"
+
+xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
+  fluxbox -display "$DISPLAY" -rc "$AURIX_SMOKE_INIT" -no-toolbar >"$AURIX_SMOKE_TMP/fluxbox.log" 2>&1 &
+  WM_PID=$!
+  cleanup_inner() {
+    for pid in "${APP_PID:-}" "${SHELL_PID:-}" "$WM_PID"; do
+      [[ -n "$pid" ]] && kill "$pid" 2>/dev/null || true
+    done
+    wait 2>/dev/null || true
+  }
+  trap cleanup_inner EXIT
+
+  ready=false
+  for _ in $(seq 1 50); do
+    if wmctrl -m >/dev/null 2>&1; then ready=true; break; fi
+    sleep 0.1
+  done
+  test "$ready" = true
+  wmctrl -n 4
+
+  "$ROOT/target/debug/aurix-shell" >"$AURIX_SMOKE_TMP/shell.log" 2>&1 &
+  SHELL_PID=$!
+
+  shell_ready=false
+  for _ in $(seq 1 80); do
+    if wmctrl -l 2>/dev/null | grep -Fq "AURIX OS"; then shell_ready=true; break; fi
+    if ! kill -0 "$SHELL_PID" 2>/dev/null; then break; fi
+    sleep 0.1
+  done
+  test "$shell_ready" = true
+
+  "$ROOT/target/debug/aurix-apps" gui files >"$AURIX_SMOKE_TMP/files.log" 2>&1 &
+  APP_PID=$!
+
+  files_ready=false
+  for _ in $(seq 1 80); do
+    if wmctrl -l 2>/dev/null | grep -Fq "AURIFILES"; then files_ready=true; break; fi
+    if ! kill -0 "$APP_PID" 2>/dev/null; then break; fi
+    sleep 0.1
+  done
+  test "$files_ready" = true
+
+  # The shell and file manager must be independent, visible X11 windows.
+  window_count="$(wmctrl -l | grep -E "AURIX OS|AURIFILES" | wc -l)"
+  test "$window_count" -ge 2
+'
