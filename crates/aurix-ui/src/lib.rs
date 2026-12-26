@@ -62,9 +62,9 @@ slint::slint! {
             Rectangle { x: 0px; y: 0px; width: 100%; height: 62%; background: #241039; opacity: 0.65; }
             Rectangle { x: 16%; y: 9%; width: 260px; height: 260px; border-radius: 130px; background: #e9a1e8; opacity: 0.92; }
             Rectangle { x: 18%; y: 11%; width: 250px; height: 250px; border-radius: 125px; background: #b96acb; opacity: 0.42; }
-            Rectangle { x: 0px; y: 57%; width: 100%; height: 43%; background: #32134a; border-radius: 40% 40% 0px 0px; }
-            Rectangle { x: 0px; y: 69%; width: 100%; height: 31%; background: #1b102e; border-radius: 45% 45% 0px 0px; }
-            Rectangle { x: 0px; y: 82%; width: 100%; height: 18%; background: #100b20; border-radius: 35% 35% 0px 0px; }
+            Rectangle { x: 0px; y: 57%; width: 100%; height: 43%; background: #32134a; border-radius: 180px; }
+            Rectangle { x: 0px; y: 69%; width: 100%; height: 31%; background: #1b102e; border-radius: 180px; }
+            Rectangle { x: 0px; y: 82%; width: 100%; height: 18%; background: #100b20; border-radius: 180px; }
             // Top system panel
             Rectangle {
                 x: 0px; y: 0px; width: 100%; height: 30px;
@@ -160,7 +160,7 @@ slint::slint! {
                     padding: 5px; spacing: 6px; alignment: center;
                     DockItem { glyph: ">_"; caption: "Term"; activated => { root.launch_app("terminal"); } }
                     DockItem { glyph: "▰"; caption: "Files"; activated => { root.launch_app("files"); } }
-                    DockItem { glyph: "✎"; caption: "Edit"; activated => { root.launch_app("editor"); } }
+                    DockItem { glyph: "⌂"; caption: "Home"; activated => { root.launch_app("home"); } }
                     DockItem { glyph: "▦"; caption: "Tasks"; activated => { root.launch_app("tasks"); } }
                     DockItem { glyph: "◈"; caption: "Network"; activated => { root.launch_app("network"); } }
                     DockItem { glyph: "⚙"; caption: "Settings"; activated => { root.launch_app("settings"); } }
