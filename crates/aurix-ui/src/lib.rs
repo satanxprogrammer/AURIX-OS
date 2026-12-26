@@ -11,8 +11,6 @@ slint::slint! {
         title: "AuriShell — AURIX OS";
         width: 960px;
         height: 640px;
-        min-width: 640px;
-        min-height: 420px;
         background: #101927;
 
         in-out property <string> active_app: "Home";
