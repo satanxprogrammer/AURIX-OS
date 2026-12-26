@@ -110,12 +110,33 @@ slint::slint! {
                         TouchArea { clicked => { root.launcher_open = !root.launcher_open; root.control_center_open = false; } }
                     }
                     Rectangle { width: 1px; height: 18px; background: #ffffff24; }
-                    for index in 0..4 : Rectangle {
+                    Rectangle {
                         width: 25px; height: 24px;
-                        background: root.active_workspace == index ? #b987d8 : #ffffff0c;
+                        background: root.active_workspace == 0 ? #b987d8 : #ffffff0c;
                         border-radius: 6px;
-                        Text { text: "{index + 1}"; color: root.active_workspace == index ? #20132b : #d8cde2; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
-                        TouchArea { clicked => { root.active_workspace = index; root.switch_workspace(index); } }
+                        Text { text: "1"; color: root.active_workspace == 0 ? #20132b : #d8cde2; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.active_workspace = 0; root.switch_workspace(0); } }
+                    }
+                    Rectangle {
+                        width: 25px; height: 24px;
+                        background: root.active_workspace == 1 ? #b987d8 : #ffffff0c;
+                        border-radius: 6px;
+                        Text { text: "2"; color: root.active_workspace == 1 ? #20132b : #d8cde2; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.active_workspace = 1; root.switch_workspace(1); } }
+                    }
+                    Rectangle {
+                        width: 25px; height: 24px;
+                        background: root.active_workspace == 2 ? #b987d8 : #ffffff0c;
+                        border-radius: 6px;
+                        Text { text: "3"; color: root.active_workspace == 2 ? #20132b : #d8cde2; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.active_workspace = 2; root.switch_workspace(2); } }
+                    }
+                    Rectangle {
+                        width: 25px; height: 24px;
+                        background: root.active_workspace == 3 ? #b987d8 : #ffffff0c;
+                        border-radius: 6px;
+                        Text { text: "4"; color: root.active_workspace == 3 ? #20132b : #d8cde2; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.active_workspace = 3; root.switch_workspace(3); } }
                     }
                     Rectangle { }
                     Text { text: root.system_text; color: #c9bbd5; font-size: 9px; }
