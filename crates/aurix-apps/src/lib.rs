@@ -174,8 +174,8 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
         }
         rect(pixels, width, height, width.saturating_sub(190), 82, 150, 2, 0x003A668B);
         rect(pixels, width, height, 42, height.saturating_sub(104), 230, 2, 0x002C526F);
-        let panel_x: usize = 16;
-        let panel_y: usize = 112;
+        let panel_x: u32 = 16;
+        let panel_y: u32 = 112;
         let panel_w = width.saturating_sub(32);
         let panel_h = height.saturating_sub(168);
         // Alpha-composite a dark glass tint over the patterned desktop backdrop.
