@@ -58,18 +58,22 @@ boot with its own root filesystem, independently of Ubuntu's installed
 userspace, and provides the AURIX CLI and non-GUI app commands.
 
 The graphical compositor, login/session manager, Rust service supervisor,
-installer, networking configuration, firmware handling, and VGPU integration
-are not yet wired into this image. The GUI-enabled app binary is deliberately
-not included yet because its native Wayland/X11 runtime libraries and session
+installer, firmware handling, and VGPU integration are not yet wired into this
+image. NetworkManager, nmcli, D-Bus, eudev, and wpa_supplicant are selected in
+the Buildroot configuration, and early startup attempts to launch package
+services and enable networking. This is configuration only: DHCP, DNS, actual
+internet access, Wi-Fi firmware, and reconnect behavior have not yet been
+validated in the booted image. The GUI-enabled app binary is deliberately not
+included yet because its native Wayland/X11 runtime libraries and session
 integration still need packaging. The image must not be described as a finished
 graphical desktop distribution until those components are integrated and
 tested.
 
 The next integration milestone is to package the compositor's DRM/GBM/EGL
 runtime dependencies and add a native AURIX session launcher, then start the
-graphical session from AURIX init. Network support still needs validation on
-real wired and wireless adapters, including DHCP, DNS, saved Wi-Fi profiles,
-firmware availability, and reconnect behavior.
+graphical session from AURIX init. Network support still needs validation in QEMU and on real wired and wireless
+adapters, including DHCP, DNS, saved Wi-Fi profiles, firmware availability,
+and reconnect behavior.
 
 ## Graphics bring-up foundations
 
