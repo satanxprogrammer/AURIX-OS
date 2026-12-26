@@ -26,6 +26,7 @@ slint::slint! {
     component DockItem inherits Rectangle {
         in property <string> glyph;
         in property <string> caption;
+        in property <bool> running: false;
         callback activated();
         width: 52px;
         height: 54px;
@@ -36,6 +37,11 @@ slint::slint! {
             spacing: 1px;
             Text { text: root.glyph; color: #f5e9ff; font-size: 23px; horizontal-alignment: center; }
             Text { text: root.caption; color: #d8c8e8; font-size: 8px; horizontal-alignment: center; }
+        }
+        Rectangle {
+            x: (root.width - 7px) / 2; y: root.height - 5px;
+            width: 7px; height: 3px; border-radius: 2px;
+            background: root.running ? #e3b5ff : #ffffff20;
         }
         TouchArea { clicked => { root.activated(); } }
     }
@@ -70,6 +76,13 @@ slint::slint! {
         in-out property <string> status_text: "AURIX desktop ready";
         in-out property <string> clock_text: "--:--";
         in-out property <string> system_text: "Loading system status";
+        in-out property <bool> home_running: false;
+        in-out property <bool> files_running: false;
+        in-out property <bool> terminal_running: false;
+        in-out property <bool> settings_running: false;
+        in-out property <bool> network_running: false;
+        in-out property <bool> tasks_running: false;
+        in-out property <bool> store_running: false;
         in-out property <int> active_workspace: 0;
         in-out property <bool> launcher_open: false;
         in-out property <bool> control_center_open: false;
@@ -226,13 +239,13 @@ slint::slint! {
                 background: #191426; opacity: 0.94; border-color: #ffffff30; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
                     padding: 5px; spacing: 5px; alignment: center;
-                    DockItem { glyph: "⌂"; caption: "Home"; activated => { root.launch_app("home"); } }
-                    DockItem { glyph: "▰"; caption: "Files"; activated => { root.launch_app("files"); } }
-                    DockItem { glyph: ">_"; caption: "Term"; activated => { root.launch_app("terminal"); } }
-                    DockItem { glyph: "⚙"; caption: "Settings"; activated => { root.launch_app("settings"); } }
-                    DockItem { glyph: "◈"; caption: "Network"; activated => { root.launch_app("network"); } }
-                    DockItem { glyph: "▦"; caption: "Tasks"; activated => { root.launch_app("tasks"); } }
-                    DockItem { glyph: "⬡"; caption: "Store"; activated => { root.launch_app("store"); } }
+                    DockItem { glyph: "⌂"; caption: "Home"; running: root.home_running; activated => { root.launch_app("home"); } }
+                    DockItem { glyph: "▰"; caption: "Files"; running: root.files_running; activated => { root.launch_app("files"); } }
+                    DockItem { glyph: ">_"; caption: "Term"; running: root.terminal_running; activated => { root.launch_app("terminal"); } }
+                    DockItem { glyph: "⚙"; caption: "Settings"; running: root.settings_running; activated => { root.launch_app("settings"); } }
+                    DockItem { glyph: "◈"; caption: "Network"; running: root.network_running; activated => { root.launch_app("network"); } }
+                    DockItem { glyph: "▦"; caption: "Tasks"; running: root.tasks_running; activated => { root.launch_app("tasks"); } }
+                    DockItem { glyph: "⬡"; caption: "Store"; running: root.store_running; activated => { root.launch_app("store"); } }
                 }
             }
         }
@@ -372,7 +385,43 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
         }
     });
 
+    let window_timer = Timer::default();
+    let weak = ui.as_weak();
+    window_timer.start(TimerMode::Repeated, Duration::from_secs(1), move || {
+        if let Some(ui) = weak.upgrade() {
+            poll_window_state(&ui);
+        }
+    });
+
     ui.run()
+}
+
+#[cfg(feature = "slint-ui")]
+fn poll_window_state(ui: &AurixDesktop) {
+    use std::process::Command;
+
+    let windows = Command::new("wmctrl").arg("-l").output().ok()
+        .filter(|output| output.status.success())
+        .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
+        .unwrap_or_default();
+    let is_open = |title: &str| windows.lines().any(|line| line.contains(title));
+    ui.set_home_running(is_open("AURIX APPLICATIONS"));
+    ui.set_files_running(is_open("AURIFILES"));
+    ui.set_terminal_running(is_open("AURITERM"));
+    ui.set_settings_running(is_open("AURISETTINGS"));
+    ui.set_network_running(is_open("AURINETWORK"));
+    ui.set_tasks_running(is_open("AURITASK"));
+    ui.set_store_running(is_open("AURISTORE"));
+
+    if let Some(workspace) = Command::new("wmctrl").arg("-d").output().ok()
+        .filter(|output| output.status.success())
+        .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
+        .and_then(|output| output.lines()
+            .find(|line| line.split_whitespace().nth(1) == Some("*"))
+            .and_then(|line| line.split_whitespace().next()?.parse::<i32>().ok()))
+    {
+        ui.set_active_workspace(workspace.clamp(0, 3));
+    }
 }
 
 pub const fn slint_enabled() -> bool {
