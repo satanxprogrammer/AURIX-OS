@@ -347,6 +347,13 @@ fn system_status_summary() -> String {
 }
 
 #[cfg(feature = "slint-ui")]
+fn send_system_notification(summary: &str, body: &str) {
+    let _ = std::process::Command::new("notify-send")
+        .args(["--app-name=AURIX OS", summary, body])
+        .spawn();
+}
+
+#[cfg(feature = "slint-ui")]
 fn run_audio_command(wpctl_args: &[&str], pactl_args: &[&str]) -> Result<(), String> {
     use std::process::Command;
 
@@ -398,6 +405,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
                 Err(error) => format!("Cannot start {app_name}: {error}"),
             }
         };
+        send_system_notification("AURIX application", &message);
         if let Some(ui) = weak.upgrade() {
             ui.set_notification_text(message.clone().into());
             ui.set_status_text(message.into());
@@ -409,6 +417,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
         let _ = Command::new("wmctrl").args(["-s", &workspace.to_string()]).status();
         if let Some(ui) = weak.upgrade() {
             let message = format!("Workspace {}", workspace + 1);
+            send_system_notification("Workspace changed", &message);
             ui.set_notification_text(message.clone().into());
             ui.set_status_text(message.into());
         }
@@ -436,6 +445,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
             Ok(()) => format!("Audio volume adjusted {amount}"),
             Err(error) => error,
         };
+        send_system_notification("Audio", &message);
         if let Some(ui) = volume_weak.upgrade() {
             ui.set_system_text(system_status_summary().into());
             ui.set_notification_text(message.clone().into());
@@ -453,6 +463,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
             Ok(()) => "Audio mute toggled".to_owned(),
             Err(error) => error,
         };
+        send_system_notification("Audio", &message);
         if let Some(ui) = mute_weak.upgrade() {
             ui.set_system_text(system_status_summary().into());
             ui.set_notification_text(message.clone().into());
@@ -469,6 +480,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
                 Ok(status) => format!("Session lock unavailable (exit {})", status),
                 Err(error) => format!("Cannot request session lock: {error}"),
             };
+            send_system_notification("Session", &message);
             ui.set_notification_text(message.clone().into());
             ui.set_status_text(message.into());
         }
