@@ -643,7 +643,8 @@ fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     let context = softbuffer::Context::new(window.clone())?;
     let mut surface = softbuffer::Surface::new(&context, window.clone())?;
     let mut state = AppState::new(start_page);
-    let mut cursor_x = 0.0_f64;\n    let mut cursor_y = 0.0_f64;
+    let mut cursor_x = 0.0_f64;
+    let mut cursor_y = 0.0_f64;
     window.request_redraw();
 
     event_loop.run(move |event, target| {
@@ -670,7 +671,8 @@ fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
                 state.modifiers = modifiers.state();
             }
             Event::WindowEvent { event: WindowEvent::CursorMoved { position, .. }, .. } => {
-                cursor_x = position.x;\n                cursor_y = position.y;
+                cursor_x = position.x;
+                cursor_y = position.y;
             }
             Event::WindowEvent { event: WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. }, .. } => {
                 state.click_at(cursor_x, cursor_y, window.inner_size().width as u32);
