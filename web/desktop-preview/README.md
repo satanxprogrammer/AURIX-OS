@@ -13,7 +13,7 @@ python3 -m http.server 8080
 
 Open the forwarded port 8080 in the Codespaces Ports panel. This is a static site: no npm install, bundler, or build step is required.
 
-## Preview 0.3 UI
+## Preview 0.4 UI
 
 - Desktop wallpaper, shortcuts, top status bar, live clock and dock
 - Searchable application launcher and Ctrl/Cmd + Space shortcut
@@ -24,12 +24,14 @@ Open the forwarded port 8080 in the Codespaces Ports panel. This is a static sit
 - AuriTerm with a safe, simulated command set (does not execute host commands)
 - Notes editor, basic calculator, month-navigation calendar and local browser mockup
 - Settings preview with light appearance, wallpaper presets, accent colour, desktop effects, icon visibility and reduced-motion controls
+- AuriCode VS Code-style editor UI with project explorer, tabs, line numbers, indentation, local draft saving and language templates for Rust, Python, Java, C/C++, JavaScript, TypeScript, Go, HTML, CSS, JSON, Markdown, Shell and SQL
+- Desktop Personalization app with persistent theme, wallpaper, accent colour, dock position/size, desktop icons, top panel, blur, animation, UI scale and workspace-count preferences
 - Task Manager with illustrative metrics
 - AuriStore catalogue preview
 - Responsive layout and reduced-motion preference support
 
 ## Architecture boundary
 
-This is a frontend prototype. It does not read host files, execute commands, inspect real processes, control hardware, browse the live internet, or install packages. AuriFiles changes and Notes content are held in browser memory and reset on reload. The native Rust aurix-shell and aurix-compositor remain separate and are not replaced by this page.
+This is a frontend prototype. It does not read host files, execute commands, inspect real processes, control hardware, browse the live internet, or install packages. AuriFiles changes and Notes content are held in browser memory and reset on reload. AuriCode project drafts and desktop preferences are saved in browser local storage. The native Rust aurix-shell and aurix-compositor remain separate and are not replaced by this page.
 
 Controls that are not connected to real services are explicitly preview-only. The calculator and calendar operate locally in the page; the browser app is a mockup and does not fetch external websites.
