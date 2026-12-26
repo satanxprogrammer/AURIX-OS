@@ -55,7 +55,7 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
         wmctrl -m || true
         wmctrl -lG || true
         wmctrl -d || true
-        ps -p "$WM_PID" "$DUNST_PID" "${SHELL_PID:-0}" "${APP_PID:-0}" -o pid,stat,comm,args || true
+        ps -ef | grep -E "[f]luxbox|[d]unst|[a]urix-shell|[a]urix-apps" || true
       } >"$AURIX_SMOKE_TMP/state.log" 2>&1
     fi
     for pid in "${APP_PID:-}" "${SHELL_PID:-}" "$DUNST_PID" "$WM_PID"; do
