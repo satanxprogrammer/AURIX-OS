@@ -33,6 +33,7 @@ session.screen0.focusModel: ClickToFocus
 session.screen0.focusNewWindows: true
 EOF
 
+export ROOT
 export AURIX_SMOKE_INIT="$TMP/init"
 export AURIX_SMOKE_TMP="$TMP"
 export PATH="$ROOT/target/debug:$PATH"
