@@ -1,7 +1,10 @@
 use aurix_apps::{list_directory, system_snapshot, STORE_CATALOG};
 use aurix_apps::network;
+use aurix_apps::files as file_ops;
 #[cfg(feature = "gui")]
-use aurix_apps::{default_settings, load_settings, render_app_lines, run_program, save_settings, AppPage, FileEntry};
+use aurix_apps::{default_settings, load_settings, render_app_lines, save_settings, AppPage, FileEntry};
+#[cfg(feature = "gui")]
+use aurix_apps::terminal::PtySession;
 #[cfg(feature = "gui")]
 use aurix_core::{AurixConfig, LayoutMode};
 use std::{env, path::PathBuf, process};
@@ -90,13 +93,24 @@ struct AppState {
     current_dir: PathBuf,
     files: Vec<FileEntry>,
     selected: usize,
-    preview: Option<Vec<String>>,
+    file_editor: Option<(PathBuf, String)>,
+    file_editor_dirty: bool,
+    file_prompt: Option<FilePrompt>,
+    file_input: String,
+    search_results: Option<Vec<FileEntry>>,
+    file_clipboard: Option<(PathBuf, bool)>,
+    terminal: Option<PtySession>,
+    terminal_screen: String,
+    terminal_exit: Option<String>,
+    modifiers: winit::keyboard::ModifiersState,
     config: AurixConfig,
     settings_path: PathBuf,
-    terminal_input: String,
-    terminal_output: Vec<String>,
     notice: String,
 }
+
+#[cfg(feature = "gui")]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum FilePrompt { NewFile, NewFolder, Rename, Search }
 
 #[cfg(feature = "gui")]
 impl AppState {
@@ -112,18 +126,30 @@ impl AppState {
             current_dir,
             files: Vec::new(),
             selected: 0,
-            preview: None,
+            file_editor: None,
+            file_editor_dirty: false,
+            file_prompt: None,
+            file_input: String::new(),
+            search_results: None,
+            file_clipboard: None,
+            terminal: None,
+            terminal_screen: String::new(),
+            terminal_exit: None,
+            modifiers: winit::keyboard::ModifiersState::empty(),
             config,
             settings_path,
-            terminal_input: String::new(),
-            terminal_output: vec!["AuriTerm — direct process runner".into(), "Enter: run program + arguments; no shell expansion.".into()],
             notice: "Ready".into(),
         };
         state.refresh_files();
         state
     }
 
+    fn visible_files(&self) -> &[FileEntry] { self.search_results.as_deref().unwrap_or(&self.files) }
+
+    fn selected_file_path(&self) -> Option<PathBuf> { self.visible_files().get(self.selected).map(|entry| entry.path.clone()) }
+
     fn refresh_files(&mut self) {
+        self.search_results = None;
         match list_directory(&self.current_dir) {
             Ok(entries) => { self.files = entries; self.selected = self.selected.min(self.files.len().saturating_sub(1)); self.notice = format!("{} items", self.files.len()); }
             Err(error) => { self.files.clear(); self.notice = error; }
@@ -134,7 +160,8 @@ impl AppState {
         self.previous_page = self.page;
         self.page = page;
         self.selected = 0;
-        self.preview = None;
+        if page == AppPage::Files { self.file_editor = None; self.file_prompt = None; self.search_results = None; }
+        if page == AppPage::Terminal { self.start_terminal(); }
         if page == AppPage::Tasks { self.notice = "Live process snapshot".into(); }
         if page == AppPage::Files { self.refresh_files(); }
         if page == AppPage::Network { self.refresh_network(); }
@@ -145,7 +172,9 @@ impl AppState {
     }
 
     fn back(&mut self) {
-        if self.preview.is_some() { self.preview = None; return; }
+        if self.file_prompt.is_some() { self.file_prompt = None; self.file_input.clear(); return; }
+        if self.file_editor.is_some() { self.file_editor = None; self.file_editor_dirty = false; self.notice = "Editor closed".into(); return; }
+        if self.search_results.is_some() { self.search_results = None; self.selected = 0; return; }
         if self.page == AppPage::Files {
             if let Some(parent) = self.current_dir.parent() { self.current_dir = parent.to_path_buf(); self.refresh_files(); return; }
         }
@@ -160,12 +189,14 @@ impl AppState {
                 self.open(page);
             }
             AppPage::Files => {
-                if self.preview.is_some() { return; }
-                if let Some(entry) = self.files.get(self.selected).cloned() {
+                if self.file_prompt.is_some() { self.finish_file_prompt(); return; }
+                if self.file_editor.is_some() { return; }
+                if let Some(entry) = self.visible_files().get(self.selected).cloned() {
                     if entry.is_directory { self.current_dir = entry.path; self.refresh_files(); }
                     else {
                         match std::fs::read_to_string(&entry.path) {
-                            Ok(contents) => self.preview = Some(contents.lines().take(80).map(str::to_owned).collect()),
+                            Ok(contents) if contents.len() <= 2 * 1024 * 1024 => { self.file_editor = Some((entry.path, contents)); self.file_editor_dirty = false; },
+                            Ok(_) => self.notice = "File is larger than the 2 MiB editor limit".into(),
                             Err(error) => self.notice = format!("Preview unavailable: {error}"),
                         }
                     }
@@ -192,24 +223,110 @@ impl AppState {
         self.refresh_network();
     }
 
-    fn run_terminal_command(&mut self) {
-        let command = self.terminal_input.trim().to_owned();
-        self.terminal_input.clear();
-        if command.is_empty() { return; }
-        let mut parts = command.split_whitespace();
-        let program = parts.next().unwrap_or("");
-        let args = parts.map(str::to_owned).collect::<Vec<_>>();
-        self.terminal_output.push(format!("$ {command}"));
-        match run_program(program, &args, None) {
-            Ok(output) => {
-                let stdout = String::from_utf8_lossy(&output.stdout);
-                let stderr = String::from_utf8_lossy(&output.stderr);
-                self.terminal_output.extend(stdout.lines().chain(stderr.lines()).take(120).map(str::to_owned));
-                self.terminal_output.push(format!("exit status: {}", output.status));
+    fn start_terminal(&mut self) {
+        if self.terminal.is_some() { return; }
+        let shell = env::var("SHELL").unwrap_or_else(|_| "/bin/sh".into());
+        match PtySession::spawn(&shell, &self.current_dir, 28, 110) {
+            Ok(session) => {
+                self.terminal = Some(session);
+                self.terminal_screen.clear();
+                self.terminal_exit = None;
+                self.notice = format!("Interactive shell: {shell}");
             }
-            Err(error) => self.terminal_output.push(error),
+            Err(error) => self.notice = error,
         }
-        if self.terminal_output.len() > 300 { let excess = self.terminal_output.len() - 300; self.terminal_output.drain(0..excess); }
+    }
+
+    fn poll_terminal(&mut self) -> bool {
+        let Some(session) = self.terminal.as_mut() else { return false; };
+        let changed = session.update_screen();
+        if changed { self.terminal_screen = session.screen_contents(); }
+        match session.try_wait() {
+            Ok(Some(status)) if self.terminal_exit.is_none() => {
+                self.terminal_exit = Some(status);
+                self.notice = "Shell exited; reopen AuriTerm to start another session".into();
+            }
+            Err(error) => self.notice = error,
+            _ => {}
+        }
+        changed
+    }
+
+    fn terminal_write(&mut self, bytes: &[u8]) {
+        if let Some(session) = self.terminal.as_mut() {
+            if let Err(error) = session.write(bytes) { self.notice = error; }
+        }
+    }
+
+    fn save_file_editor(&mut self) {
+        if let Some((path, contents)) = &self.file_editor {
+            match file_ops::write_text(path, contents) {
+                Ok(()) => { self.file_editor_dirty = false; self.notice = format!("Saved {}", path.display()); }
+                Err(error) => self.notice = error,
+            }
+        }
+    }
+
+    fn begin_file_prompt(&mut self, prompt: FilePrompt) {
+        self.file_input.clear();
+        if prompt == FilePrompt::Rename {
+            if let Some(path) = self.selected_file_path() {
+                self.file_input = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            }
+        }
+        self.file_prompt = Some(prompt);
+    }
+
+    fn finish_file_prompt(&mut self) {
+        let Some(prompt) = self.file_prompt.take() else { return; };
+        let value = self.file_input.trim().to_owned();
+        self.file_input.clear();
+        if value.is_empty() { return; }
+        let result = match prompt {
+            FilePrompt::NewFile => file_ops::create_file(&self.current_dir, &value).map(|_| "File created".to_owned()),
+            FilePrompt::NewFolder => file_ops::create_directory(&self.current_dir, &value).map(|_| "Folder created".to_owned()),
+            FilePrompt::Rename => self.selected_file_path().ok_or_else(|| "select an item first".to_owned())
+                .and_then(|path| file_ops::rename_entry(&path, &value).map(|_| "Item renamed".to_owned())),
+            FilePrompt::Search => file_ops::search(&self.current_dir, &value, 500).map(|paths| {
+                self.search_results = Some(paths.into_iter().filter_map(|path| {
+                    let metadata = std::fs::symlink_metadata(&path).ok()?;
+                    let name = path.strip_prefix(&self.current_dir).unwrap_or(&path).display().to_string();
+                    Some(FileEntry { name, path, is_directory: metadata.is_dir(), size_bytes: metadata.len() })
+                }).collect());
+                self.selected = 0;
+                format!("{} search results", self.search_results.as_ref().map_or(0, Vec::len))
+            }),
+        };
+        match result { Ok(message) => self.notice = message, Err(error) => self.notice = error }
+        if prompt != FilePrompt::Search { self.refresh_files(); }
+    }
+
+    fn copy_selected(&mut self, cut: bool) {
+        match self.selected_file_path() {
+            Some(path) => { self.file_clipboard = Some((path, cut)); self.notice = if cut { "Cut: navigate to destination and press F4".into() } else { "Copied: navigate to destination and press F4".into() }; }
+            None => self.notice = "Select a file or folder first".into(),
+        }
+    }
+
+    fn paste_file(&mut self) {
+        let Some((source, cut)) = self.file_clipboard.clone() else { self.notice = "Clipboard is empty".into(); return; };
+        let result = if cut { file_ops::move_entry(&source, &self.current_dir) } else { file_ops::copy_entry(&source, &self.current_dir) };
+        match result {
+            Ok(path) => {
+                self.notice = format!("{} {}", if cut { "Moved" } else { "Copied" }, path.display());
+                if cut { self.file_clipboard = None; }
+                self.refresh_files();
+            }
+            Err(error) => self.notice = error,
+        }
+    }
+
+    fn delete_selected(&mut self) {
+        let Some(path) = self.selected_file_path() else { self.notice = "Select an item first".into(); return; };
+        match file_ops::delete_entry(&path) {
+            Ok(()) => { self.notice = format!("Deleted {}", path.display()); self.refresh_files(); }
+            Err(error) => self.notice = error,
+        }
     }
 
     fn save_current_settings(&mut self) {
