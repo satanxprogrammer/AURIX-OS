@@ -13,6 +13,15 @@ BR2_PACKAGE_NETWORK_MANAGER=y
 BR2_PACKAGE_NETWORK_MANAGER_CLI=y
 BR2_PACKAGE_WPA_SUPPLICANT=y
 
+# Vulkan userspace: loader, Mesa ICD, and diagnostic utility.
+# The VirtIO Venus ICD requires a host/QEMU stack that advertises Venus.
+BR2_PACKAGE_MESA3D=y
+BR2_PACKAGE_MESA3D_GALLIUM_DRIVER_VIRGL=y
+BR2_PACKAGE_MESA3D_VULKAN_DRIVER_VIRTIO=y
+BR2_PACKAGE_MESA3D_OPENGL_EGL=y
+BR2_PACKAGE_VULKAN_LOADER=y
+BR2_PACKAGE_VULKAN_TOOLS=y
+
 # Minimal console base: graphics userspace is intentionally excluded.
 # The native desktop will be delivered as a separate optional image profile.
 BR2_TARGET_ROOTFS_CPIO=y
