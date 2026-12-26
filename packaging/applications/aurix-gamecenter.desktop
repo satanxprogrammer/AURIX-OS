@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AuriGame Center
+Comment=Discover and launch installed Linux games
+Exec=aurix-apps gui games
+Icon=applications-games
+Terminal=false
+Categories=Game;Utility;
