@@ -60,6 +60,9 @@ fn network_cli(args: Vec<String>) -> Result<(), String> {
             println!("Interface: {}", snapshot.interface.as_deref().unwrap_or("none"));
             println!("State: {}", snapshot.state);
             println!("Active profile: {}", snapshot.active_connection.as_deref().unwrap_or("none"));
+            println!("IPv4: {}", if snapshot.ipv4_addresses.is_empty() { "none".to_owned() } else { snapshot.ipv4_addresses.join(", ") });
+            println!("Gateway: {}", snapshot.gateway.as_deref().unwrap_or("none"));
+            println!("DNS: {}", if snapshot.dns_servers.is_empty() { "none".to_owned() } else { snapshot.dns_servers.join(", ") });
             println!("Nearby networks:");
             for item in snapshot.networks {
                 println!("{} {:>3}%  {:<24} {}", if item.in_use { "*" } else { " " }, item.signal, item.ssid, item.security);
@@ -261,6 +264,9 @@ impl AppState {
                 if let Some(snapshot) = &self.network {
                     result.push(format!("Interface: {} | state: {}", snapshot.interface.as_deref().unwrap_or("none"), snapshot.state));
                     result.push(format!("Active profile: {}", snapshot.active_connection.as_deref().unwrap_or("none")));
+                    result.push(format!("IPv4: {}", if snapshot.ipv4_addresses.is_empty() { "none".to_owned() } else { snapshot.ipv4_addresses.join(", ") }));
+                    result.push(format!("Gateway: {}", snapshot.gateway.as_deref().unwrap_or("none")));
+                    result.push(format!("DNS: {}", if snapshot.dns_servers.is_empty() { "none".to_owned() } else { snapshot.dns_servers.join(", ") }));
                     result.push("Nearby networks (Enter activates a saved profile with matching SSID):".into());
                     result.extend(snapshot.networks.iter().enumerate().take(30).map(|(i, n)| format!("{} {}  {}%  {}", if self.selected == i + 3 { ">" } else if n.in_use { "*" } else { " " }, n.ssid, n.signal, n.security)));
                 } else { result.push("Network status unavailable; install NetworkManager and nmcli.".into()); }
