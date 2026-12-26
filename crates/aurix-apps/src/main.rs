@@ -95,6 +95,7 @@ struct AppState {
     selected: usize,
     file_editor: Option<(PathBuf, String)>,
     file_editor_dirty: bool,
+    file_cursor: usize,
     file_prompt: Option<FilePrompt>,
     file_input: String,
     search_results: Option<Vec<FileEntry>>,
@@ -128,6 +129,7 @@ impl AppState {
             selected: 0,
             file_editor: None,
             file_editor_dirty: false,
+            file_cursor: 0,
             file_prompt: None,
             file_input: String::new(),
             search_results: None,
@@ -195,7 +197,7 @@ impl AppState {
                     if entry.is_directory { self.current_dir = entry.path; self.refresh_files(); }
                     else {
                         match std::fs::read_to_string(&entry.path) {
-                            Ok(contents) if contents.len() <= 2 * 1024 * 1024 => { self.file_editor = Some((entry.path, contents)); self.file_editor_dirty = false; },
+                            Ok(contents) if contents.len() <= 2 * 1024 * 1024 => { self.file_cursor = contents.len(); self.file_editor = Some((entry.path, contents)); self.file_editor_dirty = false; },
                             Ok(_) => self.notice = "File is larger than the 2 MiB editor limit".into(),
                             Err(error) => self.notice = format!("Preview unavailable: {error}"),
                         }
@@ -363,7 +365,9 @@ impl AppState {
                         "Ctrl+S: save | Esc: close editor | Enter: new line".into(),
                         String::new(),
                     ];
-                    result.extend(contents.lines().take(32).map(str::to_owned));
+                    let mut shown = contents.clone();
+                    shown.insert(self.file_cursor.min(shown.len()), '|');
+                    result.extend(shown.lines().take(32).map(str::to_owned));
                     return result;
                 }
                 let heading = if self.search_results.is_some() { "SEARCH RESULTS" } else { "FILES & FOLDERS" };
@@ -469,12 +473,24 @@ impl AppState {
             if self.modifiers.control_key() && key == K::KeyS { self.save_file_editor(); return; }
             match key {
                 K::Escape => self.back(),
-                K::Backspace => if let Some((_, contents)) = self.file_editor.as_mut() { contents.pop(); self.file_editor_dirty = true; },
-                K::Enter => if let Some((_, contents)) = self.file_editor.as_mut() { contents.push('\n'); self.file_editor_dirty = true; },
+                K::Backspace => if let Some((_, contents)) = self.file_editor.as_mut() {
+                    if self.file_cursor > 0 {
+                        if let Some((index, _)) = contents[..self.file_cursor].char_indices().last() {
+                            contents.replace_range(index..self.file_cursor, "");
+                            self.file_cursor = index;
+                            self.file_editor_dirty = true;
+                        }
+                    }
+                },
+                K::Enter => if let Some((_, contents)) = self.file_editor.as_mut() { contents.insert(self.file_cursor, '\n'); self.file_cursor += 1; self.file_editor_dirty = true; },
+                K::ArrowLeft => if let Some((_, contents)) = self.file_editor.as_ref() { if let Some((index, _)) = contents[..self.file_cursor].char_indices().last() { self.file_cursor = index; } },
+                K::ArrowRight => if let Some((_, contents)) = self.file_editor.as_ref() { if self.file_cursor < contents.len() { self.file_cursor += contents[self.file_cursor..].chars().next().map_or(0, char::len_utf8); } },
+                K::Home => if let Some((_, contents)) = self.file_editor.as_ref() { self.file_cursor = contents[..self.file_cursor].rfind('\n').map_or(0, |index| index + 1); },
+                K::End => if let Some((_, contents)) = self.file_editor.as_ref() { self.file_cursor = contents[self.file_cursor..].find('\n').map_or(contents.len(), |index| self.file_cursor + index); },
                 _ => if let Some(value) = text {
                     if let Some((_, contents)) = self.file_editor.as_mut() {
                         let filtered = value.chars().filter(|c| !c.is_control()).collect::<String>();
-                        if !filtered.is_empty() { contents.push_str(&filtered); self.file_editor_dirty = true; }
+                        if !filtered.is_empty() { contents.insert_str(self.file_cursor, &filtered); self.file_cursor += filtered.len(); self.file_editor_dirty = true; }
                     }
                 }
             }
