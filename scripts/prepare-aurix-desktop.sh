@@ -53,7 +53,7 @@ if [[ "${AURIX_SKIP_APT_DEPS:-0}" != "1" ]]; then
     libxcomposite-dev libxss-dev libxtst-dev libxcb-xkb-dev curl ca-certificates
 fi
 
-if ! rustup toolchain list | grep -q "^$RUST_VERSION"; then
+if ! rustup toolchain list | grep "^$RUST_VERSION" >/dev/null; then
   rustup toolchain install "$RUST_VERSION" --profile minimal
 fi
 export RUSTUP_TOOLCHAIN="$RUST_VERSION"
@@ -105,7 +105,10 @@ fi
 
 SDK_BUILDER="$SOURCE/dependencies/sdk/make-packages.sh"
 echo "Building the patched HexTk 0.6.0 SDK with Rust $RUST_VERSION..."
-bash "$SDK_BUILDER"
+(
+  cd "$SOURCE/dependencies/sdk"
+  bash ./make-packages.sh
+)
 
 mapfile -t SDK_PACKAGES < <(find "$SOURCE" "$CACHE" -type f -name '*.deb' -print 2>/dev/null | sort -u)
 BASE_DEB=""
