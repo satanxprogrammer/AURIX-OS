@@ -1,6 +1,8 @@
 use aurix_apps::{list_directory, system_snapshot, STORE_CATALOG};
 use aurix_apps::network;
 #[cfg(feature = "gui")]
+use aurix_apps::package_store;
+#[cfg(feature = "gui")]
 use aurix_apps::files as file_ops;
 #[cfg(feature = "gui")]
 use aurix_apps::{default_settings, load_settings, render_app_lines, save_settings, AppPage, FileEntry};
@@ -314,7 +316,20 @@ impl AppState {
             AppPage::Games => self.launch_selected_game(),
             AppPage::Settings => self.save_current_settings(),
             AppPage::Network => self.network_action(),
-            AppPage::Tasks | AppPage::Store => {}
+            AppPage::Store => {
+                if let Some(package) = package_store::CATALOG.get(self.selected) {
+                    let id = package.id;
+                    self.notice = match package_store::installed(id) {
+                        Ok(true) => format!("{} is already installed", package.name),
+                        Ok(false) => match package_store::install(id) {
+                            Ok(()) => format!("Installation started for {} — authorize the PolicyKit prompt", package.name),
+                            Err(error) => error,
+                        },
+                        Err(error) => error,
+                    };
+                }
+            }
+            AppPage::Tasks => {}
         }
     }
 
@@ -577,8 +592,18 @@ impl AppState {
                 result
             }
             AppPage::Store => {
-                let mut result = vec!["OFFLINE CATALOGUE — package installation is not available yet.".into(), String::new()];
-                result.extend(STORE_CATALOG.iter().map(|item| format!("{}  {} — {}", if item.installed { "[INSTALLED]" } else { "[AVAILABLE]" }, item.name, item.description)));
+                let mut result = vec![
+                    "SYSTEM PACKAGES — Enter installs the selected package using PolicyKit.".into(),
+                    "Packages are obtained from your distribution's configured repositories.".into(),
+                ];
+                result.extend(package_store::CATALOG.iter().enumerate().map(|(index, item)| {
+                    let status = match package_store::installed(item.id) {
+                        Ok(true) => "[INSTALLED]",
+                        Ok(false) => "[AVAILABLE]",
+                        Err(_) => "[UNAVAILABLE]",
+                    };
+                    format!("{} {}  {} — {}", if index == self.selected { ">" } else { " " }, status, item.name, item.description)
+                }));
                 result
             }
         }
@@ -667,6 +692,7 @@ impl AppState {
                 if index < self.visible_files().len() { self.selected = index; self.activate(); }
             }
             AppPage::Settings if row < 5 => { self.selected = row; }
+            AppPage::Store if row < package_store::CATALOG.len() => { self.selected = row; self.activate(); }
             AppPage::Network if row < 3 + self.network.as_ref().map_or(0, |n| n.networks.len()) => { self.selected = row; self.activate(); }
             _ => {}
         }
@@ -743,6 +769,7 @@ impl AppState {
                     AppPage::Network => 2 + self.network.as_ref().map_or(0, |n| n.networks.len()),
                     AppPage::Files => self.visible_files().len().saturating_sub(1),
                     AppPage::Settings => 4,
+                    AppPage::Store => package_store::CATALOG.len().saturating_sub(1),
                     _ => 0
                 };
                 self.selected = (self.selected + 1).min(max);
@@ -754,6 +781,7 @@ impl AppState {
                 AppPage::Network => { let _ = network::rescan(); self.refresh_network(); }
                 AppPage::Games => self.refresh_games(),
                 AppPage::Tasks => self.notice = "Process list refreshed".into(),
+                AppPage::Store => self.notice = "Package status refreshed".into(),
                 _ => {}
             },
             K::F2 if self.page == AppPage::Files => self.begin_file_prompt(FilePrompt::Rename),
