@@ -1,0 +1,16 @@
+[begin] (AURIX OS)
+  [submenu] (Applications)
+    [exec] (Files) {aurix-apps gui files}
+    [exec] (Terminal) {aurix-apps gui terminal}
+    [exec] (Settings) {aurix-apps gui settings}
+    [exec] (Network) {aurix-apps gui network}
+    [exec] (Tasks) {aurix-apps gui tasks}
+    [exec] (Store) {aurix-apps gui store}
+    [exec] (Games) {aurix-apps gui games}
+  [end]
+  [separator]
+  [exec] (Lock Session) {loginctl lock-session}
+  [workspaces] (Workspaces)
+  [config] (Window Manager)
+  [reconfig] (Reload AURIX desktop)
+[end]
