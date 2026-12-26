@@ -44,6 +44,6 @@ fi
 
 command -v aurix >/dev/null 2>&1 && aurix --version
 printf 'Wired networking: DHCP attempted on detected non-wireless interfaces.\n'
-printf 'Wi-Fi requires a configured wpa_supplicant profile.\n'
+printf 'Wi-Fi tools and firmware are not included in this minimal base.\n'
 printf 'Graphical desktop and Vulkan are optional components, not in this base image.\n'
 printf '\nLogin prompt starting on tty1.\n'
