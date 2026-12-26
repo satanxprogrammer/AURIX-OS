@@ -315,6 +315,7 @@ fn audio_status_summary() -> String {
         .unwrap_or_else(|| "Default output · unavailable".to_owned())
 }
 
+#[cfg(feature = "slint-ui")]
 fn system_status_summary() -> String {
     use std::fs;
 
