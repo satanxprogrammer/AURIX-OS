@@ -113,7 +113,7 @@ slint::slint! {
 
             // Top panel: launcher, workspaces, clock and control-center entry.
             Rectangle {
-                x: 0px; y: 0px; width: 100%; height: 42px;
+                x: 0px; y: parent.height - 46px; width: 100%; height: 46px;
                 background: #130f1d; opacity: 0.94;
                 HorizontalLayout {
                     padding-left: 17px; padding-right: 17px; spacing: 12px; alignment: center;
@@ -227,12 +227,12 @@ slint::slint! {
 
             // Control center contains working entry points, not fake hardware toggles.
             Rectangle {
-                x: parent.width - 302px; y: 50px; width: 284px; height: 420px;
+                x: parent.width - 302px; y: parent.height - 488px; width: 284px; height: 420px;
                 visible: root.control_center_open;
                 background: #1c1728f5; border-color: #ffffff28; border-width: 1px; border-radius: 15px;
                 VerticalLayout {
                     padding: 14px; spacing: 8px;
-                    Text { text: "Control center"; color: #f6effb; font-size: 17px; font-weight: 700; }
+                    Text { text: "Sound mixer & system"; color: #f6effb; font-size: 17px; font-weight: 700; }
                     Text { text: root.system_text; color: #d1c1de; font-size: 10px; }
                     Text { text: "System tools"; color: #bbaec8; font-size: 10px; }
                     PanelAction { glyph: "◈"; caption: "Network settings"; activated => { root.control_center_open = false; root.launch_app("network"); } }
@@ -268,7 +268,7 @@ slint::slint! {
 
             // Centered dock with app launchers. App windows are independent X11 windows.
             Rectangle {
-                x: (parent.width - 560px) / 2; y: parent.height - 76px;
+                x: (parent.width - 560px) / 2; y: parent.height - 66px;
                 width: 560px; height: 62px;
                 background: #191426; opacity: 0.94; border-color: #ffffff30; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
