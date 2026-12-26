@@ -3,7 +3,16 @@ set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+cleanup() {
+  status=$?
+  if [[ "$status" -ne 0 && -f "$TMP/fluxbox.log" ]]; then
+    echo "Fluxbox smoke test failed; window-manager log follows:" >&2
+    cat "$TMP/fluxbox.log" >&2
+  fi
+  rm -rf "$TMP"
+  exit "$status"
+}
+trap cleanup EXIT
 
 cat >"$TMP/init" <<EOF
 session.styleFile: $ROOT/config/fluxbox/aurix.style
