@@ -47,6 +47,7 @@ if [[ "${AURIX_SKIP_APT_DEPS:-0}" != "1" ]]; then
   apt_install build-essential pkg-config python3 python3-dev dpkg-dev desktop-file-utils \
     binutils libxml2-dev libsqlite3-dev libssl-dev libpam0g-dev libsystemd-dev \
     libglib2.0-dev libxcb1-dev libx11-dev libxkbcommon-dev libxkbcommon-x11-dev \
+    libwayland-dev libwayland-bin wayland-protocols libegl1-mesa-dev libgles2-mesa-dev \
     libfontconfig1-dev libdbus-1-dev libudev-dev libxrandr-dev libxinerama-dev \
     libxcursor-dev libxi-dev libxext-dev libxfixes-dev libxrender-dev libxdamage-dev \
     libxcomposite-dev libxss-dev libxtst-dev libxcb-xkb-dev curl ca-certificates
