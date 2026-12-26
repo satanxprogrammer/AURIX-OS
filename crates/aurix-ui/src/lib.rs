@@ -23,6 +23,23 @@ slint::slint! {
         TouchArea { clicked => { root.activated(); } }
     }
 
+    component DesktopShortcut inherits Rectangle {
+        in property <string> glyph;
+        in property <string> caption;
+        callback activated();
+        width: 82px;
+        height: 76px;
+        background: #ffffff00;
+        border-width: 0px;
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            Text { text: root.glyph; color: #fff4ff; font-size: 31px; horizontal-alignment: center; }
+            Text { text: root.caption; color: #fff8ff; font-size: 10px; horizontal-alignment: center; }
+        }
+        TouchArea { clicked => { root.activated(); } }
+    }
+
     component DockItem inherits Rectangle {
         in property <string> glyph;
         in property <string> caption;
@@ -78,6 +95,7 @@ slint::slint! {
         in-out property <string> status_text: "AURIX desktop ready";
         in-out property <string> clock_text: "--:--";
         in-out property <string> system_text: "Loading system status";
+        in-out property <string> audio_text: "Default output · unavailable";
         in-out property <bool> home_running: false;
         in-out property <bool> files_running: false;
         in-out property <bool> terminal_running: false;
@@ -103,12 +121,12 @@ slint::slint! {
 
             // Desktop shortcuts launch the real standalone app processes.
             VerticalLayout {
-                x: 18px; y: 58px; width: 92px; spacing: 9px;
-                AppTile { glyph: "▰"; caption: "Files"; activated => { root.launch_app("files"); } }
-                AppTile { glyph: ">_"; caption: "Terminal"; activated => { root.launch_app("terminal"); } }
-                AppTile { glyph: "⚙"; caption: "Settings"; activated => { root.launch_app("settings"); } }
-                AppTile { glyph: "◈"; caption: "Network"; activated => { root.launch_app("network"); } }
-                AppTile { glyph: "▦"; caption: "Tasks"; activated => { root.launch_app("tasks"); } }
+                x: 15px; y: 52px; width: 86px; spacing: 5px;
+                DesktopShortcut { glyph: "▰"; caption: "Files"; activated => { root.launch_app("files"); } }
+                DesktopShortcut { glyph: ">_"; caption: "Terminal"; activated => { root.launch_app("terminal"); } }
+                DesktopShortcut { glyph: "⚙"; caption: "Settings"; activated => { root.launch_app("settings"); } }
+                DesktopShortcut { glyph: "◈"; caption: "Network"; activated => { root.launch_app("network"); } }
+                DesktopShortcut { glyph: "▦"; caption: "Tasks"; activated => { root.launch_app("tasks"); } }
             }
 
             // Top panel: launcher, workspaces, clock and control-center entry.
@@ -233,8 +251,9 @@ slint::slint! {
                 VerticalLayout {
                     padding: 14px; spacing: 8px;
                     Text { text: "Sound mixer & system"; color: #f6effb; font-size: 17px; font-weight: 700; }
-                    Text { text: root.system_text; color: #d1c1de; font-size: 10px; }
-                    Text { text: "System tools"; color: #bbaec8; font-size: 10px; }
+                    Text { text: root.audio_text; color: #f0e7f6; font-size: 11px; }
+                    Text { text: root.system_text; color: #b7a9c4; font-size: 9px; }
+                    Text { text: "Output controls"; color: #bbaec8; font-size: 10px; }
                     PanelAction { glyph: "◈"; caption: "Network settings"; activated => { root.control_center_open = false; root.launch_app("network"); } }
                     PanelAction { glyph: "⚙"; caption: "System settings"; activated => { root.control_center_open = false; root.launch_app("settings"); } }
                     PanelAction { glyph: "▦"; caption: "Running tasks"; activated => { root.control_center_open = false; root.launch_app("tasks"); } }
@@ -288,6 +307,14 @@ slint::slint! {
 }
 
 #[cfg(feature = "slint-ui")]
+fn audio_status_summary() -> String {
+    let summary = system_status_summary();
+    summary
+        .split_once("  VOL ")
+        .map(|(_, value)| format!("Default output · {value}"))
+        .unwrap_or_else(|| "Default output · unavailable".to_owned())
+}
+
 fn system_status_summary() -> String {
     use std::fs;
 
@@ -483,6 +510,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
     ui.set_clock_text(initial_clock.into());
 
     ui.set_system_text(system_status_summary().into());
+    ui.set_audio_text(audio_status_summary().into());
 
     let volume_weak = ui.as_weak();
     ui.on_adjust_volume(move |delta| {
@@ -498,6 +526,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
         send_system_notification("Audio", &message);
         if let Some(ui) = volume_weak.upgrade() {
             ui.set_system_text(system_status_summary().into());
+            ui.set_audio_text(audio_status_summary().into());
             push_notification(&ui, &message);
             ui.set_status_text(message.into());
         }
@@ -546,6 +575,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
                 .unwrap_or_else(|| "--:--".to_owned());
             ui.set_clock_text(value.into());
             ui.set_system_text(system_status_summary().into());
+            ui.set_audio_text(audio_status_summary().into());
         }
     });
 
