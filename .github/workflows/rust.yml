@@ -32,6 +32,7 @@ jobs:
       - name: Compile optional GUI and compositor backends
         run: |
           cargo check -p aurix-shell --features gui
+          cargo check -p aurix-shell --features slint-ui
           cargo check -p aurix-compositor --features smithay-winit
           cargo check -p aurix-vgpu
           cargo check -p aurix-ui
