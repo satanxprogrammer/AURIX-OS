@@ -1,4 +1,4 @@
-use hex_toolkit::alignment::Alignment;
+use hex_toolkit::Alignment;
 use hex_toolkit::application::{Application, ApplicationRuntime};
 use hex_toolkit::box_layout::BoxOrientation;
 use hex_toolkit::image::Image;
