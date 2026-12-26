@@ -226,8 +226,9 @@ impl AppState {
     }
 
     fn start_terminal(&mut self) {
-        if self.terminal.is_some() { return; }
-        let shell = env::var("SHELL").unwrap_or_else(|_| "/bin/sh".into());
+        if self.terminal.is_some() && self.terminal_exit.is_none() { return; }
+        self.terminal = None;
+        let shell = env::var("SHELL").ok().filter(|value| !value.trim().is_empty()).unwrap_or_else(|| "/bin/sh".into());
         match PtySession::spawn(&shell, &self.current_dir, 28, 110) {
             Ok(session) => {
                 self.terminal = Some(session);
