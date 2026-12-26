@@ -47,18 +47,18 @@ slint::slint! {
         callback activated();
         width: 52px;
         height: 54px;
-        background: #ffffff0a;
+        background: #eaddec;
         border-radius: 12px;
         VerticalLayout {
             alignment: center;
             spacing: 1px;
-            Text { text: root.glyph; color: #f5e9ff; font-size: 23px; horizontal-alignment: center; }
-            Text { text: root.caption; color: #d8c8e8; font-size: 8px; horizontal-alignment: center; }
+            Text { text: root.glyph; color: #674875; font-size: 23px; horizontal-alignment: center; }
+            Text { text: root.caption; color: #796486; font-size: 8px; horizontal-alignment: center; }
         }
         Rectangle {
             x: (root.width - 7px) / 2; y: root.height - 5px;
             width: 7px; height: 3px; border-radius: 2px;
-            background: root.running ? #e3b5ff : #ffffff20;
+            background: root.running ? #bd559f : #d3bfd3;
         }
         TouchArea { clicked => { root.activated(); } }
     }
@@ -68,14 +68,14 @@ slint::slint! {
         in property <string> caption;
         callback activated();
         height: 38px;
-        background: #ffffff0a;
+        background: #eaddec;
         border-radius: 9px;
         HorizontalLayout {
             padding-left: 10px; padding-right: 10px; spacing: 9px; alignment: center;
-            Text { text: root.glyph; color: #ead8fa; font-size: 15px; }
-            Text { text: root.caption; color: #eee5f5; font-size: 11px; }
+            Text { text: root.glyph; color: #80568a; font-size: 15px; }
+            Text { text: root.caption; color: #53405e; font-size: 11px; }
             Rectangle { }
-            Text { text: "›"; color: #a993b9; font-size: 16px; }
+            Text { text: "›"; color: #9a7ba2; font-size: 16px; }
         }
         TouchArea { clicked => { root.activated(); } }
     }
@@ -132,59 +132,59 @@ slint::slint! {
             // Top panel: launcher, workspaces, clock and control-center entry.
             Rectangle {
                 x: 0px; y: parent.height - 46px; width: 100%; height: 46px;
-                background: #130f1d; opacity: 0.94;
+                background: #e9d9e9; opacity: 0.96;
                 HorizontalLayout {
                     padding-left: 17px; padding-right: 17px; spacing: 12px; alignment: center;
                     Rectangle {
-                        width: 92px; height: 29px; background: #ffffff12; border-radius: 8px;
+                        width: 92px; height: 29px; background: #ffffff80; border-radius: 8px;
                         HorizontalLayout {
                             alignment: center; spacing: 7px;
-                            Text { text: "◈"; color: #f1d9ff; font-size: 15px; }
-                            Text { text: "AURIX"; color: #f7effb; font-size: 10px; font-weight: 700; }
+                            Text { text: "◈"; color: #86518a; font-size: 15px; }
+                            Text { text: "AURIX"; color: #3e2d47; font-size: 10px; font-weight: 700; }
                         }
                         TouchArea { clicked => { root.launcher_open = !root.launcher_open; root.control_center_open = false; root.notification_center_open = false; } }
                     }
-                    Rectangle { width: 1px; height: 18px; background: #ffffff24; }
+                    Rectangle { width: 1px; height: 18px; background: #9f8aa3; }
                     Rectangle {
                         width: 25px; height: 24px;
-                        background: root.active_workspace == 0 ? #b987d8 : #ffffff0c;
+                        background: root.active_workspace == 0 ? #915c94 : #ffffff80;
                         border-radius: 6px;
-                        Text { text: "1"; color: root.active_workspace == 0 ? #20132b : #d8cde2; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        Text { text: "1"; color: root.active_workspace == 0 ? #ffffff : #65536c; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.active_workspace = 0; root.switch_workspace(0); } }
                     }
                     Rectangle {
                         width: 25px; height: 24px;
-                        background: root.active_workspace == 1 ? #b987d8 : #ffffff0c;
+                        background: root.active_workspace == 1 ? #915c94 : #ffffff80;
                         border-radius: 6px;
-                        Text { text: "2"; color: root.active_workspace == 1 ? #20132b : #d8cde2; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        Text { text: "2"; color: root.active_workspace == 1 ? #ffffff : #65536c; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.active_workspace = 1; root.switch_workspace(1); } }
                     }
                     Rectangle {
                         width: 25px; height: 24px;
-                        background: root.active_workspace == 2 ? #b987d8 : #ffffff0c;
+                        background: root.active_workspace == 2 ? #915c94 : #ffffff80;
                         border-radius: 6px;
-                        Text { text: "3"; color: root.active_workspace == 2 ? #20132b : #d8cde2; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        Text { text: "3"; color: root.active_workspace == 2 ? #ffffff : #65536c; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.active_workspace = 2; root.switch_workspace(2); } }
                     }
                     Rectangle {
                         width: 25px; height: 24px;
-                        background: root.active_workspace == 3 ? #b987d8 : #ffffff0c;
+                        background: root.active_workspace == 3 ? #915c94 : #ffffff80;
                         border-radius: 6px;
-                        Text { text: "4"; color: root.active_workspace == 3 ? #20132b : #d8cde2; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        Text { text: "4"; color: root.active_workspace == 3 ? #ffffff : #65536c; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.active_workspace = 3; root.switch_workspace(3); } }
                     }
                     Rectangle { }
-                    Text { text: root.system_text; color: #c9bbd5; font-size: 9px; }
-                    Rectangle { width: 1px; height: 18px; background: #ffffff24; }
-                    Text { text: root.clock_text; color: #f5edf9; font-size: 12px; }
+                    Text { text: root.system_text; color: #68566f; font-size: 9px; }
+                    Rectangle { width: 1px; height: 18px; background: #9f8aa3; }
+                    Text { text: root.clock_text; color: #3f2e47; font-size: 12px; }
                     Rectangle {
                         width: 34px; height: 28px; background: root.notification_center_open ? #79518f : #ffffff12; border-radius: 7px;
-                        Text { text: "◉"; color: #f6eafa; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
+                        Text { text: "◉"; color: #65456f; font-size: 14px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.notification_center_open = !root.notification_center_open; root.control_center_open = false; root.launcher_open = false; } }
                     }
                     Rectangle {
                         width: 34px; height: 28px; background: root.control_center_open ? #79518f : #ffffff12; border-radius: 7px;
-                        Text { text: "☷"; color: #f6eafa; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
+                        Text { text: "☷"; color: #65456f; font-size: 16px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.control_center_open = !root.control_center_open; root.notification_center_open = false; root.launcher_open = false; } }
                     }
                 }
@@ -194,25 +194,25 @@ slint::slint! {
             Rectangle {
                 x: 18px; y: 50px; width: 440px; height: 390px;
                 visible: root.launcher_open;
-                background: #1c1728f5; border-color: #ffffff28; border-width: 1px; border-radius: 16px;
+                background: #f8eef5f5; border-color: #dfcfe0; border-width: 1px; border-radius: 16px;
                 VerticalLayout {
                     padding: 16px; spacing: 12px;
-                    Text { text: "Applications"; color: #f6effb; font-size: 19px; font-weight: 700; }
-                    Text { text: "Search and launch"; color: #bbaec8; font-size: 10px; }
+                    Text { text: "Applications"; color: #3f2e47; font-size: 19px; font-weight: 700; }
+                    Text { text: "Search and launch"; color: #88758f; font-size: 10px; }
                     Rectangle {
-                        height: 36px; background: #100c19; border-radius: 8px;
-                        border-width: 1px; border-color: #76538c;
+                        height: 36px; background: #ffffff; border-radius: 8px;
+                        border-width: 1px; border-color: #c6a9ca;
                         Text {
                             x: 11px; y: 10px;
                             text: "Search apps…";
-                            color: #8e809d; font-size: 11px;
+                            color: #9989a0; font-size: 11px;
                             visible: root.launcher_query == "";
                         }
                         TextInput {
                             x: 11px; y: 2px; width: parent.width - 22px; height: 32px;
                             vertical-alignment: center;
                             text <=> root.launcher_query;
-                            color: #f6effb; font-size: 12px;
+                            color: #493951; font-size: 12px;
                             input-type: search;
                             accepted => {
                                 if root.launcher_query != "" {
@@ -223,7 +223,7 @@ slint::slint! {
                             }
                         }
                     }
-                    Text { text: "Type an app name and press Enter, or choose below."; color: #9d8eaa; font-size: 9px; }
+                    Text { text: "Type an app name and press Enter, or choose below."; color: #8d7b94; font-size: 9px; }
                     HorizontalLayout {
                         spacing: 8px;
                         AppTile { glyph: "▰"; caption: "Files"; activated => { root.launcher_open = false; root.launch_app("files"); } }
@@ -239,7 +239,7 @@ slint::slint! {
                         AppTile { glyph: "⌂"; caption: "Home"; activated => { root.launcher_open = false; root.launch_app("home"); } }
                     }
                     Rectangle { }
-                    Text { text: "Click outside the launcher by selecting AURIX to close it."; color: #9d8eaa; font-size: 9px; }
+                    Text { text: "Click outside the launcher by selecting AURIX to close it."; color: #8d7b94; font-size: 9px; }
                 }
             }
 
@@ -247,13 +247,13 @@ slint::slint! {
             Rectangle {
                 x: parent.width - 302px; y: parent.height - 488px; width: 284px; height: 420px;
                 visible: root.control_center_open;
-                background: #1c1728f5; border-color: #ffffff28; border-width: 1px; border-radius: 15px;
+                background: #f8eef5f5; border-color: #dfcfe0; border-width: 1px; border-radius: 15px;
                 VerticalLayout {
                     padding: 14px; spacing: 8px;
                     Text { text: "Sound mixer & system"; color: #f6effb; font-size: 17px; font-weight: 700; }
                     Text { text: root.audio_text; color: #f0e7f6; font-size: 11px; }
                     Text { text: root.system_text; color: #b7a9c4; font-size: 9px; }
-                    Text { text: "Output controls"; color: #bbaec8; font-size: 10px; }
+                    Text { text: "Output controls"; color: #88758f; font-size: 10px; }
                     PanelAction { glyph: "◈"; caption: "Network settings"; activated => { root.control_center_open = false; root.launch_app("network"); } }
                     PanelAction { glyph: "⚙"; caption: "System settings"; activated => { root.control_center_open = false; root.launch_app("settings"); } }
                     PanelAction { glyph: "▦"; caption: "Running tasks"; activated => { root.control_center_open = false; root.launch_app("tasks"); } }
@@ -261,7 +261,7 @@ slint::slint! {
                     PanelAction { glyph: "+"; caption: "Volume up"; activated => { root.adjust_volume(5); } }
                     PanelAction { glyph: "◖"; caption: "Mute / unmute audio"; activated => { root.toggle_mute(); } }
                     PanelAction { glyph: "⌑"; caption: "Lock session"; activated => { root.control_center_open = false; root.lock_session(); } }
-                    Text { text: "Window controls: drag title bars, resize edges, minimize or maximize."; color: #9d8eaa; font-size: 9px; }
+                    Text { text: "Window controls: drag title bars, resize edges, minimize or maximize."; color: #8d7b94; font-size: 9px; }
                 }
             }
 
@@ -269,16 +269,16 @@ slint::slint! {
             Rectangle {
                 x: parent.width - 312px; y: 50px; width: 294px; height: 176px;
                 visible: root.notification_center_open;
-                background: #1c1728f5; border-color: #ffffff28; border-width: 1px; border-radius: 15px;
+                background: #f8eef5f5; border-color: #dfcfe0; border-width: 1px; border-radius: 15px;
                 VerticalLayout {
                     padding: 15px; spacing: 9px;
                     Text { text: "Notifications"; color: #f6effb; font-size: 17px; font-weight: 700; }
-                    Text { text: "Recent AURIX activity"; color: #bbaec8; font-size: 10px; }
+                    Text { text: "Recent AURIX activity"; color: #88758f; font-size: 10px; }
                     Rectangle { height: 1px; background: #ffffff20; }
                     Text { text: root.notification_text; color: #eee5f5; font-size: 12px; wrap: word-wrap; }
                     Rectangle { }
                     Rectangle {
-                        width: 74px; height: 27px; background: #ffffff12; border-radius: 7px;
+                        width: 74px; height: 27px; background: #ffffff80; border-radius: 7px;
                         Text { text: "Clear"; color: #e8d8f1; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.notification_text = "No new notifications"; } }
                     }
@@ -289,7 +289,7 @@ slint::slint! {
             Rectangle {
                 x: (parent.width - 560px) / 2; y: parent.height - 66px;
                 width: 560px; height: 62px;
-                background: #191426; opacity: 0.94; border-color: #ffffff30; border-width: 1px; border-radius: 17px;
+                background: #f5e9f3; opacity: 0.97; border-color: #ffffffc0; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
                     padding: 5px; spacing: 5px; alignment: center;
                     DockItem { glyph: "⌂"; caption: "Home"; running: root.home_running; activated => { root.launch_app("home"); } }
