@@ -3,8 +3,8 @@
 //! This is the first hardware-backed output milestone. It opens DRM primary
 //! nodes through the active libseat session, initializes Smithay's DrmDevice,
 //! initializes GBM and validates a small scanout/render buffer allocation, then
-//! enumerates connectors and modes without changing display configuration. It
-//! does not initialize EGL/GLES or present frames.
+//! initializes EGL/GLES without changing display configuration. It does not
+//! render into a scanout target or present frames.
 
 use std::error::Error;
 
