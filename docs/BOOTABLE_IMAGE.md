@@ -10,6 +10,8 @@ The first x86_64 image uses:
 - The upstream Linux kernel, built by Buildroot.
 - A Buildroot-generated root filesystem using musl and BusyBox.
 - AURIX-owned root filesystem identity and early startup scripts.
+- NetworkManager, nmcli, D-Bus, eudev, and wpa_supplicant for wired/Wi-Fi management.
+- Common virtio, VMware, Intel, and Realtek wired network drivers in the kernel profile.
 - AURIX CLI and non-GUI application tools cross-compiled for musl and copied
   into the root filesystem overlay.
 - A compressed initramfs and GRUB El Torito ISO boot image.
