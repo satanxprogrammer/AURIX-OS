@@ -435,7 +435,7 @@ fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
                 let rows = state.lines();
                 if let Ok(mut buffer) = surface.buffer_mut() {
                     render_app_lines(w.get(), h.get(), &mut buffer, state.page, &rows,
-                        "1–5 OPEN  |  ↑/↓ SELECT  |  ENTER ACTIVATE  |  ESC BACK  |  F5 REFRESH");
+                        "1–6 OPEN  |  ↑/↓ SELECT  |  ENTER ACTIVATE  |  ESC BACK  |  F5 REFRESH");
                     let _ = buffer.present();
                 }
             }
