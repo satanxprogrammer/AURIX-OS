@@ -1,5 +1,5 @@
 #!/bin/sh
-# Minimal early userspace for the AURIX development image.
+# Minimal AURIX init for the console base image.
 
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
@@ -9,65 +9,41 @@ mount -t devpts devpts /dev/pts
 mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
 hostname aurix
 
-# Start Buildroot package services (D-Bus, device manager, networking).
+ip link set lo up 2>/dev/null || true
+
+# Start only services explicitly installed in the image.
 for service in /etc/init.d/S??*; do
-  [ -x "$service" ] || continue
-  "$service" start || printf '  Service start failed: %s\n' "$service"
+    [ -x "$service" ] || continue
+    "$service" start || printf 'AURIX: service failed: %s\n' "$service"
 done
 
-# Enable networking and Wi-Fi radios when NetworkManager is installed.
-if command -v nmcli >/dev/null 2>&1; then
-  nmcli networking on >/dev/null 2>&1 || true
-  nmcli radio wifi on >/dev/null 2>&1 || true
+# BusyBox udhcpc provides simple wired DHCP without NetworkManager or D-Bus.
+if command -v udhcpc >/dev/null 2>&1; then
+    for path in /sys/class/net/*; do
+        [ -e "$path" ] || continue
+        iface=${path##*/}
+        [ "$iface" = lo ] && continue
+        [ -d "$path/wireless" ] && continue
+        ip link set "$iface" up 2>/dev/null || true
+        udhcpc -b -i "$iface" >/dev/null 2>&1 || true
+    done
 fi
 
-printf '\n'
-printf '  AURIX OS - independent development root filesystem\n'
-printf '  Kernel: '
+printf '\nAURIX OS (minimal console image)\n'
+printf 'Kernel: '
 uname -r
-printf '  Userspace: Buildroot + BusyBox + musl\n'
-printf '\n'
+printf 'Userspace: musl + BusyBox\n'
 
-# Report graphics devices without assuming that a DRM driver initialized.
 if [ -d /dev/dri ]; then
-  printf '  DRM devices:\n'
-  for device in /dev/dri/card* /dev/dri/renderD*; do
-    [ -e "$device" ] || continue
-    printf '    %s\n' "$device"
-  done
-else
-  printf '  DRM devices: not detected (console mode)\n'
-fi
-printf '\n'
-
-# Probe Vulkan only when the diagnostic utility is installed.
-if command -v vulkaninfo >/dev/null 2>&1; then
-  printf '  Vulkan device probe:\n'
-  vulkaninfo --summary 2>&1 | sed -n '1,24p' || printf '  Vulkan probe failed; software rendering remains available.\n'
-else
-  printf '  Vulkan tools: not installed\n'
-fi
-printf '\n'
-
-if command -v aurix >/dev/null 2>&1; then
-  printf '  AURIX command-line tools:\n'
-  aurix --version
-  aurix doctor
-  printf '\n'
+    printf 'DRM devices:'
+    for device in /dev/dri/card* /dev/dri/renderD*; do
+        [ -e "$device" ] && printf ' %s' "$device"
+    done
+    printf '\n'
 fi
 
-if command -v aurix-apps >/dev/null 2>&1; then
-  printf '  Native application commands:\n'
-  aurix-apps --help
-  printf '\n'
-fi
-
-if command -v nmcli >/dev/null 2>&1; then
-  printf '  NetworkManager status:\n'
-  nmcli general status || true
-  nmcli device status || true
-else
-  printf '  Network manager: not installed\n'
-fi
-printf '\n'
-printf '  Login prompt starting on tty1.\n\n'
+command -v aurix >/dev/null 2>&1 && aurix --version
+printf 'Wired networking: DHCP attempted on detected non-wireless interfaces.\n'
+printf 'Wi-Fi requires a configured wpa_supplicant profile.\n'
+printf 'Graphical desktop and Vulkan are optional components, not in this base image.\n'
+printf '\nLogin prompt starting on tty1.\n'
