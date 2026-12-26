@@ -8,8 +8,8 @@ slint::slint! {
         in property <string> glyph;
         in property <string> caption;
         callback activated();
-        width: 94px;
-        height: 88px;
+        width: 104px;
+        height: 92px;
         background: #ffffff08;
         border-radius: 12px;
         border-width: 1px;
@@ -45,15 +45,15 @@ slint::slint! {
         in property <string> caption;
         in property <bool> running: false;
         callback activated();
-        width: 52px;
-        height: 54px;
+        width: 68px;
+        height: 60px;
         background: #eaddec;
         border-radius: 12px;
         VerticalLayout {
             alignment: center;
             spacing: 1px;
-            Text { text: root.glyph; color: #674875; font-size: 23px; horizontal-alignment: center; }
-            Text { text: root.caption; color: #796486; font-size: 8px; horizontal-alignment: center; }
+            Text { text: root.glyph; color: #674875; font-size: 27px; horizontal-alignment: center; }
+            Text { text: root.caption; color: #796486; font-size: 9px; horizontal-alignment: center; }
         }
         Rectangle {
             x: (root.width - 7px) / 2; y: root.height - 5px;
@@ -121,7 +121,7 @@ slint::slint! {
 
             // Desktop shortcuts launch the real standalone app processes.
             VerticalLayout {
-                x: 15px; y: 52px; width: 86px; spacing: 5px;
+                x: 18px; y: 64px; width: 104px; spacing: 9px;
                 DesktopShortcut { glyph: "▰"; caption: "Files"; activated => { root.launch_app("files"); } }
                 DesktopShortcut { glyph: ">_"; caption: "Terminal"; activated => { root.launch_app("terminal"); } }
                 DesktopShortcut { glyph: "⚙"; caption: "Settings"; activated => { root.launch_app("settings"); } }
@@ -131,7 +131,7 @@ slint::slint! {
 
             // Top panel: launcher, workspaces, clock and control-center entry.
             Rectangle {
-                x: 0px; y: parent.height - 46px; width: 100%; height: 46px;
+                x: 0px; y: 0px; width: 100%; height: 48px;
                 background: #e9d9e9; opacity: 0.96;
                 HorizontalLayout {
                     padding-left: 17px; padding-right: 17px; spacing: 12px; alignment: center;
@@ -245,14 +245,14 @@ slint::slint! {
 
             // Control center contains working entry points, not fake hardware toggles.
             Rectangle {
-                x: parent.width - 302px; y: parent.height - 488px; width: 284px; height: 420px;
+                x: parent.width - 310px; y: 58px; width: 292px; height: 420px;
                 visible: root.control_center_open;
                 background: #f8eef5f5; border-color: #dfcfe0; border-width: 1px; border-radius: 15px;
                 VerticalLayout {
                     padding: 14px; spacing: 8px;
-                    Text { text: "Sound mixer & system"; color: #f6effb; font-size: 17px; font-weight: 700; }
-                    Text { text: root.audio_text; color: #f0e7f6; font-size: 11px; }
-                    Text { text: root.system_text; color: #b7a9c4; font-size: 9px; }
+                    Text { text: "Sound mixer & system"; color: #493951; font-size: 17px; font-weight: 700; }
+                    Text { text: root.audio_text; color: #66566f; font-size: 11px; }
+                    Text { text: root.system_text; color: #76677e; font-size: 9px; }
                     Text { text: "Output controls"; color: #88758f; font-size: 10px; }
                     PanelAction { glyph: "◈"; caption: "Network settings"; activated => { root.control_center_open = false; root.launch_app("network"); } }
                     PanelAction { glyph: "⚙"; caption: "System settings"; activated => { root.control_center_open = false; root.launch_app("settings"); } }
@@ -267,19 +267,19 @@ slint::slint! {
 
             // Notification center: exposes recent shell actions without pretending to be a D-Bus daemon.
             Rectangle {
-                x: parent.width - 312px; y: 50px; width: 294px; height: 176px;
+                x: parent.width - 320px; y: 58px; width: 300px; height: 190px;
                 visible: root.notification_center_open;
                 background: #f8eef5f5; border-color: #dfcfe0; border-width: 1px; border-radius: 15px;
                 VerticalLayout {
                     padding: 15px; spacing: 9px;
-                    Text { text: "Notifications"; color: #f6effb; font-size: 17px; font-weight: 700; }
+                    Text { text: "Notifications"; color: #493951; font-size: 17px; font-weight: 700; }
                     Text { text: "Recent AURIX activity"; color: #88758f; font-size: 10px; }
                     Rectangle { height: 1px; background: #ffffff20; }
-                    Text { text: root.notification_text; color: #eee5f5; font-size: 12px; wrap: word-wrap; }
+                    Text { text: root.notification_text; color: #5f4e69; font-size: 12px; wrap: word-wrap; }
                     Rectangle { }
                     Rectangle {
                         width: 74px; height: 27px; background: #ffffff80; border-radius: 7px;
-                        Text { text: "Clear"; color: #e8d8f1; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        Text { text: "Clear"; color: #5f4e69; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.notification_text = "No new notifications"; } }
                     }
                 }
@@ -287,8 +287,8 @@ slint::slint! {
 
             // Centered dock with app launchers. App windows are independent X11 windows.
             Rectangle {
-                x: (parent.width - 560px) / 2; y: parent.height - 66px;
-                width: 560px; height: 62px;
+                x: (parent.width - 620px) / 2; y: parent.height - 78px;
+                width: 620px; height: 70px;
                 background: #f5e9f3; opacity: 0.97; border-color: #ffffffc0; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
                     padding: 5px; spacing: 5px; alignment: center;
@@ -475,12 +475,25 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
         let message = if focused {
             format!("Focused {app_name}")
         } else {
-            match Command::new("aurix-apps")
+            let app_binary = std::env::current_exe()
+                .ok()
+                .and_then(|path| path.parent().map(|parent| parent.join("aurix-apps")))
+                .filter(|path| path.is_file())
+                .unwrap_or_else(|| std::path::PathBuf::from("aurix-apps"));
+            match Command::new(&app_binary)
                 .args(["gui", app_name.as_str()])
                 .spawn()
             {
-                Ok(_) => format!("Opening {app_name}"),
-                Err(error) => format!("Cannot start {app_name}: {error}"),
+                Ok(child) => {
+                    let title = window_title.to_owned();
+                    std::thread::spawn(move || {
+                        std::thread::sleep(Duration::from_millis(700));
+                        let _ = Command::new("wmctrl").args(["-a", &title]).status();
+                        drop(child);
+                    });
+                    format!("Opening {app_name}")
+                }
+                Err(error) => format!("Cannot start {app_name} using {}: {error}", app_binary.display()),
             }
         };
         send_system_notification("AURIX application", &message);
