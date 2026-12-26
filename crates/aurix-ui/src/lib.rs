@@ -242,7 +242,7 @@ slint::slint! {
 
             // Centered dock with app launchers. App windows are independent X11 windows.
             Rectangle {
-                x: (parent.width - 492px) / 2; y: parent.height - 76px;
+                x: (parent.width - 560px) / 2; y: parent.height - 76px;
                 width: 560px; height: 62px;
                 background: #191426; opacity: 0.94; border-color: #ffffff30; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
