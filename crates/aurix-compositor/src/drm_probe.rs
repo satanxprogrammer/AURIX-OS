@@ -11,6 +11,8 @@ use std::error::Error;
 use smithay::{
     backend::{
         allocator::{gbm::{GbmAllocator, GbmBufferFlags, GbmDevice}, Allocator, Buffer as AllocatedBuffer, Fourcc, Modifier},
+        egl::{EGLContext, EGLDisplay},
+        renderer::gles::GlesRenderer,
         drm::{DrmDevice, DrmDeviceFd},
         session::{libseat::LibSeatSession, Session},
         udev::UdevBackend,
@@ -80,6 +82,36 @@ pub fn run() -> Result<(), Box<dyn Error>> {
             }
         };
         println!("[AURIX] Initialized GBM device for {}.", path.display());
+
+        // Create a headless EGL display on the GBM platform, then initialize
+        // an OpenGL ES renderer. This validates the render stack without
+        // changing a connector mode or presenting to a physical output.
+        let egl_display = match unsafe { EGLDisplay::new(gbm.clone()) } {
+            Ok(display) => display,
+            Err(error) => {
+                eprintln!("[AURIX] EGL display initialization failed for {}: {error}", path.display());
+                continue;
+            }
+        };
+        println!("[AURIX] Initialized EGL display for {}.", path.display());
+
+        let egl_context = match EGLContext::new(&egl_display) {
+            Ok(context) => context,
+            Err(error) => {
+                eprintln!("[AURIX] EGL context creation failed for {}: {error}", path.display());
+                continue;
+            }
+        };
+        println!("[AURIX] Created EGL context.");
+
+        let _gles_renderer = match unsafe { GlesRenderer::new(egl_context) } {
+            Ok(renderer) => renderer,
+            Err(error) => {
+                eprintln!("[AURIX] GLES renderer initialization failed for {}: {error}", path.display());
+                continue;
+            }
+        };
+        println!("[AURIX] Initialized Smithay GLES renderer.");
 
         let mut allocator = GbmAllocator::new(
             gbm,
