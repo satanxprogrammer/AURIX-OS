@@ -584,10 +584,73 @@ impl AppState {
         }
     }
 
+    fn open_file_location(&mut self, index: usize) {
+        let home = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/"));
+        let path = match index {
+            0 => home,
+            1 => home.join("Desktop"),
+            2 => home.join("Documents"),
+            3 => home.join("Downloads"),
+            4 => home.join("Pictures"),
+            5 => home.join("Music"),
+            6 => home.join("Videos"),
+            7 => PathBuf::from("/"),
+            _ => return,
+        };
+        if path.is_dir() {
+            self.current_dir = path;
+            self.refresh_files();
+        } else {
+            self.notice = format!("{} is not available", path.display());
+        }
+    }
+
     fn click_at(&mut self, x: f64, y: f64, window_width: u32) {
-        // The native navigation rail is directly interactive; keep row-based
-        // content activation for compact layouts and keyboard parity.
-        if window_width >= 760 && x < 196.0 && y >= 115.0 && y < 115.0 + 7.0 * 46.0 {
+        if self.page == AppPage::Files && self.file_editor.is_none() && self.file_prompt.is_none() {
+            if x < 188.0 && y >= 140.0 && y < 310.0 {
+                self.open_file_location(((y - 140.0) / 24.0) as usize);
+                return;
+            }
+            if x < 188.0 && y >= 315.0 && y < 350.0 {
+                self.open_file_location(7);
+                return;
+            }
+            if y >= 28.0 && y < 74.0 {
+                if x < 46.0 || (x >= 82.0 && x < 122.0) {
+                    self.back();
+                } else if x >= 122.0 && x < 160.0 {
+                    self.open_file_location(0);
+                } else if x >= 160.0 && x < 194.0 {
+                    self.refresh_files();
+                } else if x >= window_width.saturating_sub(175) as f64
+                    && x < window_width.saturating_sub(122) as f64
+                {
+                    self.begin_file_prompt(FilePrompt::NewFolder);
+                } else if x >= window_width.saturating_sub(121) as f64
+                    && x < window_width.saturating_sub(72) as f64
+                {
+                    self.begin_file_prompt(FilePrompt::NewFile);
+                } else if x >= window_width.saturating_sub(71) as f64 {
+                    self.begin_file_prompt(FilePrompt::Search);
+                }
+                return;
+            }
+            if x >= 190.0 && y >= 122.0 {
+                let tile_width = 124.0;
+                let columns = ((window_width.saturating_sub(210) / 124).max(1)) as usize;
+                let column = ((x - 198.0) / tile_width).floor().max(0.0) as usize;
+                let row = ((y - 122.0) / 106.0).floor().max(0.0) as usize;
+                let index = row.saturating_mul(columns).saturating_add(column);
+                if index < self.visible_files().len() {
+                    self.selected = index;
+                    self.activate();
+                }
+                return;
+            }
+            return;
+        }
+
+        if window_width >= 760 && x < 196.0 && y >= 115.0 && y < 115.0 + AppPage::ALL.len() as f64 * 46.0 {
             let index = ((y - 115.0) / 46.0) as usize;
             if let Some(page) = AppPage::ALL.get(index).copied() {
                 self.open(page);
