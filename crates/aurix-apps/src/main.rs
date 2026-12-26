@@ -462,7 +462,16 @@ impl AppState {
         }
     }
 
-    fn click_at(&mut self, y: f64) {
+    fn click_at(&mut self, x: f64, y: f64) {
+        // The native navigation rail is directly interactive; keep row-based
+        // content activation for compact layouts and keyboard parity.
+        if x < 176.0 && y >= 88.0 && y < 88.0 + 6.0 * 38.0 {
+            let index = ((y - 88.0) / 38.0) as usize;
+            if let Some(page) = AppPage::ALL.get(index).copied() {
+                self.open(page);
+            }
+            return;
+        }
         if y < 120.0 { return; }
         let row = ((y - 120.0) / 19.0) as usize;
         match self.page {
@@ -634,7 +643,7 @@ fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     let context = softbuffer::Context::new(window.clone())?;
     let mut surface = softbuffer::Surface::new(&context, window.clone())?;
     let mut state = AppState::new(start_page);
-    let mut cursor_y = 0.0_f64;
+    let mut cursor_x = 0.0_f64;\n    let mut cursor_y = 0.0_f64;
     window.request_redraw();
 
     event_loop.run(move |event, target| {
@@ -661,10 +670,10 @@ fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
                 state.modifiers = modifiers.state();
             }
             Event::WindowEvent { event: WindowEvent::CursorMoved { position, .. }, .. } => {
-                cursor_y = position.y;
+                cursor_x = position.x;\n                cursor_y = position.y;
             }
             Event::WindowEvent { event: WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. }, .. } => {
-                state.click_at(cursor_y);
+                state.click_at(cursor_x, cursor_y);
                 window.request_redraw();
             }
             Event::WindowEvent { event: WindowEvent::KeyboardInput { event, .. }, .. } if event.state == ElementState::Pressed => {
