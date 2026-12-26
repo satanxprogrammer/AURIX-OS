@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AuriNetwork
+Comment=Manage Wi-Fi and network connections
+Exec=aurix-apps gui network
+Icon=network-wireless
+Terminal=false
+Categories=System;Network;
