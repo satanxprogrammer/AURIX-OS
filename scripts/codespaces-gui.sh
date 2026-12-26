@@ -14,9 +14,9 @@ require_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
-if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo; then
+if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo || ! require_command flock; then
   if ! command -v apt-get >/dev/null 2>&1; then
-    echo "Missing Xvfb/x11vnc/websockify/fluxbox. Install Xvfb, x11vnc, websockify and x11-utils with your distro package manager." >&2
+    echo "Missing Xvfb, x11vnc, websockify or xdpyinfo. Install the required packages with your distro package manager." >&2
     exit 1
   fi
   if [[ "$(id -u)" -eq 0 ]]; then
@@ -28,7 +28,7 @@ if ! require_command Xvfb || ! require_command x11vnc || ! require_command webso
     exit 1
   fi
   "${APT[@]}" update
-  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils
+  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils util-linux
 fi
 
 NOVNC_WEB=""
