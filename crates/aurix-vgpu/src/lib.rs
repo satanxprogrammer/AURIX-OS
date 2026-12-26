@@ -106,10 +106,12 @@ impl SoftwareSurface {
     pub fn clear(&mut self, color: u32) { self.pixels.fill(color); }
 
     pub fn fill_rect(&mut self, x: i32, y: i32, width: u32, height: u32, color: u32) {
-        let x0 = x.max(0) as u32;
-        let y0 = y.max(0) as u32;
-        let x1 = (x.max(0) as u32).saturating_add(width).min(self.width);
-        let y1 = (y.max(0) as u32).saturating_add(height).min(self.height);
+        // Compute the far edge before clipping the origin. Clamping a negative
+        // origin first would incorrectly extend the rectangle into the surface.
+        let x0 = (x as i64).max(0).min(self.width as i64) as u32;
+        let y0 = (y as i64).max(0).min(self.height as i64) as u32;
+        let x1 = (x as i64 + width as i64).max(0).min(self.width as i64) as u32;
+        let y1 = (y as i64 + height as i64).max(0).min(self.height as i64) as u32;
         for row in y0..y1 {
             let start = row as usize * self.width as usize + x0 as usize;
             let end = row as usize * self.width as usize + x1 as usize;
@@ -215,8 +217,13 @@ mod tests {
         assert!(SoftwareSurface::new(10, 10, 399).is_none());
         let mut surface = SoftwareSurface::new(10, 10, 400).unwrap();
         surface.fill_rect(-2, -2, 4, 4, 0xff12_3456);
+        // The rectangle spans x/y -2..2, so clipping must paint only
+        // the top-left 2x2 area rather than expanding it from the origin.
         assert_eq!(surface.pixels[0], 0xff12_3456);
+        assert_eq!(surface.pixels[1], 0xff12_3456);
+        assert_eq!(surface.pixels[2], 0xff00_0000);
         assert_eq!(surface.pixels[3], 0xff00_0000);
+        assert_eq!(surface.pixels[2 * 10], 0xff00_0000);
     }
     #[test] fn triangle_rasterizes_inside_bounds() {
         let mut surface = SoftwareSurface::new(8, 8, 256).unwrap();

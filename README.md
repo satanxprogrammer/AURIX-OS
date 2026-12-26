@@ -41,3 +41,48 @@ Configuration is read from `~/.config/aurix/aurix.conf`, or from the path in `AU
 - Separate compositor, shell, services, and applications with explicit interfaces.
 
 See [Architecture](docs/ARCHITECTURE.md) and [Roadmap](docs/ROADMAP.md).
+
+## Run the native GUI in GitHub Codespaces
+
+Codespaces terminals are headless by default. To run the Winit/Softbuffer app and view its window in your browser, use the Xvfb + Fluxbox + VNC/noVNC helper:
+
+```sh
+git pull
+chmod +x scripts/codespaces-gui.sh
+./scripts/codespaces-gui.sh
+```
+
+The script installs the required Ubuntu/Debian packages if needed, starts a virtual X11 display, and launches the native AURIX app. In the Codespaces **Ports** tab, open port **6080** in the browser, then visit:
+
+```text
+/vnc.html?autoconnect=true&resize=remote
+```
+
+Keep port 6080 **Private**. The VNC server itself listens only on localhost; noVNC is served through the forwarded port. Stop the app with Ctrl+C to shut down the display services. The default virtual screen is 1280x800; override it with `AURIX_VNC_SCREEN=1600x900x24` if desired.
+
+## Native first-party applications
+
+Build and launch the native app hub:
+
+```sh
+cargo run -p aurix-apps --features gui -- gui
+```
+
+Launch an individual app directly:
+
+```sh
+cargo run -p aurix-apps --features gui -- gui files
+cargo run -p aurix-apps --features gui -- gui terminal
+cargo run -p aurix-apps --features gui -- gui settings
+cargo run -p aurix-apps --features gui -- gui tasks
+cargo run -p aurix-apps --features gui -- gui store
+cargo run -p aurix-apps --features gui -- gui network
+```
+
+Install the native binary and per-app desktop menu entries into the current user's local application directories:
+
+```sh
+bash scripts/install-native-apps.sh
+```
+
+The installer builds the GUI-enabled binary, places it in `~/.local/bin`, and installs six `.desktop` launchers. Ensure `~/.local/bin` is on `PATH` for desktop launchers.

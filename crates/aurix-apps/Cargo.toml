@@ -1,0 +1,26 @@
+[package]
+name = "aurix-apps"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Standalone AURIX first-party applications and lightweight UI primitives"
+
+[[bin]]
+name = "aurix-apps"
+path = "src/main.rs"
+
+[features]
+default = []
+gui = ["dep:winit", "dep:softbuffer", "dep:portable-pty", "dep:vt100"]
+
+[dependencies]
+aurix-core = { path = "../aurix-core" }
+aurix-config = { path = "../aurix-config" }
+font8x8 = "0.3"
+winit = { version = "0.30", optional = true, default-features = false, features = ["wayland", "wayland-dlopen", "x11", "rwh_06"] }
+softbuffer = { version = "0.4", optional = true }
+portable-pty = { version = "0.8", optional = true }
+vt100 = { version = "0.15", optional = true }
+
+[lints]
+workspace = true

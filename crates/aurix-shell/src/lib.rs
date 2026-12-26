@@ -82,10 +82,16 @@ mod tests {
 
     #[test]
     fn frame_paints_only_inside_the_buffer() {
-        let mut pixels = vec![0; 16 * 16];
-        render_frame(16, 16, &mut pixels);
-        assert_eq!(pixels[0], BACKGROUND);
-        assert_eq!(pixels.len(), 256);
+        const WIDTH: usize = 400;
+        const HEIGHT: usize = 200;
+        let sentinel = 0x1234_5678;
+        let mut pixels = vec![sentinel; WIDTH * HEIGHT + 1];
+
+        render_frame(WIDTH as u32, HEIGHT as u32, &mut pixels);
+
+        assert_eq!(pixels[0], PANEL, "the top panel should be painted");
+        assert_eq!(pixels[40 * WIDTH + 200], BACKGROUND, "the desktop area should retain its background");
+        assert_eq!(pixels[WIDTH * HEIGHT], sentinel, "rendering must not write past the framebuffer");
     }
 
     #[test]

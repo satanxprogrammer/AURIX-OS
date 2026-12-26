@@ -1,0 +1,36 @@
+name: AURIX apps validation
+
+on:
+  pull_request:
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/aurix-apps/**"
+      - "crates/aurix-core/**"
+      - "crates/aurix-config/**"
+      - "docs/APPS.md"
+      - "docs/ROADMAP.md"
+      - ".github/workflows/aurix-apps.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/aurix-apps/**"
+      - "crates/aurix-core/**"
+      - "crates/aurix-config/**"
+
+jobs:
+  apps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux GUI build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libudev-dev libwayland-dev libxkbcommon-dev libegl1-mesa-dev libgles2-mesa-dev
+      - name: Test workspace
+        run: cargo test -p aurix-apps -p aurix-core -p aurix-config
+      - name: Check standalone graphical apps
+        run: cargo check -p aurix-apps --features gui

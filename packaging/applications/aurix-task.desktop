@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AuriTask
+Comment=Inspect processes and system memory
+Exec=aurix-apps gui tasks
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;

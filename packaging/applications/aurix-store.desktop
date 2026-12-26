@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AuriStore
+Comment=Browse the AURIX application catalogue
+Exec=aurix-apps gui store
+Icon=software-center
+Terminal=false
+Categories=System;PackageManager;

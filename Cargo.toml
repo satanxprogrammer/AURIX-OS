@@ -7,13 +7,13 @@ members = [
   "crates/aurix-shell",
   "crates/aurix-compositor",
   "crates/aurix-vgpu",
+  "crates/aurix-apps",
 ]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-authors = ["AURIX OS Contributors"]
 
 [workspace.lints.rust]
 unsafe_code = "deny"
