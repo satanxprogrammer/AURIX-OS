@@ -200,25 +200,25 @@ fn system_status_summary() -> String {
         .and_then(|value| value.split_whitespace().next().map(str::to_owned))
         .unwrap_or_else(|| "n/a".to_owned());
 
-    let memory = fs::read_to_string("/proc/meminfo").ok();
-    let (memory_label, memory_percent) = memory
-        .as_deref()
-        .map(|contents| {
+    let memory_label = fs::read_to_string("/proc/meminfo")
+        .ok()
+        .and_then(|contents| {
             let field = |name: &str| -> Option<u64> {
-                contents.lines().find(|line| line.starts_with(name))?
-                    .split_whitespace().nth(1)?.parse().ok()
+                contents
+                    .lines()
+                    .find(|line| line.starts_with(name))?
+                    .split_whitespace()
+                    .nth(1)?
+                    .parse()
+                    .ok()
             };
             let total = field("MemTotal:")?;
             let available = field("MemAvailable:")?;
-            Some((total, available))
+            let used_percent = total.saturating_sub(available).saturating_mul(100)
+                / total.max(1);
+            Some(format!("RAM {used_percent}%"))
         })
-        .flatten()
-        .map(|(total, available)| {
-            let used = total.saturating_sub(available);
-            (format!("RAM {}%", used.saturating_mul(100) / total.max(1)), used.saturating_mul(100) / total.max(1))
-        })
-        .unwrap_or_else(|| ("RAM n/a".to_owned(), 0));
-    let _ = memory_percent;
+        .unwrap_or_else(|| "RAM n/a".to_owned());
 
     let network_up = fs::read_dir("/sys/class/net")
         .ok()
