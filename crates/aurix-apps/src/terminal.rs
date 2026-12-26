@@ -56,10 +56,17 @@ impl PtySession {
             .map_err(|e| format!("terminal resize failed: {e}"))
     }
 
-    pub fn drain_output(&self) -> Vec<String> {
-        let mut chunks = Vec::new();
-        while let Ok(chunk) = self.output.try_recv() { chunks.push(chunk); }
-        chunks
+    pub fn update_screen(&mut self) -> bool {
+        let mut changed = false;
+        while let Ok(chunk) = self.output.try_recv() {
+            self.parser.process(chunk.as_bytes());
+            changed = true;
+        }
+        changed
+    }
+
+    pub fn screen_contents(&self) -> String {
+        self.parser.screen().contents()
     }
 
     pub fn try_wait(&mut self) -> Result<Option<String>, String> {
