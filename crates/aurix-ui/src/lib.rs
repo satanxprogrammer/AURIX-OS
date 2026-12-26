@@ -62,11 +62,11 @@ slint::slint! {
             height: 100%;
             background: #1a0d2d;
             Rectangle { x: 0px; y: 0px; width: 100%; height: 62%; background: #241039; opacity: 0.65; }
-            Rectangle { x: 16%; y: 9%; width: 260px; height: 260px; border-radius: 130px; background: #e9a1e8; opacity: 0.92; }
-            Rectangle { x: 18%; y: 11%; width: 250px; height: 250px; border-radius: 125px; background: #b96acb; opacity: 0.42; }
-            Rectangle { x: 0px; y: 57%; width: 100%; height: 43%; background: #32134a; border-radius: 180px; }
-            Rectangle { x: 0px; y: 69%; width: 100%; height: 31%; background: #1b102e; border-radius: 180px; }
-            Rectangle { x: 0px; y: 82%; width: 100%; height: 18%; background: #100b20; border-radius: 180px; }
+            Rectangle { x: parent.width * 0.16; y: parent.height * 0.09; width: 260px; height: 260px; border-radius: 130px; background: #e9a1e8; opacity: 0.92; }
+            Rectangle { x: parent.width * 0.18; y: parent.height * 0.11; width: 250px; height: 250px; border-radius: 125px; background: #b96acb; opacity: 0.42; }
+            Rectangle { x: 0px; y: parent.height * 0.57; width: 100%; height: 43%; background: #32134a; border-radius: 180px; }
+            Rectangle { x: 0px; y: parent.height * 0.69; width: 100%; height: 31%; background: #1b102e; border-radius: 180px; }
+            Rectangle { x: 0px; y: parent.height * 0.82; width: 100%; height: 18%; background: #100b20; border-radius: 180px; }
             // Top system panel
             Rectangle {
                 x: 0px; y: 0px; width: 100%; height: 30px;
@@ -83,7 +83,7 @@ slint::slint! {
             }
             // Floating file manager window
             Rectangle {
-                x: 38%; y: 17%; width: 46%; height: 59%;
+                x: parent.width * 0.38; y: parent.height * 0.17; width: 46%; height: 59%;
                 background: #241b31f2;
                 border-color: #a88bbd80; border-width: 1px; border-radius: 11px;
                 VerticalLayout {
@@ -155,7 +155,7 @@ slint::slint! {
             }
             // Centered translucent dock
             Rectangle {
-                x: 27%; y: 92%; width: 46%; height: 58px;
+                x: parent.width * 0.27; y: parent.height * 0.92; width: 46%; height: 58px;
                 background: #211a35d9;
                 border-color: #ffffff24; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
