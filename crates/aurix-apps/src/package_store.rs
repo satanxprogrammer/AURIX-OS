@@ -46,11 +46,17 @@ pub fn installed(id: &str) -> Result<bool, String> {
     let manager = manager()?;
     let name = package_name(package, manager);
     let status = match manager {
-        Manager::Apt => Command::new("dpkg-query").args(["-W", "-f=${Status}", name]).stdout(Stdio::null()).stderr(Stdio::null()).status(),
+        Manager::Apt => Command::new("dpkg-query").args(["-W", "-f=${Status}", name]).stderr(Stdio::null()).output().map(|output| {
+            if !output.status.success() { return false; }
+            String::from_utf8_lossy(&output.stdout).trim() == "install ok installed"
+        }),
         Manager::Dnf => Command::new("rpm").args(["-q", name]).stdout(Stdio::null()).stderr(Stdio::null()).status(),
         Manager::Pacman => Command::new("pacman").args(["-Q", name]).stdout(Stdio::null()).stderr(Stdio::null()).status(),
     }.map_err(|error| format!("Cannot query installed packages: {error}"))?;
-    Ok(status.success())
+    match status {
+        Ok(installed) => Ok(installed),
+        Err(error) => Err(format!("Cannot query installed packages: {error}")),
+    }
 }
 
 /// Starts a privileged package-manager operation through PolicyKit. The caller
@@ -69,4 +75,27 @@ pub fn install(id: &str) -> Result<(), String> {
     };
     Command::new("pkexec").arg(program).args(args).stdin(Stdio::null())
         .spawn().map(|_| ()).map_err(|error| format!("Could not start package installation: {error}"))
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn catalogue_ids_are_unique_and_commands_are_fixed() {
+        for (index, package) in CATALOG.iter().enumerate() {
+            assert!(!package.id.is_empty());
+            assert!(!package.apt.is_empty());
+            assert!(!package.dnf.is_empty());
+            assert!(!package.pacman.trim().is_empty());
+            assert!(!CATALOG[..index].iter().any(|prior| prior.id == package.id));
+        }
+    }
+
+    #[test]
+    fn unknown_package_ids_are_rejected_before_execution() {
+        assert!(installed("not-in-catalogue").is_err());
+        assert!(install("not-in-catalogue").is_err());
+    }
 }
