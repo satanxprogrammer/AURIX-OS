@@ -29,7 +29,7 @@ jobs:
       - name: Install DRM session development libraries
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libseat-dev libudev-dev libdrm-dev
+          sudo apt-get install -y build-essential pkg-config libseat-dev libudev-dev libdrm-dev libgbm-dev
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
