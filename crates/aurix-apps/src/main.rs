@@ -85,7 +85,6 @@ fn network_cli(args: Vec<String>) -> Result<(), String> {
 }
 
 #[cfg(feature = "gui")]
-#[derive(Debug)]
 struct AppState {
     page: AppPage,
     network: Option<network::NetworkSnapshot>,
@@ -591,12 +590,17 @@ fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
     window.request_redraw();
 
     event_loop.run(move |event, target| {
-        target.set_control_flow(ControlFlow::Wait);
+        target.set_control_flow(if state.page == AppPage::Terminal && state.terminal_exit.is_none() { ControlFlow::WaitUntil(std::time::Instant::now() + std::time::Duration::from_millis(33)) } else { ControlFlow::Wait });
         match event {
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => target.exit(),
             Event::WindowEvent { event: WindowEvent::Resized(size), .. } => {
                 if let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) {
                     if surface.resize(w, h).is_ok() { window.request_redraw(); }
+                }
+                if let Some(session) = state.terminal.as_ref() {
+                    let cols = (size.width / 8).clamp(20, u16::MAX as u32) as u16;
+                    let rows = (size.height / 19).clamp(5, u16::MAX as u32) as u16;
+                    let _ = session.resize(rows, cols);
                 }
             }
             Event::WindowEvent { event: WindowEvent::ScaleFactorChanged { .. }, .. } => {
@@ -604,6 +608,9 @@ fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
                 if let (Some(w), Some(h)) = (NonZeroU32::new(size.width), NonZeroU32::new(size.height)) {
                     if surface.resize(w, h).is_ok() { window.request_redraw(); }
                 }
+            }
+            Event::WindowEvent { event: WindowEvent::ModifiersChanged(modifiers), .. } => {
+                state.modifiers = modifiers.state();
             }
             Event::WindowEvent { event: WindowEvent::CursorMoved { position, .. }, .. } => {
                 cursor_y = position.y;
@@ -617,6 +624,9 @@ fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
                     state.handle_key(key, event.text.as_deref());
                     window.request_redraw();
                 }
+            }
+            Event::AboutToWait => {
+                if state.page == AppPage::Terminal && state.poll_terminal() { window.request_redraw(); }
             }
             Event::WindowEvent { event: WindowEvent::RedrawRequested, .. } => {
                 let size = window.inner_size();
