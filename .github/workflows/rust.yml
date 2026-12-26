@@ -24,6 +24,7 @@ jobs:
           bash -n scripts/codespaces-gui.sh
           bash -n scripts/test-fluxbox-config.sh
           bash -n scripts/test-aurishell-ui.sh
+          bash -n scripts/test-native-desktop.sh
           bash scripts/test-fluxbox-config.sh
           test -s config/fluxbox/aurix.style
           test -s config/fluxbox/aurix.menu
