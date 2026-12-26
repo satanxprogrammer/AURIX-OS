@@ -153,7 +153,8 @@ mod tests {
         write_text(&file, "AURIX").unwrap();
         assert_eq!(read_text(&file).unwrap(), "AURIX");
         let renamed = rename_entry(&file, "renamed.txt").unwrap();
-        let copied = copy_entry(&renamed, &temp.0.join(".")).unwrap();
+        let copies = create_directory(&temp.0, "copies").unwrap();
+        let copied = copy_entry(&renamed, &copies).unwrap();
         assert_eq!(read_text(&copied).unwrap(), "AURIX");
         let destination = create_directory(&temp.0, "destination").unwrap();
         let moved = move_entry(&renamed, &destination).unwrap();
