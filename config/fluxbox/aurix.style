@@ -9,11 +9,9 @@ window.handleWidth: 4
 window.title.focus: Flat
 window.title.focus.color: #49315d
 window.title.focus.colorTo: #30203f
-window.title.focus.textColor: #f7effb
 window.title.unfocus: Flat
 window.title.unfocus.color: #211a2d
 window.title.unfocus.colorTo: #191423
-window.title.unfocus.textColor: #bdb0ca
 
 window.label.focus: Flat
 window.label.focus.color: #49315d
