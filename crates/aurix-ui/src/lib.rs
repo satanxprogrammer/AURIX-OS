@@ -88,6 +88,7 @@ slint::slint! {
         in-out property <bool> games_running: false;
         in-out property <int> active_workspace: 0;
         in-out property <bool> launcher_open: false;
+        in-out property <string> launcher_query: "";
         in-out property <bool> control_center_open: false;
         in-out property <bool> notification_center_open: false;
         in-out property <string> notification_text: "No new notifications";
@@ -179,7 +180,25 @@ slint::slint! {
                 VerticalLayout {
                     padding: 16px; spacing: 12px;
                     Text { text: "Applications"; color: #f6effb; font-size: 19px; font-weight: 700; }
-                    Text { text: "Launch an AURIX application"; color: #bbaec8; font-size: 10px; }
+                    Text { text: "Search and launch"; color: #bbaec8; font-size: 10px; }
+                    Rectangle {
+                        height: 36px; background: #100c19; border-radius: 8px;
+                        border-width: 1px; border-color: #76538c;
+                        TextInput {
+                            x: 11px; y: 2px; width: parent.width - 22px; height: 32px;
+                            text <=> root.launcher_query;
+                            color: #f6effb; font-size: 12px;
+                            input-type: search;
+                            accepted => {
+                                if root.launcher_query != "" {
+                                    root.launch_app(root.launcher_query);
+                                    root.launcher_query = "";
+                                    root.launcher_open = false;
+                                }
+                            }
+                        }
+                    }
+                    Text { text: "Type an app name and press Enter, or choose below."; color: #9d8eaa; font-size: 9px; }
                     HorizontalLayout {
                         spacing: 8px;
                         AppTile { glyph: "▰"; caption: "Files"; activated => { root.launcher_open = false; root.launch_app("files"); } }
