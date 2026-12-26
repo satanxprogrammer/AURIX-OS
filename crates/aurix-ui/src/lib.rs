@@ -58,6 +58,8 @@ slint::slint! {
 
         // Desktop wallpaper: layered violet night sky, moon and distant terrain.
         Rectangle {
+            width: 100%;
+            height: 100%;
             background: #1a0d2d;
             Rectangle { x: 0px; y: 0px; width: 100%; height: 62%; background: #241039; opacity: 0.65; }
             Rectangle { x: 16%; y: 9%; width: 260px; height: 260px; border-radius: 130px; background: #e9a1e8; opacity: 0.92; }
