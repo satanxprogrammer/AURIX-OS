@@ -1,17 +1,18 @@
 BR2_x86_64=y
 BR2_TOOLCHAIN_BUILDROOT_MUSL=y
+BR2_STATIC_LIBS=y
 BR2_OPTIMIZE_S=y
 BR2_STRIP_strip=y
 BR2_KERNEL_HEADERS_6_12=y
 BR2_TARGET_GENERIC_HOSTNAME="aurix"
-BR2_TARGET_GENERIC_ISSUE="Welcome to AURIX OS"
+BR2_TARGET_GENERIC_ISSUE="AURIX OS"
 BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_DEVTMPFS=y
 BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_AURIX_PATH)/board/aurix/rootfs-overlay"
 
-# BusyBox is the only base userspace package.
+# The sole userspace package; link statically to avoid shipping shared libraries.
 BR2_PACKAGE_BUSYBOX=y
 
-# Small console kernel; desktop drivers are supplied by an optional layer.
+# Compact built-in kernel.
 BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_LATEST_VERSION=y
 BR2_LINUX_KERNEL_USE_DEFCONFIG=y
