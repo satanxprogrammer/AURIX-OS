@@ -113,7 +113,7 @@ slint::slint! {
                         width: 25px; height: 24px;
                         background: root.active_workspace == index ? #b987d8 : #ffffff0c;
                         border-radius: 6px;
-                        Text { text: "${index + 1}"; color: root.active_workspace == index ? #20132b : #d8cde2; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
+                        Text { text: "{index + 1}"; color: root.active_workspace == index ? #20132b : #d8cde2; font-size: 10px; horizontal-alignment: center; vertical-alignment: center; }
                         TouchArea { clicked => { root.active_workspace = index; root.switch_workspace(index); } }
                     }
                     Rectangle { }
