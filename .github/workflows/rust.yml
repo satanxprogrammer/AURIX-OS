@@ -23,7 +23,7 @@ jobs:
         run: |
           bash -n scripts/codespaces-gui.sh
           bash -n scripts/test-fluxbox-config.sh
-          scripts/test-fluxbox-config.sh
+          bash scripts/test-fluxbox-config.sh
           test -s config/fluxbox/aurix.style
           test -s config/fluxbox/aurix.menu
           test -s config/fluxbox/aurix.keys
