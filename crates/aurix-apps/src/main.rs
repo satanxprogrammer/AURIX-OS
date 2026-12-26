@@ -472,7 +472,7 @@ impl AppState {
             }
             return;
         }
-        if y < 120.0 { return; }
+        if y < 128.0 { return; }
         let row = ((y - 128.0) / 24.0) as usize;
         match self.page {
             AppPage::Home if row < 6 => { self.selected = row; self.activate(); }
