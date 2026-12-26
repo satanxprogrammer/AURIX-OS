@@ -1,4 +1,4 @@
-# Minimal display path for firmware framebuffer and common virtual machines.
+# Firmware framebuffer and common virtual display adapters.
 CONFIG_DRM=y
 CONFIG_DRM_KMS_HELPER=y
 CONFIG_DRM_SIMPLEDRM=y
@@ -13,6 +13,23 @@ CONFIG_VT=y
 CONFIG_VT_CONSOLE=y
 CONFIG_DEVTMPFS=y
 CONFIG_DEVTMPFS_MOUNT=y
+
+# Persistent storage: SATA/AHCI, NVMe, VirtIO, USB mass storage and filesystems.
+CONFIG_ATA=y
+CONFIG_SATA_AHCI=y
+CONFIG_BLK_DEV_NVME=y
+CONFIG_VIRTIO_BLK=y
+CONFIG_SCSI=y
+CONFIG_BLK_DEV_SD=y
+CONFIG_USB=y
+CONFIG_USB_XHCI_HCD=y
+CONFIG_USB_EHCI_HCD=y
+CONFIG_USB_STORAGE=y
+CONFIG_EXT4_FS=y
+CONFIG_VFAT_FS=y
+CONFIG_MSDOS_PARTITION=y
+CONFIG_EFI_PARTITION=y
+CONFIG_TMPFS=y
 
 # Common wired adapters for physical systems and virtual machines.
 CONFIG_NETDEVICES=y
