@@ -13,7 +13,7 @@ cleanup() {
   done
   if [[ "$status" -ne 0 ]]; then
     echo "AURIX desktop UI smoke test failed." >&2
-    for log in "$TMP/fluxbox.log" "$TMP/dunst.log" "$TMP/shell.log" "$TMP/files.log"; do
+    for log in "$TMP/state.log" "$TMP/fluxbox.log" "$TMP/dunst.log" "$TMP/shell.log" "$TMP/files.log"; do
       if [[ -s "$log" ]]; then
         echo "===== $log =====" >&2
         cat "$log" >&2
@@ -46,7 +46,18 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
   WM_PID=$!
   dunst -config "$ROOT/config/dunst/dunstrc" >"$AURIX_SMOKE_TMP/dunst.log" 2>&1 &
   DUNST_PID=$!
+  stage="Fluxbox startup"
   cleanup_inner() {
+    status=$?
+    if [[ "$status" -ne 0 ]]; then
+      {
+        echo "Failed stage: $stage"
+        wmctrl -m || true
+        wmctrl -lG || true
+        wmctrl -d || true
+        ps -p "$WM_PID" "$DUNST_PID" "${SHELL_PID:-0}" "${APP_PID:-0}" -o pid,stat,comm,args || true
+      } >"$AURIX_SMOKE_TMP/state.log" 2>&1
+    fi
     for pid in "${APP_PID:-}" "${SHELL_PID:-}" "$DUNST_PID" "$WM_PID"; do
       [[ -n "$pid" ]] && kill "$pid" 2>/dev/null || true
     done
@@ -60,6 +71,8 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
     sleep 0.1
   done
   test "$ready" = true
+  stage="Dunst startup"
+  echo "Fluxbox ready"
   dunst_ready=false
   for _ in $(seq 1 30); do
     if kill -0 "$DUNST_PID" 2>/dev/null; then dunst_ready=true; break; fi
@@ -67,6 +80,8 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
   done
   test "$dunst_ready" = true
   pgrep -x dunst >/dev/null
+  stage="notification delivery"
+  echo "Dunst ready"
   notify-send --app-name="AURIX OS" "Notification smoke test" "Dunst is receiving desktop notifications."
   wmctrl -n 4
 
@@ -80,6 +95,8 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
     sleep 0.1
   done
   test "$shell_ready" = true
+  stage="fullscreen geometry"
+  echo "AuriShell window ready"
 
   shell_geometry=""
   for _ in $(seq 1 40); do
@@ -93,6 +110,8 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
     sleep 0.1
   done
   test "$shell_geometry" = "1280x800"
+  stage="Files application startup"
+  echo "AuriShell fullscreen: $shell_geometry"
 
   "$ROOT/target/debug/aurix-apps" gui files >"$AURIX_SMOKE_TMP/files.log" 2>&1 &
   APP_PID=$!
@@ -104,6 +123,8 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
     sleep 0.1
   done
   test "$files_ready" = true
+  stage="independent app windows"
+  echo "Files window ready"
 
   # The shell and file manager must be independent, visible X11 windows.
   window_count="$(wmctrl -l | grep -E "AURIX OS|AURIFILES" | wc -l)"
