@@ -244,16 +244,9 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
     rounded_panel(pixels, width, height, content_x, panel_y, content_w, panel_h, 0x00192331);
     rect(pixels, width, height, content_x + 1, panel_y + 1, content_w.saturating_sub(2), 1, 0x002F435A);
 
-    if page == AppPage::Home {
-        // Overview banner and six app rows. Row geometry stays aligned with click_at().
-        rounded_panel(pixels, width, height, content_x + 18, panel_y + 16, content_w.saturating_sub(36), 70, 0x00213144);
-        rect(pixels, width, height, content_x + 18, panel_y + 16, 3, 70, accent);
-        text(pixels, width, height, content_x + 34, panel_y + 31, "WELCOME TO AURIX", 0x00EAF1F9);
-        text(pixels, width, height, content_x + 34, panel_y + 52, "A lightweight native environment for everyday work.", 0x0097A9BD);
-    }
-
-    let row_start = if page == AppPage::Home { panel_y + 108 } else { panel_y + 18 };
-    let row_height = if page == AppPage::Home { 39 } else { 27 };
+    // Keep row positions aligned with the host's pointer hit-testing and keyboard selection.
+    let row_start = 141;
+    let row_height = 24;
     let visible = height.saturating_sub(row_start + 66) / row_height;
     for (index, line) in lines.iter().take(visible as usize).enumerate() {
         let y = row_start + index as u32 * row_height;
@@ -263,17 +256,17 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
             rounded_panel(pixels, width, height, content_x + 12, y - 4, content_w.saturating_sub(24), row_height.saturating_sub(1), 0x00283D55);
             rect(pixels, width, height, content_x + 12, y - 4, 3, row_height.saturating_sub(1), accent);
         } else if page == AppPage::Home && index < 6 {
-            rounded_panel(pixels, width, height, content_x + 12, y - 4, content_w.saturating_sub(24), row_height.saturating_sub(1), 0x001E2B3B);
-            rounded_panel(pixels, width, height, content_x + 22, y + 1, 25, 25, 0x00304762);
+            rounded_panel(pixels, width, height, content_x + 12, y - 2, content_w.saturating_sub(24), row_height.saturating_sub(1), 0x001E2B3B);
+            rounded_panel(pixels, width, height, content_x + 22, y - 1, 25, 25, 0x00304762);
             let icon = ["F", "_", "S", "T", "A", "N"][index];
-            text(pixels, width, height, content_x + 31, y + 9, icon, 0x00E4EDF8);
+            text(pixels, width, height, content_x + 31, y + 7, icon, 0x00E4EDF8);
         }
         if is_heading {
             text(pixels, width, height, content_x + 22, y + 3, line, 0x00EAF1F9);
         } else {
             let text_x = if page == AppPage::Home && index < 6 { content_x + 58 } else { content_x + 22 };
             let color = if selected { 0x00F4F7FC } else if line.is_empty() { 0x007D91AA } else { 0x00B8C5D6 };
-            text(pixels, width, height, text_x, y + 5, line, color);
+            text(pixels, width, height, text_x, y + 4, line, color);
         }
         if !selected && page != AppPage::Home && !line.is_empty() {
             rect(pixels, width, height, content_x + 20, y + row_height - 2, content_w.saturating_sub(40), 1, 0x001F2C3B);
