@@ -261,6 +261,23 @@ impl AppState {
         }
     }
 
+    fn move_editor_vertical(&mut self, down: bool) {
+        let Some((_, contents)) = self.file_editor.as_ref() else { return; };
+        let line_start = contents[..self.file_cursor].rfind('\n').map_or(0, |index| index + 1);
+        let column = contents[line_start..self.file_cursor].chars().count();
+        let target_start = if down {
+            contents[self.file_cursor..].find('\n').map(|index| self.file_cursor + index + 1)
+        } else if line_start > 0 {
+            let previous_end = line_start - 1;
+            Some(contents[..previous_end].rfind('\n').map_or(0, |index| index + 1))
+        } else { None };
+        if let Some(start) = target_start {
+            let end = contents[start..].find('\n').map_or(contents.len(), |index| start + index);
+            let target = &contents[start..end];
+            self.file_cursor = target.char_indices().nth(column).map_or(end, |(index, _)| start + index);
+        }
+    }
+
     fn save_file_editor(&mut self) {
         if let Some((path, contents)) = &self.file_editor {
             match file_ops::write_text(path, contents) {
@@ -485,6 +502,8 @@ impl AppState {
                 },
                 K::Enter => if let Some((_, contents)) = self.file_editor.as_mut() { contents.insert(self.file_cursor, '\n'); self.file_cursor += 1; self.file_editor_dirty = true; },
                 K::ArrowLeft => if let Some((_, contents)) = self.file_editor.as_ref() { if let Some((index, _)) = contents[..self.file_cursor].char_indices().last() { self.file_cursor = index; } },
+                K::ArrowUp => self.move_editor_vertical(false),
+                K::ArrowDown => self.move_editor_vertical(true),
                 K::ArrowRight => if let Some((_, contents)) = self.file_editor.as_ref() { if self.file_cursor < contents.len() { self.file_cursor += contents[self.file_cursor..].chars().next().map_or(0, char::len_utf8); } },
                 K::Home => if let Some((_, contents)) = self.file_editor.as_ref() { self.file_cursor = contents[..self.file_cursor].rfind('\n').map_or(0, |index| index + 1); },
                 K::End => if let Some((_, contents)) = self.file_editor.as_ref() { self.file_cursor = contents[self.file_cursor..].find('\n').map_or(contents.len(), |index| self.file_cursor + index); },
