@@ -5,7 +5,7 @@
 //! and enumerates connectors and modes without changing the current display
 //! configuration. It does not allocate scanout buffers or present frames.
 
-use std::{error::Error, os::fd::AsRawFd};
+use std::error::Error;
 
 use smithay::{
     backend::{
@@ -79,9 +79,8 @@ pub fn run() -> Result<(), Box<dyn Error>> {
 
         initialized += 1;
         println!(
-            "[AURIX] Initialized {} (fd {}, atomic modesetting: {}).",
+            "[AURIX] Initialized {} (atomic modesetting: {}).",
             path.display(),
-            drm.as_fd().as_raw_fd(),
             drm.is_atomic()
         );
         println!("[AURIX] Available CRTCs: {}", drm.crtcs().len());
