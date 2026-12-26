@@ -340,8 +340,8 @@ impl AppState {
         match self.page {
             AppPage::Home => {
                 let apps = [
-                    "AuriFiles     Browse folders and preview text files",
-                    "AuriTerm      Run programs with arguments",
+                    "AuriFiles     Manage local files and folders",
+                    "AuriTerm      Interactive shell with PTY",
                     "AuriSettings  Change desktop preferences",
                     "AuriTask      Inspect processes and memory",
                     "AuriStore     Browse the built-in app catalogue",
@@ -349,26 +349,40 @@ impl AppState {
                 ];
                 let mut rows = apps.iter().enumerate().map(|(i, label)| format!("{} {}", if i == self.selected { ">" } else { " " }, label)).collect::<Vec<_>>();
                 rows.push(String::new());
-                rows.push("Use Up/Down and Enter, number keys 1–5, or click an app.".into());
+                rows.push("Use Up/Down + Enter, number keys 1–6, or click an app.".into());
                 rows
-            },
+            }
             AppPage::Files => {
-                if let Some(lines) = &self.preview {
-                    let mut result = vec!["FILE PREVIEW (UTF-8 text, first 80 lines)".into()];
-                    result.extend(lines.clone());
+                if let Some(prompt) = self.file_prompt {
+                    let label = match prompt { FilePrompt::NewFile => "NEW FILE", FilePrompt::NewFolder => "NEW FOLDER", FilePrompt::Rename => "RENAME ITEM", FilePrompt::Search => "SEARCH RECURSIVELY" };
+                    return vec![format!("AURIFILES / {label}"), format!("> {}", self.file_input), "Enter: confirm | Esc: cancel".into()];
+                }
+                if let Some((path, contents)) = &self.file_editor {
+                    let mut result = vec![
+                        format!("EDITING: {}{}", path.display(), if self.file_editor_dirty { "  * UNSAVED" } else { "" }),
+                        "Ctrl+S: save | Esc: close editor | Enter: new line".into(),
+                        String::new(),
+                    ];
+                    result.extend(contents.lines().take(32).map(str::to_owned));
                     return result;
                 }
-                let mut result = vec![format!("PATH: {}", self.current_dir.display()), "Backspace: parent folder | Enter: open/preview | F5: refresh".into()];
-                if self.files.is_empty() { result.push("(empty directory)".into()); }
-                for (index, entry) in self.files.iter().enumerate().take(200) {
+                let heading = if self.search_results.is_some() { "SEARCH RESULTS" } else { "FILES & FOLDERS" };
+                let mut result = vec![format!("AURIFILES / {heading} — {}", self.current_dir.display()),
+                    "Enter: open/edit | F2 rename | F3 copy | F4 paste | Del delete".into(),
+                    "F6 new file | F7 new folder | F8 search | Backspace parent | F5 refresh".into()];
+                let entries = self.visible_files();
+                if entries.is_empty() { result.push("(no matching items)".into()); }
+                for (index, entry) in entries.iter().enumerate().take(180) {
                     result.push(format!("{} {} {}", if index == self.selected { ">" } else { " " }, if entry.is_directory { "[DIR] " } else { "[FILE]" }, entry.name));
                 }
                 result
             }
             AppPage::Terminal => {
-                let mut result = vec!["Enter a program followed by arguments. Commands are launched directly; pipes and shell syntax are not interpreted.".into(), String::new()];
-                result.extend(self.terminal_output.iter().rev().take(14).cloned().collect::<Vec<_>>().into_iter().rev());
-                result.push(format!("> {}", self.terminal_input));
+                let mut result = vec!["AURITERM — interactive PTY shell (VT100 screen)".into(),
+                    format!("Shell: {} | Ctrl+C interrupts | Ctrl+D exits", env::var("SHELL").unwrap_or_else(|_| "/bin/sh".into())),
+                    String::new()];
+                result.extend(self.terminal_screen.lines().take(30).map(str::to_owned));
+                if let Some(status) = &self.terminal_exit { result.push(format!("Shell exited: {status}")); }
                 result
             }
             AppPage::Network => {
@@ -405,9 +419,7 @@ impl AppState {
                     Ok(snapshot) => {
                         let mut rows = vec![
                             format!("Processes: {}", snapshot.processes.len()),
-                            format!("Memory: {} MiB total / {} MiB available",
-                                snapshot.total_memory_kib.unwrap_or(0) / 1024,
-                                snapshot.available_memory_kib.unwrap_or(0) / 1024),
+                            format!("Memory: {} MiB total / {} MiB available", snapshot.total_memory_kib.unwrap_or(0) / 1024, snapshot.available_memory_kib.unwrap_or(0) / 1024),
                             format!("Uptime: {} seconds", snapshot.uptime_seconds.unwrap_or(0)),
                             "PID       RSS KiB   PROCESS".into(),
                         ];
@@ -432,9 +444,9 @@ impl AppState {
         let row = ((y - 120.0) / 19.0) as usize;
         match self.page {
             AppPage::Home if row < 6 => { self.selected = row; self.activate(); }
-            AppPage::Files if self.preview.is_none() && row >= 2 => {
-                let index = row - 2;
-                if index < self.files.len() { self.selected = index; self.activate(); }
+            AppPage::Files if self.file_editor.is_none() && self.file_prompt.is_none() && row >= 3 => {
+                let index = row - 3;
+                if index < self.visible_files().len() { self.selected = index; self.activate(); }
             }
             AppPage::Settings if row < 5 => { self.selected = row; }
             AppPage::Network if row < 3 + self.network.as_ref().map_or(0, |n| n.networks.len()) => { self.selected = row; self.activate(); }
@@ -444,17 +456,84 @@ impl AppState {
 
     fn handle_key(&mut self, key: winit::keyboard::KeyCode, text: Option<&str>) {
         use winit::keyboard::KeyCode as K;
+        if self.page == AppPage::Files && self.file_prompt.is_some() {
+            match key {
+                K::Escape => { self.file_prompt = None; self.file_input.clear(); }
+                K::Enter => self.finish_file_prompt(),
+                K::Backspace => { self.file_input.pop(); }
+                _ => if let Some(value) = text { self.file_input.push_str(&value.chars().filter(|c| !c.is_control()).collect::<String>()); }
+            }
+            return;
+        }
+        if self.page == AppPage::Files && self.file_editor.is_some() {
+            if self.modifiers.control_key() && key == K::KeyS { self.save_file_editor(); return; }
+            match key {
+                K::Escape => self.back(),
+                K::Backspace => if let Some((_, contents)) = self.file_editor.as_mut() { contents.pop(); self.file_editor_dirty = true; },
+                K::Enter => if let Some((_, contents)) = self.file_editor.as_mut() { contents.push('\n'); self.file_editor_dirty = true; },
+                _ => if let Some(value) = text {
+                    if let Some((_, contents)) = self.file_editor.as_mut() {
+                        let filtered = value.chars().filter(|c| !c.is_control()).collect::<String>();
+                        if !filtered.is_empty() { contents.push_str(&filtered); self.file_editor_dirty = true; }
+                    }
+                }
+            }
+            return;
+        }
+        if self.page == AppPage::Terminal {
+            let bytes: &[u8] = match key {
+                K::Enter => b"\r",
+                K::Backspace => b"\x7f",
+                K::Tab => b"\t",
+                K::ArrowUp => b"\x1b[A",
+                K::ArrowDown => b"\x1b[B",
+                K::ArrowRight => b"\x1b[C",
+                K::ArrowLeft => b"\x1b[D",
+                K::Home => b"\x1b[H",
+                K::End => b"\x1b[F",
+                K::Delete => b"\x1b[3~",
+                K::KeyC if self.modifiers.control_key() => b"\x03",
+                K::KeyD if self.modifiers.control_key() => b"\x04",
+                K::KeyL if self.modifiers.control_key() => b"\x0c",
+                K::Escape => { self.back(); return; }
+                _ => &[],
+            };
+            if !bytes.is_empty() { self.terminal_write(bytes); }
+            else if let Some(value) = text { self.terminal_write(value.as_bytes()); }
+            return;
+        }
         match key {
             K::Escape => self.back(),
             K::ArrowDown => {
-                let max = match self.page { AppPage::Home => 5, AppPage::Network => 2 + self.network.as_ref().map_or(0, |n| n.networks.len()), AppPage::Files => self.files.len().saturating_sub(1), AppPage::Settings => 4, _ => 0 };
+                let max = match self.page {
+                    AppPage::Home => 5,
+                    AppPage::Network => 2 + self.network.as_ref().map_or(0, |n| n.networks.len()),
+                    AppPage::Files => self.visible_files().len().saturating_sub(1),
+                    AppPage::Settings => 4,
+                    _ => 0
+                };
                 self.selected = (self.selected + 1).min(max);
             }
             K::ArrowUp => self.selected = self.selected.saturating_sub(1),
             K::Enter => self.activate(),
-            K::F5 => match self.page { AppPage::Files => self.refresh_files(), AppPage::Network => { let _ = network::rescan(); self.refresh_network(); }, AppPage::Tasks => self.notice = "Process list refreshed".into(), _ => {} },
+            K::F5 => match self.page {
+                AppPage::Files => self.refresh_files(),
+                AppPage::Network => { let _ = network::rescan(); self.refresh_network(); }
+                AppPage::Tasks => self.notice = "Process list refreshed".into(),
+                _ => {}
+            },
+            K::F2 if self.page == AppPage::Files => self.begin_file_prompt(FilePrompt::Rename),
+            K::F3 if self.page == AppPage::Files => self.copy_selected(false),
+            K::F4 if self.page == AppPage::Files => self.paste_file(),
+            K::F6 if self.page == AppPage::Files => self.begin_file_prompt(FilePrompt::NewFile),
+            K::F7 if self.page == AppPage::Files => self.begin_file_prompt(FilePrompt::NewFolder),
+            K::F8 if self.page == AppPage::Files => self.begin_file_prompt(FilePrompt::Search),
+            K::Delete if self.page == AppPage::Files => self.delete_selected(),
+            K::KeyC if self.page == AppPage::Files && self.modifiers.control_key() => self.copy_selected(false),
+            K::KeyX if self.page == AppPage::Files && self.modifiers.control_key() => self.copy_selected(true),
+            K::KeyV if self.page == AppPage::Files && self.modifiers.control_key() => self.paste_file(),
             K::Backspace if self.page == AppPage::Files => {
-                if self.preview.is_some() { self.preview = None; }
+                if self.search_results.is_some() { self.search_results = None; self.selected = 0; }
                 else if let Some(parent) = self.current_dir.parent() { self.current_dir = parent.to_path_buf(); self.refresh_files(); }
             }
             K::ArrowLeft | K::ArrowRight if self.page == AppPage::Settings => {
@@ -481,16 +560,10 @@ impl AppState {
             K::Digit4 => self.open(AppPage::Tasks),
             K::Digit5 => self.open(AppPage::Store),
             K::Digit6 => self.open(AppPage::Network),
-            _ => {
-                if self.page == AppPage::Terminal {
-                    if key == K::Backspace { self.terminal_input.pop(); }
-                    else if let Some(value) = text {
-                        for ch in value.chars().filter(|c| !c.is_control()) { self.terminal_input.push(ch); }
-                    }
-                }
-            }
+            _ => {}
         }
     }
+
 }
 
 #[cfg(feature = "gui")]
