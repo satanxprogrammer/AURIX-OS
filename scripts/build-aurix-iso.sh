@@ -1,49 +1,49 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-BUILD_DIR="${AURIX_BUILD_DIR:-${REPO_ROOT}/.build/aurix-image}"
-BUILDROOT_DIR="${BUILD_DIR}/buildroot"
-OUTPUT_DIR="${BUILD_DIR}/output"
-ISO_OUTPUT="${AURIX_ISO_OUTPUT:-${REPO_ROOT}/dist/aurix-x86_64.iso}"
-BUILDROOT_REF="${AURIX_BUILDROOT_REF:-2025.02}"
+REPO_ROOT="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/.." && pwd)"
+BUILD_DIR="\${AURIX_BUILD_DIR:-\${REPO_ROOT}/.build/aurix-image}"
+BUILDROOT_DIR="\${BUILD_DIR}/buildroot"
+OUTPUT_DIR="\${BUILD_DIR}/output"
+ISO_OUTPUT="\${AURIX_ISO_OUTPUT:-\${REPO_ROOT}/dist/aurix-x86_64.iso}"
+BUILDROOT_REF="\${AURIX_BUILDROOT_REF:-2025.02}"
 
 required_tools=(git make gcc g++ cpio rsync file perl python3 grub-mkrescue xorriso)
 missing=()
-for tool in "${required_tools[@]}"; do
+for tool in "\${required_tools[@]}"; do
   command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
 done
-if (("${#missing[@]}" > 0)); then
-  printf 'Missing build tools: %s\\n' "${missing[*]}" >&2
-  printf 'See docs/BOOTABLE_IMAGE.md for the host dependency list.\\n' >&2
+if (("\${#missing[@]}" > 0)); then
+  printf 'Missing build tools: %s\n' "\${missing[*]}" >&2
+  printf 'See docs/BOOTABLE_IMAGE.md for the host dependency list.\n' >&2
   exit 1
 fi
 
 mkdir -p "$BUILD_DIR" "$(dirname -- "$ISO_OUTPUT")"
 if [[ ! -d "$BUILDROOT_DIR/.git" ]]; then
-  git clone --depth 1 --branch "$BUILDROOT_REF" \\
+  git clone --depth 1 --branch "$BUILDROOT_REF" \
     https://github.com/buildroot/buildroot.git "$BUILDROOT_DIR"
 else
-  printf 'Using existing Buildroot checkout: %s\\n' "$BUILDROOT_DIR"
+  printf 'Using existing Buildroot checkout: %s\n' "$BUILDROOT_DIR"
 fi
 
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" \\
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" \
   BR2_EXTERNAL="$REPO_ROOT/os/buildroot" aurix_x86_64_defconfig
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" \\
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" \
   BR2_EXTERNAL="$REPO_ROOT/os/buildroot" olddefconfig
 
 make_args=()
-if [[ -n "${AURIX_BUILD_JOBS:-}" ]]; then
-  make_args+=("-j${AURIX_BUILD_JOBS}")
+if [[ -n "\${AURIX_BUILD_JOBS:-}" ]]; then
+  make_args+=("-j\${AURIX_BUILD_JOBS}")
 fi
-make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" \\
-  BR2_EXTERNAL="$REPO_ROOT/os/buildroot" "${make_args[@]}"
+make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" \
+  BR2_EXTERNAL="$REPO_ROOT/os/buildroot" "\${make_args[@]}"
 
 KERNEL="$OUTPUT_DIR/images/bzImage"
 INITRAMFS="$OUTPUT_DIR/images/rootfs.cpio.gz"
 for artifact in "$KERNEL" "$INITRAMFS"; do
   if [[ ! -s "$artifact" ]]; then
-    printf 'Expected Buildroot artifact was not produced: %s\\n' "$artifact" >&2
+    printf 'Expected Buildroot artifact was not produced: %s\n' "$artifact" >&2
     exit 1
   fi
 done
@@ -64,4 +64,4 @@ menuentry "AURIX OS (development image)" {
 GRUB
 
 grub-mkrescue -o "$ISO_OUTPUT" "$ISO_ROOT"
-printf '\\nAURIX ISO created: %s\\n' "$ISO_OUTPUT"
+printf '\nAURIX ISO created: %s\n' "$ISO_OUTPUT"
