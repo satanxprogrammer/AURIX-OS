@@ -1,4 +1,5 @@
 use aurix_apps::{list_directory, system_snapshot, STORE_CATALOG};
+use aurix_apps::network;
 #[cfg(feature = "gui")]
 use aurix_apps::{default_settings, load_settings, render_app_lines, run_program, save_settings, AppPage, FileEntry};
 #[cfg(feature = "gui")]
@@ -33,6 +34,7 @@ fn main() {
             }
             Err(error) => Err(error),
         },
+        "network" => network_cli(args.collect()),
         "store" => {
             println!("AuriStore — offline catalogue");
             for item in STORE_CATALOG { println!("{:<18} installed — {}", item.id, item.description); }
@@ -42,7 +44,7 @@ fn main() {
         #[cfg(feature = "gui")]
         "gui" => run_gui().map_err(|e| e.to_string()),
         "help" | "--help" | "-h" => {
-            println!("AURIX standalone apps\n\nUsage: aurix-apps <gui|files|tasks|store> [path]\n  gui           Open the native graphical app hub\n  files [path]  Browse a directory in the terminal\n  tasks         Inspect Linux processes and memory\n  store         View the offline app catalogue\n\nBuild the GUI with: cargo run -p aurix-apps --features gui -- gui");
+            println!("AURIX standalone apps\n\nUsage: aurix-apps <gui|files|tasks|network|store> [args]\n  gui           Open the native graphical app hub\n  files [path]  Browse a directory in the terminal\n  tasks         Inspect Linux processes and memory\n  network       Inspect and control NetworkManager Wi-Fi\n  store         View the offline app catalogue\n\nBuild the GUI with: cargo run -p aurix-apps --features gui -- gui");
             Ok(())
         }
         other => Err(format!("unknown app command: {other}")),
@@ -53,7 +55,7 @@ fn main() {
 #[cfg(feature = "gui")]
 #[derive(Debug)]
 struct AppState {
-    page: AppPage,
+    page: AppPage,\n    network: Option<network::NetworkSnapshot>,
     previous_page: AppPage,
     current_dir: PathBuf,
     files: Vec<FileEntry>,
@@ -74,7 +76,7 @@ impl AppState {
         let config = load_settings(&settings_path).unwrap_or_else(|_| default_settings());
         let current_dir = env::current_dir().unwrap_or(home);
         let mut state = Self {
-            page: AppPage::Home,
+            page: AppPage::Home,\n            network: None,
             previous_page: AppPage::Home,
             current_dir,
             files: Vec::new(),
@@ -103,10 +105,10 @@ impl AppState {
         self.selected = 0;
         self.preview = None;
         if page == AppPage::Tasks { self.notice = "Live process snapshot".into(); }
-        if page == AppPage::Files { self.refresh_files(); }
+        if page == AppPage::Files { self.refresh_files(); }\n        if page == AppPage::Network { self.refresh_network(); }
     }
 
-    fn back(&mut self) {
+    fn refresh_network(&mut self) {\n        match network::snapshot() { Ok(snapshot) => { self.network = Some(snapshot); self.notice = "Network status refreshed".into(); }, Err(error) => self.notice = error }\n    }\n\n    fn back(&mut self) {
         if self.preview.is_some() { self.preview = None; return; }
         if self.page == AppPage::Files {
             if let Some(parent) = self.current_dir.parent() { self.current_dir = parent.to_path_buf(); self.refresh_files(); return; }
@@ -139,7 +141,7 @@ impl AppState {
         }
     }
 
-    fn run_terminal_command(&mut self) {
+    fn network_action(&mut self) {\n        let Some(snapshot) = self.network.clone() else { self.refresh_network(); return; };\n        let result = match self.selected {\n            0 => network::set_wifi_enabled(!snapshot.wifi_enabled),\n            1 => network::rescan(),\n            2 => network::disconnect_wifi(),\n            index => snapshot.networks.get(index.saturating_sub(3))\n                .ok_or_else(|| "select a listed Wi-Fi network".to_owned())\n                .and_then(|item| network::connect_saved_profile(&item.ssid)),\n        };\n        self.notice = match result { Ok(()) => "Network command completed".into(), Err(error) => error };\n        self.refresh_network();\n    }\n\n    fn run_terminal_command(&mut self) {
         let command = self.terminal_input.trim().to_owned();
         self.terminal_input.clear();
         if command.is_empty() { return; }
@@ -174,7 +176,7 @@ impl AppState {
                     "AuriTerm      Run programs with arguments",
                     "AuriSettings  Change desktop preferences",
                     "AuriTask      Inspect processes and memory",
-                    "AuriStore     Browse the built-in app catalogue",
+                    "AuriStore     Browse the built-in app catalogue",\n                    "AuriNetwork   Manage Wi-Fi and connections",
                 ];
                 let mut rows = apps.iter().enumerate().map(|(i, label)| format!("{} {}", if i == self.selected { ">" } else { " " }, label)).collect::<Vec<_>>();
                 rows.push(String::new());
@@ -241,12 +243,12 @@ impl AppState {
         if y < 120.0 { return; }
         let row = ((y - 120.0) / 19.0) as usize;
         match self.page {
-            AppPage::Home if row < 5 => { self.selected = row; self.activate(); }
+            AppPage::Home if row < 6 => { self.selected = row; self.activate(); }
             AppPage::Files if self.preview.is_none() && row >= 2 => {
                 let index = row - 2;
                 if index < self.files.len() { self.selected = index; self.activate(); }
             }
-            AppPage::Settings if row < 5 => { self.selected = row; }
+            AppPage::Settings if row < 5 => { self.selected = row; }\n            AppPage::Network if row < 3 + self.network.as_ref().map_or(0, |n| n.networks.len()) => { self.selected = row; self.activate(); }
             _ => {}
         }
     }
@@ -256,12 +258,12 @@ impl AppState {
         match key {
             K::Escape => self.back(),
             K::ArrowDown => {
-                let max = match self.page { AppPage::Home => 4, AppPage::Files => self.files.len().saturating_sub(1), AppPage::Settings => 4, _ => 0 };
+                let max = match self.page { AppPage::Home => 5, AppPage::Network => 2 + self.network.as_ref().map_or(0, |n| n.networks.len()), AppPage::Files => self.files.len().saturating_sub(1), AppPage::Settings => 4, _ => 0 };
                 self.selected = (self.selected + 1).min(max);
             }
             K::ArrowUp => self.selected = self.selected.saturating_sub(1),
             K::Enter => self.activate(),
-            K::F5 => match self.page { AppPage::Files => self.refresh_files(), AppPage::Tasks => self.notice = "Process list refreshed".into(), _ => {} },
+            K::F5 => match self.page { AppPage::Files => self.refresh_files(), AppPage::Network => { let _ = network::rescan(); self.refresh_network(); }, AppPage::Tasks => self.notice = "Process list refreshed".into(), _ => {} },
             K::Backspace if self.page == AppPage::Files => {
                 if self.preview.is_some() { self.preview = None; }
                 else if let Some(parent) = self.current_dir.parent() { self.current_dir = parent.to_path_buf(); self.refresh_files(); }
@@ -288,7 +290,7 @@ impl AppState {
             K::Digit2 => self.open(AppPage::Terminal),
             K::Digit3 => self.open(AppPage::Settings),
             K::Digit4 => self.open(AppPage::Tasks),
-            K::Digit5 => self.open(AppPage::Store),
+            K::Digit5 => self.open(AppPage::Store),\n            K::Digit6 => self.open(AppPage::Network),
             _ => {
                 if self.page == AppPage::Terminal {
                     if key == K::Backspace { self.terminal_input.pop(); }
