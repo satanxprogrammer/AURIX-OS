@@ -63,7 +63,7 @@ jobs:
             -cdrom dist/aurix-x86_64.iso -boot d \
             -display none -monitor none -serial stdio -no-reboot \
             2>&1 | tee /tmp/aurix-qemu-boot.log
-          qemu_status=\${PIPESTATUS[0]}
+          qemu_status=${PIPESTATUS[0]}
           set -e
           if [[ "$qemu_status" -ne 0 && "$qemu_status" -ne 124 ]]; then
             echo "QEMU exited unexpectedly with status $qemu_status" >&2
