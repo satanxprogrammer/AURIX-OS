@@ -16,7 +16,7 @@ require_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
-if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo || ! require_command flock || ! require_command fluxbox || ! require_command wmctrl; then
+if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo || ! require_command flock || ! require_command fluxbox || ! require_command wmctrl || ! require_command dbus-run-session || ! require_command dunst || ! require_command notify-send; then
   if ! command -v apt-get >/dev/null 2>&1; then
     echo "Missing Xvfb, x11vnc, websockify or xdpyinfo. Install the required packages with your distro package manager." >&2
     exit 1
@@ -30,7 +30,7 @@ if ! require_command Xvfb || ! require_command x11vnc || ! require_command webso
     exit 1
   fi
   "${APT[@]}" update
-  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils util-linux fluxbox wmctrl
+  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils util-linux fluxbox wmctrl dbus dunst libnotify-bin
 fi
 
 NOVNC_WEB=""
@@ -47,6 +47,12 @@ fi
 
 mkdir -p "$RUNTIME_DIR"
 chmod 700 "$RUNTIME_DIR"
+
+# Start a real per-session notification bus for desktop applications.
+if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" && "${AURIX_DBUS_SESSION:-0}" != "1" ]]; then
+  export AURIX_DBUS_SESSION=1
+  exec dbus-run-session -- "$0" "$@"
+fi
 
 export DISPLAY="$DISPLAY_NUMBER"
 export XDG_RUNTIME_DIR="$RUNTIME_DIR"
@@ -103,6 +109,8 @@ EOF
 # borders, move/resize/minimize/maximize, keyboard shortcuts and context menus.
 fluxbox -display "$DISPLAY" -rc "$FLUXBOX_CONFIG/init" -no-toolbar >/tmp/aurix-fluxbox.log 2>&1 &
 PIDS+=("$!")
+dunst -config "$ROOT/config/dunst/dunstrc" >/tmp/aurix-dunst.log 2>&1 &
+PIDS+=("$!")
 websockify --web="$NOVNC_WEB" "0.0.0.0:$DISPLAY_PORT" "localhost:$VNC_PORT" >/tmp/aurix-websockify.log 2>&1 &
 PIDS+=("$!")
 
@@ -135,6 +143,7 @@ echo "Open forwarded port $DISPLAY_PORT in Codespaces, then visit:"
 echo "  /vnc.html?autoconnect=true&resize=remote"
 echo
 echo "The VNC server is localhost-only; keep Codespaces port $DISPLAY_PORT private."
+notify-send --app-name="AURIX OS" "AURIX desktop started" "Workspace, dock and application launcher are ready." || true
 echo "Building AURIX first-party app windows..."
 cargo build -p aurix-apps --features gui
 
