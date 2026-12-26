@@ -12,10 +12,16 @@ path = "src/main.rs"
 [features]
 default = []
 smithay-winit = ["dep:smithay", "dep:winit", "dep:wayland-protocols"]
+# Direct hardware-session and DRM device discovery. This deliberately does not
+# claim to provide a rendered DRM/KMS desktop yet.
+smithay-drm = ["dep:smithay"]
 
 [dependencies]
 smithay = { version = "=0.7.1", optional = true, default-features = false, features = [
   "backend_winit",
+  "backend_drm",
+  "backend_udev",
+  "backend_session_libseat",
   "renderer_gl",
   "wayland_frontend",
 ] }
