@@ -326,6 +326,22 @@ fn system_status_summary() -> String {
             let suffix = if value.contains("[MUTED]") { " MUTE" } else { "" };
             Some(format!("VOL {}%{suffix}", (volume * 100.0).round() as u32))
         })
+        .or_else(|| {
+            let output = std::process::Command::new("pactl")
+                .args(["get-sink-volume", "@DEFAULT_SINK@"])
+                .output()
+                .ok()
+                .filter(|output| output.status.success())?;
+            let value = String::from_utf8_lossy(&output.stdout);
+            let percent = value.split_whitespace()
+                .find_map(|field| field.strip_suffix('%')?.parse::<u32>().ok())?;
+            let muted = std::process::Command::new("pactl")
+                .args(["get-sink-mute", "@DEFAULT_SINK@"])
+                .output()
+                .ok()
+                .is_some_and(|output| String::from_utf8_lossy(&output.stdout).contains("yes"));
+            Some(format!("VOL {percent}%{}", if muted { " MUTE" } else { "" }))
+        })
         .unwrap_or_else(|| "VOL n/a".to_owned());
     format!("LOAD {load}  {memory_label}  {network_label}  {battery_label}  {volume_label}")
 }
