@@ -22,7 +22,10 @@ On a Debian/Ubuntu build host, install the host tools:
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y build-essential git bc cpio unzip rsync file wget   python3 perl make gcc g++ patch bzip2 xz-utils gzip bison flex   libncurses-dev libssl-dev libelf-dev grub-common grub-pc-bin xorriso mtools
+sudo apt-get install -y build-essential git bc cpio unzip rsync file wget \
+  python3 perl make gcc g++ patch bzip2 xz-utils gzip bison flex \
+  libncurses-dev libssl-dev libelf-dev grub-common grub-pc-bin \
+  grub-efi-amd64-bin xorriso mtools
 ```
 
 Then build the ISO from the repository root:
