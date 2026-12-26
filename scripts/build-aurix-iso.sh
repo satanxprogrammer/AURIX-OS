@@ -31,9 +31,13 @@ make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" \
   BR2_EXTERNAL="$REPO_ROOT/os/buildroot" aurix_x86_64_defconfig
 make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" \
   BR2_EXTERNAL="$REPO_ROOT/os/buildroot" olddefconfig
+
+make_args=()
+if [[ -n "${AURIX_BUILD_JOBS:-}" ]]; then
+  make_args+=("-j${AURIX_BUILD_JOBS}")
+fi
 make -C "$BUILDROOT_DIR" O="$OUTPUT_DIR" \
-  BR2_EXTERNAL="$REPO_ROOT/os/buildroot" \
-  "${AURIX_BUILD_JOBS:+-j${AURIX_BUILD_JOBS}}"
+  BR2_EXTERNAL="$REPO_ROOT/os/buildroot" "${make_args[@]}"
 
 KERNEL="$OUTPUT_DIR/images/bzImage"
 INITRAMFS="$OUTPUT_DIR/images/rootfs.cpio.gz"
