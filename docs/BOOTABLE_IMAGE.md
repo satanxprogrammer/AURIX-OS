@@ -66,3 +66,22 @@ tested.
 The next integration milestone is to package the compositor's DRM/GBM/EGL
 runtime dependencies and add a native AURIX session launcher, then start the
 graphical session from AURIX init.
+
+## Graphics bring-up foundations
+
+The x86_64 image now enables the Linux DRM/KMS core and common display drivers
+for virtual and physical hardware (simpledrm, Bochs, VirtIO GPU, VMware, Intel,
+AMD, and Nouveau), plus framebuffer console and evdev input support. The
+Buildroot configuration also selects libdrm, Mesa's software Gallium driver
+and EGL, libinput, libxkbcommon, Wayland, and Wayland protocols.
+
+At startup, AURIX reports any DRM card and render-node devices exposed under
+`/dev/dri`. This is a hardware-discovery checkpoint, not proof that a
+compositor is running.
+
+**The graphical desktop is not enabled by this change.** The current Smithay
+runtime is a nested Winit backend and cannot be launched as the machine's
+DRM/KMS session. A direct DRM backend, seat management, compositor packaging,
+and session lifecycle still need to be implemented and tested before the
+image can start a native graphical desktop. The image intentionally remains
+console-first until that work is complete.
