@@ -140,10 +140,10 @@ pub fn run_program(program: &str, args: &[String], cwd: Option<&Path>) -> Result
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum AppPage { Home, Files, Terminal, Settings, Tasks, Store }
+pub enum AppPage { Home, Files, Terminal, Settings, Tasks, Store, Network }
 
 impl AppPage {
-    pub const ALL: [Self; 5] = [Self::Files, Self::Terminal, Self::Settings, Self::Tasks, Self::Store];
+    pub const ALL: [Self; 6] = [Self::Files, Self::Terminal, Self::Settings, Self::Tasks, Self::Store, Self::Network];
     pub fn title(self) -> &'static str {
         match self {
             Self::Home => "AURIX APPLICATIONS",
@@ -151,7 +151,7 @@ impl AppPage {
             Self::Terminal => "AURITERM",
             Self::Settings => "AURISETTINGS",
             Self::Tasks => "AURITASK",
-            Self::Store => "AURISTORE",
+            Self::Store => "AURISTORE",\n            Self::Network => "AURINETWORK",
         }
     }
 }
@@ -207,7 +207,7 @@ pub fn render_app_page(width: u32, height: u32, pixels: &mut [u32], page: AppPag
         AppPage::Terminal => text(pixels, width, height, 24, 116, "DIRECT PROCESS EXECUTION SERVICE READY", 0x00A9B8CB),
         AppPage::Settings => text(pixels, width, height, 24, 116, "CONFIGURATION EDITOR SERVICE READY", 0x00A9B8CB),
         AppPage::Tasks => text(pixels, width, height, 24, 116, "LINUX PROCESS MONITOR SERVICE READY", 0x00A9B8CB),
-        AppPage::Store => text(pixels, width, height, 24, 116, "OFFLINE APPLICATION CATALOG READY", 0x00A9B8CB),
+        AppPage::Store => text(pixels, width, height, 24, 116, "OFFLINE APPLICATION CATALOG READY", 0x00A9B8CB),\n        AppPage::Network => text(pixels, width, height, 24, 116, "NETWORKMANAGER WIFI SERVICE READY", 0x00A9B8CB),
     }
     text(pixels, width, height, 24, height.saturating_sub(28), "AURIX APPS  |  ESC: BACK  |  LOW-OVERHEAD UI", 0x007C8DA4);
 }
