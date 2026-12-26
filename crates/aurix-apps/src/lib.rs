@@ -170,9 +170,9 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
     let sidebar = if compact { 0 } else { 196 };
     let content_x = sidebar + if compact { 18 } else { 28 };
     let content_w = width.saturating_sub(content_x + 24);
-    let accent = 0x006EA8FE;
-    let bg_top = 0x00101927;
-    let bg_bottom = 0x000D1420;
+    let accent = 0x00C08BDE;
+    let bg_top = 0x00171022;
+    let bg_bottom = 0x00100B18;
 
     // Low-cost layered desktop backdrop: deliberately no blur or GPU dependency.
     for y in 0..height {
@@ -185,25 +185,25 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
     }
 
     // Native workspace header.
-    rect(pixels, width, height, 0, 0, width, 62, 0x00172231);
-    rect(pixels, width, height, 0, 61, width, 1, 0x002B3B50);
+    rect(pixels, width, height, 0, 0, width, 62, 0x00231A32);
+    rect(pixels, width, height, 0, 61, width, 1, 0x003A2A4D);
     rect(pixels, width, height, 22, 19, 5, 24, accent);
-    rect(pixels, width, height, 31, 19, 5, 24, 0x004A7FC0);
+    rect(pixels, width, height, 31, 19, 5, 24, 0x007F55A2);
     text_scaled(pixels, width, height, 46, 20, "AURIX", 0x00F3F6FB, 2);
-    text(pixels, width, height, 132, 27, "NATIVE WORKSPACE", 0x008FA3BC);
+    text(pixels, width, height, 132, 27, "NATIVE WORKSPACE", 0x00B5A2C8);
     let ready_x = width.saturating_sub(132);
     rect(pixels, width, height, ready_x, 25, 7, 7, 0x0046C28A);
     text(pixels, width, height, ready_x + 14, 24, "LOCAL SESSION", 0x00A7B8CA);
 
     // App rail belongs to this native app host, not AuriShell.
     if !compact {
-        rect(pixels, width, height, 0, 62, sidebar, height.saturating_sub(108), 0x00131D2A);
+        rect(pixels, width, height, 0, 62, sidebar, height.saturating_sub(108), 0x00181023);
         text(pixels, width, height, 22, 86, "YOUR WORKSPACE", 0x006F829B);
         for (index, item) in AppPage::ALL.iter().enumerate() {
             let y = 124 + index as u32 * 46;
             let active = *item == page;
             if active {
-                rounded_panel(pixels, width, height, 12, y - 9, sidebar - 24, 36, 0x00283D55);
+                rounded_panel(pixels, width, height, 12, y - 9, sidebar - 24, 36, 0x003A2850);
                 rect(pixels, width, height, 12, y - 9, 3, 36, accent);
             }
             let (glyph, label) = match item {
@@ -216,18 +216,18 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
                 AppPage::Home => ("H", "Home"),
                 AppPage::Games => ("G", "Game Center"),
             };
-            rounded_panel(pixels, width, height, 24, y - 5, 25, 25, if active { 0x003D5B7C } else { 0x00243141 });
-            text(pixels, width, height, 32, y + 3, glyph, if active { 0x00FFFFFF } else { 0x0097A9BD });
+            rounded_panel(pixels, width, height, 24, y - 5, 25, 25, if active { 0x00563B73 } else { 0x00243141 });
+            text(pixels, width, height, 32, y + 3, glyph, if active { 0x00FFFFFF } else { 0x00B9A8C7 });
             text(pixels, width, height, 60, y + 3, label, if active { 0x00F2F5FA } else { 0x0099A9BC });
         }
-        rect(pixels, width, height, sidebar - 1, 82, 1, height.saturating_sub(142), 0x002A394B);
+        rect(pixels, width, height, sidebar - 1, 82, 1, height.saturating_sub(142), 0x003A2A4D);
         let bottom = height.saturating_sub(82);
-        text(pixels, width, height, 22, bottom, "AURIX OS", 0x008FA3BC);
-        text(pixels, width, height, 22, bottom + 17, "RUST-FIRST USERSPACE", 0x005F7188);
+        text(pixels, width, height, 22, bottom, "AURIX OS", 0x00B5A2C8);
+        text(pixels, width, height, 22, bottom + 17, "RUST-FIRST USERSPACE", 0x007C6D8C);
     }
 
     // Page heading and contextual subtitle.
-    text(pixels, width, height, content_x, 88, "APPLICATIONS  /  WORKSPACE", 0x007D91AA);
+    text(pixels, width, height, content_x, 88, "APPLICATIONS  /  WORKSPACE", 0x00A78FB8);
     text_scaled(pixels, width, height, content_x, 108, page.title(), 0x00F2F5FA, 2);
     let subtitle = match page {
         AppPage::Home => "Your native tools, together in one place",
@@ -239,18 +239,18 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
         AppPage::Network => "Network interfaces and Wi-Fi connections",
         AppPage::Games => "Find and launch installed Linux games",
     };
-    text(pixels, width, height, content_x, 132, subtitle, 0x008FA3BC);
+    text(pixels, width, height, content_x, 132, subtitle, 0x00B5A2C8);
 
     // Content card with a quiet border and inset highlight.
     let panel_y = 164;
     let panel_h = height.saturating_sub(222);
     let panel_color = if page == AppPage::Terminal {
-        alpha_blend(0x00101927, 0x002A3B50, 112)
+        alpha_blend(0x00171022, 0x002A3B50, 112)
     } else {
-        0x00192331
+        0x0020182D
     };
     rounded_panel(pixels, width, height, content_x, panel_y, content_w, panel_h, panel_color);
-    rect(pixels, width, height, content_x + 1, panel_y + 1, content_w.saturating_sub(2), 1, 0x002F435A);
+    rect(pixels, width, height, content_x + 1, panel_y + 1, content_w.saturating_sub(2), 1, 0x00423154);
 
     // Keep row positions aligned with the host's pointer hit-testing and keyboard selection.
     let row_start = 141;
@@ -261,33 +261,33 @@ pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPa
         let selected = line.starts_with("> ");
         let is_heading = index == 0 && page != AppPage::Home;
         if selected {
-            rounded_panel(pixels, width, height, content_x + 12, y - 4, content_w.saturating_sub(24), row_height.saturating_sub(1), 0x00283D55);
+            rounded_panel(pixels, width, height, content_x + 12, y - 4, content_w.saturating_sub(24), row_height.saturating_sub(1), 0x003A2850);
             rect(pixels, width, height, content_x + 12, y - 4, 3, row_height.saturating_sub(1), accent);
         } else if page == AppPage::Home && index < 7 {
-            rounded_panel(pixels, width, height, content_x + 12, y - 2, content_w.saturating_sub(24), row_height.saturating_sub(1), 0x001E2B3B);
-            rounded_panel(pixels, width, height, content_x + 22, y - 1, 25, 25, 0x00304762);
+            rounded_panel(pixels, width, height, content_x + 12, y - 2, content_w.saturating_sub(24), row_height.saturating_sub(1), 0x00261C33);
+            rounded_panel(pixels, width, height, content_x + 22, y - 1, 25, 25, 0x0043305F);
             let icon = ["F", "_", "S", "T", "A", "N", "G"][index];
             text(pixels, width, height, content_x + 31, y + 7, icon, 0x00E4EDF8);
         }
         if is_heading {
-            text(pixels, width, height, content_x + 22, y + 3, line, 0x00EAF1F9);
+            text(pixels, width, height, content_x + 22, y + 3, line, 0x00F2EAF8);
         } else {
             let text_x = if page == AppPage::Home && index < 7 { content_x + 58 } else { content_x + 22 };
-            let color = if selected { 0x00F4F7FC } else if line.is_empty() { 0x007D91AA } else { 0x00B8C5D6 };
+            let color = if selected { 0x00F4F7FC } else if line.is_empty() { 0x00A78FB8 } else { 0x00C9BDD4 };
             text(pixels, width, height, text_x, y + 4, line, color);
         }
         if !selected && page != AppPage::Home && !line.is_empty() {
-            rect(pixels, width, height, content_x + 20, y + row_height - 2, content_w.saturating_sub(40), 1, 0x001F2C3B);
+            rect(pixels, width, height, content_x + 20, y + row_height - 2, content_w.saturating_sub(40), 1, 0x002F223F);
         }
     }
 
     // Footer is always visible and reports real app state supplied by the host.
     let footer_y = height.saturating_sub(46);
-    rect(pixels, width, height, 0, footer_y, width, 46, 0x00131C28);
-    rect(pixels, width, height, 0, footer_y, width, 1, 0x002A394B);
+    rect(pixels, width, height, 0, footer_y, width, 46, 0x00181023);
+    rect(pixels, width, height, 0, footer_y, width, 1, 0x003A2A4D);
     rect(pixels, width, height, 20, footer_y + 19, 6, 6, 0x0046C28A);
-    text(pixels, width, height, 34, footer_y + 16, "AURIX OS", 0x008FA3BC);
-    text(pixels, width, height, 116, footer_y + 16, footer, 0x0096A8BD);
+    text(pixels, width, height, 34, footer_y + 16, "AURIX OS", 0x00B5A2C8);
+    text(pixels, width, height, 116, footer_y + 16, footer, 0x00A998BA);
 }
 
 fn rounded_panel(p: &mut [u32], w: u32, h: u32, x: u32, y: u32, rw: u32, rh: u32, color: u32) {
