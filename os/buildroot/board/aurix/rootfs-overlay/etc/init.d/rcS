@@ -16,6 +16,18 @@ uname -r
 printf '  Userspace: Buildroot + BusyBox + musl\n'
 printf '\n'
 
+# Report graphics devices without assuming that a DRM driver initialized.
+if [ -d /dev/dri ]; then
+  printf '  DRM devices:\n'
+  for device in /dev/dri/card* /dev/dri/renderD*; do
+    [ -e "$device" ] || continue
+    printf '    %s\n' "$device"
+  done
+else
+  printf '  DRM devices: not detected (console mode)\n'
+fi
+printf '\n'
+
 if command -v aurix >/dev/null 2>&1; then
   printf '  AURIX command-line tools:\n'
   aurix --version
