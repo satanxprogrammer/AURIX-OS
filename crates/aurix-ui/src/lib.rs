@@ -107,7 +107,7 @@ slint::slint! {
                             Text { text: "◈"; color: #f1d9ff; font-size: 15px; }
                             Text { text: "AURIX"; color: #f7effb; font-size: 10px; font-weight: 700; }
                         }
-                        TouchArea { clicked => { root.launcher_open = !root.launcher_open; root.control_center_open = false; } }
+                        TouchArea { clicked => { root.launcher_open = !root.launcher_open; root.control_center_open = false; root.notification_center_open = false; } }
                     }
                     Rectangle { width: 1px; height: 18px; background: #ffffff24; }
                     Rectangle {
