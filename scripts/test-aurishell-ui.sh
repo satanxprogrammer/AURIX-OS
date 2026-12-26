@@ -13,7 +13,7 @@ cleanup() {
   done
   if [[ "$status" -ne 0 ]]; then
     echo "AURIX desktop UI smoke test failed." >&2
-    for log in "$TMP/fluxbox.log" "$TMP/shell.log" "$TMP/files.log"; do
+    for log in "$TMP/fluxbox.log" "$TMP/dunst.log" "$TMP/shell.log" "$TMP/files.log"; do
       if [[ -s "$log" ]]; then
         echo "===== $log =====" >&2
         cat "$log" >&2
@@ -66,6 +66,7 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
     sleep 0.1
   done
   test "$dunst_ready" = true
+  pgrep -x dunst >/dev/null
   notify-send --app-name="AURIX OS" "Notification smoke test" "Dunst is receiving desktop notifications."
   wmctrl -n 4
 
@@ -79,6 +80,19 @@ xvfb-run -a -s "-screen 0 1280x800x24" bash -Eeuo pipefail -c '
     sleep 0.1
   done
   test "$shell_ready" = true
+
+  shell_geometry=""
+  for _ in $(seq 1 40); do
+    while read -r wid desk x y width height host title; do
+      if [[ "$title" == "AURIX OS" ]]; then
+        shell_geometry="${width}x${height}"
+        break
+      fi
+    done < <(wmctrl -lG)
+    [[ "$shell_geometry" == "1280x800" ]] && break
+    sleep 0.1
+  done
+  test "$shell_geometry" = "1280x800"
 
   "$ROOT/target/debug/aurix-apps" gui files >"$AURIX_SMOKE_TMP/files.log" 2>&1 &
   APP_PID=$!
