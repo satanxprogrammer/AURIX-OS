@@ -82,9 +82,11 @@ cargo run -p aurix-compositor --features smithay-drm -- --probe-drm
 
 The probe acquires the active seat through libseat, enumerates DRM primary
 nodes assigned to that seat, and attempts to open each node through the
-session API. Run it from a real local graphical/seat session; a container or
-Codespaces environment without an active seat is expected to report that
-libseat could not acquire one.
+session API. Run it from a real local graphical/seat session. A container or
+Codespaces environment may enumerate DRM nodes without having an active
+libseat session; in that case the probe now reports that device access cannot
+be tested and exits successfully, rather than attempting an unauthorized open.
+A successful diagnostic exit in this case does **not** mean DRM access works.
 
 This is **not yet a DRM/KMS compositor**. It does not choose connectors or
 CRTCs, create GBM/EGL render targets, configure modes, process libinput events,
