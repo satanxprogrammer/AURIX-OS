@@ -86,9 +86,86 @@ fn network_cli(args: Vec<String>) -> Result<(), String> {
 }
 
 #[cfg(feature = "gui")]
+struct GameEntry {
+    name: String,
+    exec: String,
+    source: String,
+}
+
+#[cfg(feature = "gui")]
+fn discover_games() -> Vec<GameEntry> {
+    let mut directories = vec![
+        PathBuf::from("/usr/share/applications"),
+        PathBuf::from("/usr/local/share/applications"),
+    ];
+    if let Some(home) = env::var_os("HOME") {
+        directories.push(PathBuf::from(home).join(".local/share/applications"));
+    }
+    let mut games = Vec::new();
+    for directory in directories {
+        let Ok(entries) = std::fs::read_dir(&directory) else { continue; };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|value| value.to_str()) != Some("desktop") { continue; }
+            let Ok(contents) = std::fs::read_to_string(&path) else { continue; };
+            let mut in_entry = false;
+            let mut name = None;
+            let mut exec = None;
+            let mut categories = String::new();
+            let mut hidden = false;
+            for line in contents.lines() {
+                let line = line.trim();
+                if line.starts_with('[') { in_entry = line == "[Desktop Entry]"; continue; }
+                if !in_entry || line.starts_with('#') { continue; }
+                if let Some(value) = line.strip_prefix("Name=") { name = Some(value.trim().to_owned()); }
+                if let Some(value) = line.strip_prefix("Exec=") { exec = Some(value.trim().to_owned()); }
+                if let Some(value) = line.strip_prefix("Categories=") { categories = value.to_ascii_lowercase(); }
+                if line == "Hidden=true" || line == "NoDisplay=true" { hidden = true; }
+            }
+            if hidden || !categories.split(';').any(|category| category.contains("game")) { continue; }
+            let (Some(name), Some(exec)) = (name, exec) else { continue; };
+            if parse_desktop_exec(&exec).is_none() { continue; }
+            games.push(GameEntry { name, exec, source: path.display().to_string() });
+        }
+    }
+    games.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    games.dedup_by(|a, b| a.name == b.name && a.exec == b.exec);
+    games
+}
+
+#[cfg(feature = "gui")]
+fn parse_desktop_exec(value: &str) -> Option<(String, Vec<String>)> {
+    let mut tokens = Vec::new();
+    let mut token = String::new();
+    let mut quoted = false;
+    let mut escaped = false;
+    for character in value.chars() {
+        if escaped { token.push(character); escaped = false; continue; }
+        match character {
+            '\\' => escaped = true,
+            '"' => quoted = !quoted,
+            character if character.is_whitespace() && !quoted => {
+                if !token.is_empty() { tokens.push(std::mem::take(&mut token)); }
+            }
+            character => token.push(character),
+        }
+    }
+    if escaped { token.push('\\'); }
+    if quoted { return None; }
+    if !token.is_empty() { tokens.push(token); }
+    let mut tokens = tokens.into_iter().filter(|part| {
+        !(part.starts_with('%') && part.len() == 2)
+    }).collect::<Vec<_>>();
+    if tokens.is_empty() { return None; }
+    let program = tokens.remove(0);
+    Some((program, tokens))
+}
+
+#[cfg(feature = "gui")]
 struct AppState {
     page: AppPage,
     network: Option<network::NetworkSnapshot>,
+    games: Vec<GameEntry>,
     previous_page: AppPage,
     current_dir: PathBuf,
     files: Vec<FileEntry>,
@@ -123,6 +200,7 @@ impl AppState {
         let mut state = Self {
             page: AppPage::Home,
             network: None,
+            games: discover_games(),
             previous_page: AppPage::Home,
             current_dir,
             files: Vec::new(),
@@ -168,6 +246,29 @@ impl AppState {
         if page == AppPage::Tasks { self.notice = "Live process snapshot".into(); }
         if page == AppPage::Files { self.refresh_files(); }
         if page == AppPage::Network { self.refresh_network(); }
+        if page == AppPage::Games { self.refresh_games(); }
+    }
+
+    fn refresh_games(&mut self) {
+        self.games = discover_games();
+        self.selected = self.selected.min(self.games.len().saturating_sub(1));
+        self.notice = format!("{} installed games found", self.games.len());
+    }
+
+    fn launch_selected_game(&mut self) {
+        let Some(game) = self.games.get(self.selected).cloned() else {
+            self.notice = "No game selected. Install a game with a desktop launcher first.".into();
+            return;
+        };
+        let Some((program, args)) = parse_desktop_exec(&game.exec) else {
+            self.notice = format!("Invalid launch command for {}", game.name);
+            return;
+        };
+        let home = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
+        match std::process::Command::new(&program).args(&args).current_dir(home).spawn() {
+            Ok(_) => self.notice = format!("Launching {}", game.name),
+            Err(error) => self.notice = format!("Could not launch {}: {error}", game.name),
+        }
     }
 
     fn refresh_network(&mut self) {
@@ -188,7 +289,7 @@ impl AppState {
     fn activate(&mut self) {
         match self.page {
             AppPage::Home => {
-                let page = match self.selected { 0 => AppPage::Files, 1 => AppPage::Terminal, 2 => AppPage::Settings, 3 => AppPage::Tasks, 4 => AppPage::Store, _ => AppPage::Network };
+                let page = match self.selected { 0 => AppPage::Files, 1 => AppPage::Terminal, 2 => AppPage::Settings, 3 => AppPage::Tasks, 4 => AppPage::Store, 5 => AppPage::Network, _ => AppPage::Games };
                 self.open(page);
             }
             AppPage::Files => {
@@ -206,6 +307,7 @@ impl AppState {
                 }
             }
             AppPage::Terminal => {}
+            AppPage::Games => self.launch_selected_game(),
             AppPage::Settings => self.save_current_settings(),
             AppPage::Network => self.network_action(),
             AppPage::Tasks | AppPage::Store => {}
@@ -367,10 +469,11 @@ impl AppState {
                     "AuriTask      Inspect processes and memory",
                     "AuriStore     Browse the built-in app catalogue",
                     "AuriNetwork   Manage Wi-Fi and connections",
+                    "AuriGame      Launch installed games",
                 ];
                 let mut rows = apps.iter().enumerate().map(|(i, label)| format!("{} {}", if i == self.selected { ">" } else { " " }, label)).collect::<Vec<_>>();
                 rows.push(String::new());
-                rows.push("Use Up/Down + Enter, number keys 1–6, or click an app.".into());
+                rows.push("Use Up/Down + Enter, number keys 1–7, or click an app.".into());
                 rows
             }
             AppPage::Files => {
@@ -406,6 +509,21 @@ impl AppState {
                     String::new()];
                 result.extend(self.terminal_screen.lines().take(30).map(str::to_owned));
                 if let Some(status) = &self.terminal_exit { result.push(format!("Shell exited: {status}")); }
+                result
+            }
+            AppPage::Games => {
+                let mut result = vec![
+                    "GAME LIBRARY — installed desktop game launchers".into(),
+                    "Enter: launch selected | F5: rescan | Esc: back".into(),
+                ];
+                if self.games.is_empty() {
+                    result.push("No games detected. Install games that provide .desktop launchers.".into());
+                    result.push("Searched: /usr/share/applications, /usr/local/share/applications and ~/.local/share/applications".into());
+                } else {
+                    result.extend(self.games.iter().enumerate().take(160).map(|(index, game)| {
+                        format!("{} {}  ({})", if index == self.selected { ">" } else { " " }, game.name, game.source)
+                    }));
+                }
                 result
             }
             AppPage::Network => {
@@ -475,7 +593,8 @@ impl AppState {
         if y < 128.0 { return; }
         let row = ((y - 128.0) / 24.0) as usize;
         match self.page {
-            AppPage::Home if row < 6 => { self.selected = row; self.activate(); }
+            AppPage::Home if row < 7 => { self.selected = row; self.activate(); }
+            AppPage::Games if row >= 2 && row - 2 < self.games.len() => { self.selected = row - 2; self.activate(); }
             AppPage::Files if self.file_editor.is_none() && self.file_prompt.is_none() && row >= 3 => {
                 let index = row - 3;
                 if index < self.visible_files().len() { self.selected = index; self.activate(); }
@@ -552,7 +671,8 @@ impl AppState {
             K::Escape => self.back(),
             K::ArrowDown => {
                 let max = match self.page {
-                    AppPage::Home => 5,
+                    AppPage::Home => 6,
+                    AppPage::Games => self.games.len().saturating_sub(1),
                     AppPage::Network => 2 + self.network.as_ref().map_or(0, |n| n.networks.len()),
                     AppPage::Files => self.visible_files().len().saturating_sub(1),
                     AppPage::Settings => 4,
@@ -565,6 +685,7 @@ impl AppState {
             K::F5 => match self.page {
                 AppPage::Files => self.refresh_files(),
                 AppPage::Network => { let _ = network::rescan(); self.refresh_network(); }
+                AppPage::Games => self.refresh_games(),
                 AppPage::Tasks => self.notice = "Process list refreshed".into(),
                 _ => {}
             },
@@ -606,6 +727,7 @@ impl AppState {
             K::Digit4 => self.open(AppPage::Tasks),
             K::Digit5 => self.open(AppPage::Store),
             K::Digit6 => self.open(AppPage::Network),
+            K::Digit7 => self.open(AppPage::Games),
             _ => {}
         }
     }
@@ -832,7 +954,8 @@ fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
         "tasks" | "task" | "auritask" => AppPage::Tasks,
         "store" | "auristore" => AppPage::Store,
         "network" | "aurinetwork" => AppPage::Network,
-        other => return Err(format!("unknown GUI app '{other}'; choose home, files, terminal, settings, tasks, store, or network").into()),
+        "games" | "gamecenter" | "aurigame" => AppPage::Games,
+        other => return Err(format!("unknown GUI app '{other}'; choose home, files, terminal, settings, tasks, store, network, or games").into()),
     };
     let event_loop = winit::event_loop::EventLoop::new()?;
     let mut app = NativeApp::new(start_page);
