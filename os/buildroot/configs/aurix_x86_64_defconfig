@@ -6,12 +6,10 @@ BR2_TARGET_GENERIC_ISSUE="Welcome to AURIX OS"
 BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_DEVTMPFS=y
 BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_AURIX_PATH)/board/aurix/rootfs-overlay"
 
-# Small userspace and DHCP-based wired networking.
+# Minimal userspace. Wired DHCP is provided by BusyBox.
 BR2_PACKAGE_BUSYBOX=y
-BR2_PACKAGE_WPA_SUPPLICANT=y
-BR2_PACKAGE_IW=y
 
-# Console-first kernel. Keep common VM and wired-network drivers built in.
+# Console-first kernel with common storage, display and wired-network drivers.
 BR2_LINUX_KERNEL=y
 BR2_LINUX_KERNEL_LATEST_VERSION=y
 BR2_LINUX_KERNEL_USE_DEFCONFIG=y
@@ -20,7 +18,6 @@ BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES="$(BR2_EXTERNAL_AURIX_PATH)/board/aurix/l
 BR2_LINUX_KERNEL_BZIMAGE=y
 BR2_LINUX_KERNEL_NEEDS_HOST_OPENSSL=y
 
-# Compressed initramfs; graphical stack and Vulkan are optional add-ons,
-# not dependencies of the small bootable base.
+# Compressed initramfs; desktop, Wi-Fi and Vulkan remain separate layers.
 BR2_TARGET_ROOTFS_CPIO=y
 BR2_TARGET_ROOTFS_CPIO_GZIP=y
