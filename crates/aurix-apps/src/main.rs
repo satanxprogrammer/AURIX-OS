@@ -46,7 +46,7 @@ fn main() {
             Ok(())
         }
         #[cfg(feature = "gui")]
-        "gui" => run_gui().map_err(|e| e.to_string()),
+        "gui" => run_gui(args.next().as_deref()).map_err(|e| e.to_string()),
         "help" | "--help" | "-h" => {
             println!("AURIX standalone apps\n\nUsage: aurix-apps <gui|files|tasks|network|store> [args]\n  gui           Open the native graphical app hub\n  files [path]  Browse a directory in the terminal\n  tasks         Inspect Linux processes and memory\n  network       Inspect and control NetworkManager Wi-Fi\n  store         View the offline app catalogue\n\nBuild the GUI with: cargo run -p aurix-apps --features gui -- gui");
             Ok(())
@@ -115,7 +115,7 @@ enum FilePrompt { NewFile, NewFolder, Rename, Search }
 
 #[cfg(feature = "gui")]
 impl AppState {
-    fn new() -> Self {
+    fn new(start_page: AppPage) -> Self {
         let home = env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("."));
         let settings_path = home.join(".config/aurix/aurix.conf");
         let config = load_settings(&settings_path).unwrap_or_else(|_| default_settings());
@@ -143,6 +143,7 @@ impl AppState {
             notice: "Ready".into(),
         };
         state.refresh_files();
+        if start_page != AppPage::Home { state.open(start_page); }
         state
     }
 
@@ -603,7 +604,7 @@ impl AppState {
 }
 
 #[cfg(feature = "gui")]
-fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
+fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
     use std::num::NonZeroU32;
     use std::sync::Arc;
     use winit::{
@@ -613,6 +614,16 @@ fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
         window::Window,
     };
 
+    let start_page = match app.unwrap_or("home").to_ascii_lowercase().as_str() {
+        "home" => AppPage::Home,
+        "files" | "aurifiles" => AppPage::Files,
+        "terminal" | "term" | "auriterm" => AppPage::Terminal,
+        "settings" | "aurisettings" => AppPage::Settings,
+        "tasks" | "task" | "auritask" => AppPage::Tasks,
+        "store" | "auristore" => AppPage::Store,
+        "network" | "aurinetwork" => AppPage::Network,
+        other => return Err(format!("unknown GUI app '{other}'; choose home, files, terminal, settings, tasks, store, or network").into()),
+    };
     let event_loop = EventLoop::new()?;
     let window = Arc::new(event_loop.create_window(
         Window::default_attributes()
@@ -622,7 +633,7 @@ fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
     )?);
     let context = softbuffer::Context::new(window.clone())?;
     let mut surface = softbuffer::Surface::new(&context, window.clone())?;
-    let mut state = AppState::new();
+    let mut state = AppState::new(start_page);
     let mut cursor_y = 0.0_f64;
     window.request_redraw();
 
