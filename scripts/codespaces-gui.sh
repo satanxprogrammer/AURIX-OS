@@ -101,7 +101,9 @@ echo "Open forwarded port $DISPLAY_PORT in Codespaces, then visit:"
 echo "  /vnc.html?autoconnect=true&resize=remote"
 echo
 echo "The VNC server is localhost-only; keep Codespaces port $DISPLAY_PORT private."
-GUI_APP="${AURIX_GUI_APP:-home}"
-echo "Starting AuriApps ($GUI_APP)..." 
+echo "Building AURIX first-party app windows..."
+cargo build -p aurix-apps --features gui
+export PATH="$ROOT/target/debug:$PATH"
 
+echo "Starting AuriShell desktop..."
 cargo run -p aurix-shell --features slint-ui
