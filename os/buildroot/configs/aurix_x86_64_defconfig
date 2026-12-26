@@ -7,6 +7,12 @@ BR2_ROOTFS_DEVICE_CREATION_DYNAMIC_DEVTMPFS=y
 BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_AURIX_PATH)/board/aurix/rootfs-overlay"
 BR2_PACKAGE_BUSYBOX=y
 
+# Wired and Wi-Fi networking managed by NetworkManager.
+BR2_PACKAGE_EUDEV=y
+BR2_PACKAGE_NETWORK_MANAGER=y
+BR2_PACKAGE_NETWORK_MANAGER_CLI=y
+BR2_PACKAGE_WPA_SUPPLICANT=y
+
 # Minimal console base: graphics userspace is intentionally excluded.
 # The native desktop will be delivered as a separate optional image profile.
 BR2_TARGET_ROOTFS_CPIO=y
