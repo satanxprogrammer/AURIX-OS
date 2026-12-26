@@ -3,6 +3,7 @@
 
 #[cfg(feature = "slint-ui")]
 slint::slint! {
+    #[edition = "1.19"]
     component AppTile inherits Rectangle {
         in property <string> glyph;
         in property <string> caption;
@@ -73,15 +74,11 @@ slint::slint! {
 
         Rectangle {
             width: 100%; height: 100%;
-            background: #171020;
-
-            // Layered dusk wallpaper with a restrained, high-contrast palette.
-            Rectangle { width: 100%; height: 72%; background: #241631; }
-            Rectangle { x: parent.width * 0.56; y: parent.height * 0.12; width: 190px; height: 190px; border-radius: 95px; background: #efb5df; opacity: 0.88; }
-            Rectangle { x: -parent.width * 0.08; y: parent.height * 0.57; width: parent.width * 0.78; height: parent.height * 0.52; border-radius: 220px; background: #4b2857; }
-            Rectangle { x: parent.width * 0.30; y: parent.height * 0.64; width: parent.width * 0.82; height: parent.height * 0.46; border-radius: 220px; background: #30203f; }
-            Rectangle { x: -parent.width * 0.12; y: parent.height * 0.77; width: parent.width * 0.88; height: parent.height * 0.35; border-radius: 180px; background: #20162f; }
-            Rectangle { x: parent.width * 0.42; y: parent.height * 0.80; width: parent.width * 0.80; height: parent.height * 0.30; border-radius: 180px; background: #171020; }
+            Image {
+                source: @image-url("../assets/aurix-wallpaper.svg");
+                width: 100%; height: 100%;
+                image-fit: cover;
+            }
 
             // Desktop shortcuts launch the real standalone app processes.
             VerticalLayout {
