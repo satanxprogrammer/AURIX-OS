@@ -347,6 +347,18 @@ fn system_status_summary() -> String {
 }
 
 #[cfg(feature = "slint-ui")]
+fn push_notification(ui: &AurixDesktop, message: &str) {
+    let previous = ui.get_notification_text().to_string();
+    let history = if previous == "No new notifications" {
+        message.to_owned()
+    } else {
+        format!("{message}\n{previous}")
+    };
+    let trimmed = history.lines().take(5).collect::<Vec<_>>().join("\n");
+    ui.set_notification_text(trimmed.into());
+}
+
+#[cfg(feature = "slint-ui")]
 fn send_system_notification(summary: &str, body: &str) {
     let _ = std::process::Command::new("notify-send")
         .args(["--app-name=AURIX OS", summary, body])
@@ -407,7 +419,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
         };
         send_system_notification("AURIX application", &message);
         if let Some(ui) = weak.upgrade() {
-            ui.set_notification_text(message.clone().into());
+            push_notification(&ui, &message);
             ui.set_status_text(message.into());
         }
     });
@@ -418,7 +430,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
         if let Some(ui) = weak.upgrade() {
             let message = format!("Workspace {}", workspace + 1);
             send_system_notification("Workspace changed", &message);
-            ui.set_notification_text(message.clone().into());
+            push_notification(&ui, &message);
             ui.set_status_text(message.into());
         }
     });
@@ -448,7 +460,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
         send_system_notification("Audio", &message);
         if let Some(ui) = volume_weak.upgrade() {
             ui.set_system_text(system_status_summary().into());
-            ui.set_notification_text(message.clone().into());
+            push_notification(&ui, &message);
             ui.set_status_text(message.into());
         }
     });
@@ -466,7 +478,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
         send_system_notification("Audio", &message);
         if let Some(ui) = mute_weak.upgrade() {
             ui.set_system_text(system_status_summary().into());
-            ui.set_notification_text(message.clone().into());
+            push_notification(&ui, &message);
             ui.set_status_text(message.into());
         }
     });
@@ -481,7 +493,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
                 Err(error) => format!("Cannot request session lock: {error}"),
             };
             send_system_notification("Session", &message);
-            ui.set_notification_text(message.clone().into());
+            push_notification(&ui, &message);
             ui.set_status_text(message.into());
         }
     });
