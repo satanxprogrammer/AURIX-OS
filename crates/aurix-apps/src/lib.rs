@@ -3,6 +3,7 @@
 
 pub mod network;
 pub mod package_store;
+pub mod browser;
 pub mod files;
 #[cfg(feature = "gui")]
 pub mod terminal;
