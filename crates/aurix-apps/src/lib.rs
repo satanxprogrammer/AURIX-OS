@@ -162,7 +162,137 @@ impl AppPage {
 }
 
 /// Render a page with caller-provided live rows. Used by the standalone native app host.
+
+fn render_file_manager_window(width: u32, height: u32, pixels: &mut [u32], lines: &[String], footer: &str) {
+    if width == 0 || height == 0 { return; }
+    pixels[..(width as usize * height as usize)].fill(0x00F7F6F7);
+
+    let path = lines.first()
+        .and_then(|line| line.split_once(" — ").map(|(_, path)| path))
+        .unwrap_or("/");
+    let entries = lines.iter().skip(3).filter_map(|line| {
+        let selected = line.starts_with("> ");
+        let clean = line.trim().strip_prefix("> ").unwrap_or(line.trim());
+        if let Some(name) = clean.strip_prefix("[DIR] ") {
+            Some((name, true, selected))
+        } else if let Some(name) = clean.strip_prefix("[FILE] ") {
+            Some((name, false, selected))
+        } else {
+            None
+        }
+    }).collect::<Vec<_>>();
+
+    // Menu strip and toolbar, following a familiar desktop file-manager layout.
+    rect(pixels, width, height, 0, 0, width, 27, 0x00F8F7F8);
+    rect(pixels, width, height, 0, 26, width, 1, 0x00DAD8DC);
+    text(pixels, width, height, 12, 9, "File   Edit   View   Go   Bookmarks   Help", 0x004B4850);
+    rect(pixels, width, height, 0, 28, width, 46, 0x00F0EFF1);
+    rect(pixels, width, height, 0, 73, width, 1, 0x00D9D6DB);
+
+    // Compact navigation controls.
+    rounded_panel(pixels, width, height, 10, 37, 34, 29, 0x00FFFFFF);
+    text_scaled(pixels, width, height, 22, 45, "<", 0x005C5961, 2);
+    rounded_panel(pixels, width, height, 48, 37, 34, 29, 0x00FFFFFF);
+    text_scaled(pixels, width, height, 60, 45, ">", 0x005C5961, 2);
+    rounded_panel(pixels, width, height, 86, 37, 34, 29, 0x00FFFFFF);
+    text(pixels, width, height, 97, 47, "^", 0x005C5961);
+    rounded_panel(pixels, width, height, 124, 37, 34, 29, 0x00FFFFFF);
+    text(pixels, width, height, 135, 47, "H", 0x005C5961);
+
+    // Current-location field.
+    rounded_panel(pixels, width, height, 170, 37, width.saturating_sub(354), 29, 0x00FFFFFF);
+    rect(pixels, width, height, 181, 47, 9, 9, 0x00E16B35);
+    rect(pixels, width, height, 181, 44, 5, 4, 0x00F08C54);
+    text(pixels, width, height, 198, 47, path, 0x004A4650);
+    let actions_x = width.saturating_sub(174);
+    rounded_panel(pixels, width, height, actions_x, 37, 48, 29, 0x00FFFFFF);
+    text(pixels, width, height, actions_x + 8, 47, "+ Folder", 0x00514D55);
+    rounded_panel(pixels, width, height, actions_x + 53, 37, 43, 29, 0x00FFFFFF);
+    text(pixels, width, height, actions_x + 62, 47, "+ File", 0x00514D55);
+    rounded_panel(pixels, width, height, actions_x + 102, 37, 62, 29, 0x00FFFFFF);
+    text(pixels, width, height, actions_x + 111, 47, "Search", 0x00514D55);
+
+    // Places sidebar.
+    rect(pixels, width, height, 0, 75, 188, height.saturating_sub(115), 0x00F1F0F2);
+    rect(pixels, width, height, 187, 75, 1, height.saturating_sub(115), 0x00DAD7DC);
+    text(pixels, width, height, 16, 92, "PLACES", 0x00817B86);
+    let places = ["Home", "Desktop", "Documents", "Downloads", "Pictures", "Music", "Videos"];
+    for (index, label) in places.iter().enumerate() {
+        let y = 116 + index as u32 * 24;
+        if (path == std::env::var("HOME").unwrap_or_default() && index == 0)
+            || path.ends_with(label)
+        {
+            rounded_panel(pixels, width, height, 7, y - 4, 170, 22, 0x00E6E0EC);
+        }
+        let glyph = if index == 0 { "H" } else { "▰" };
+        text(pixels, width, height, 17, y + 2, glyph, 0x00A35B38);
+        text(pixels, width, height, 39, y + 2, label, 0x004E4A53);
+    }
+    text(pixels, width, height, 16, 301, "DEVICES", 0x00817B86);
+    text(pixels, width, height, 17, 326, "▣", 0x007D7882);
+    text(pixels, width, height, 39, 326, "File System", 0x004E4A53);
+
+    // Main folder canvas.
+    rect(pixels, width, height, 188, 75, width.saturating_sub(188), height.saturating_sub(115), 0x00FFFFFF);
+    text(pixels, width, height, 207, 91, "Name", 0x00726D77);
+    rect(pixels, width, height, 188, 108, width.saturating_sub(188), 1, 0x00ECEAED);
+
+    let tile_width = 124u32;
+    let grid_x = 198u32;
+    let grid_y = 122u32;
+    let columns = (width.saturating_sub(grid_x + 12) / tile_width).max(1) as usize;
+    for (index, (name, is_directory, selected)) in entries.iter().enumerate() {
+        let column = index % columns;
+        let row = index / columns;
+        let x = grid_x + column as u32 * tile_width;
+        let y = grid_y + row as u32 * 106;
+        if y + 98 >= height.saturating_sub(43) { continue; }
+        if *selected {
+            rounded_panel(pixels, width, height, x + 3, y, tile_width - 7, 96, 0x00E9E5F1);
+            rect(pixels, width, height, x + 4, y, tile_width - 9, 1, 0x00D1C4E1);
+        }
+        if *is_directory {
+            // Lightweight vector folder glyph, drawn directly into the framebuffer.
+            rect(pixels, width, height, x + 34, y + 20, 28, 8, 0x00F18A50);
+            rect(pixels, width, height, x + 30, y + 27, 42, 29, 0x00D95F2E);
+            rect(pixels, width, height, x + 32, y + 30, 38, 2, 0x00F79B63);
+            rect(pixels, width, height, x + 30, y + 52, 42, 4, 0x00C94F25);
+        } else {
+            rect(pixels, width, height, x + 37, y + 15, 30, 43, 0x00E7E4E8);
+            rect(pixels, width, height, x + 40, y + 18, 24, 37, 0x00FFFFFF);
+            rect(pixels, width, height, x + 45, y + 29, 14, 2, 0x00B9B2BF);
+            rect(pixels, width, height, x + 45, y + 35, 14, 2, 0x00B9B2BF);
+            rect(pixels, width, height, x + 45, y + 41, 10, 2, 0x00B9B2BF);
+        }
+        let label = name.chars().take(17).collect::<String>();
+        let label_width = label.chars().count() as u32 * 8;
+        let label_x = x + (tile_width.saturating_sub(label_width)) / 2;
+        text(pixels, width, height, label_x, y + 69, &label, 0x004A4650);
+    }
+    if entries.is_empty() {
+        text(pixels, width, height, grid_x + 18, grid_y + 24, "This folder is empty", 0x00817B86);
+    }
+
+    // Status bar.
+    let footer_y = height.saturating_sub(39);
+    rect(pixels, width, height, 0, footer_y, width, 39, 0x00F1F0F2);
+    rect(pixels, width, height, 0, footer_y, width, 1, 0x00DAD7DC);
+    let count_text = format!("{} items", entries.len());
+    text(pixels, width, height, 15, footer_y + 15, &count_text, 0x006D6872);
+    text(pixels, width, height, 116, footer_y + 15, footer, 0x007B7580);
+}
+
 pub fn render_app_lines(width: u32, height: u32, pixels: &mut [u32], page: AppPage, lines: &[String], footer: &str) {
+    if page == AppPage::Files
+        && lines.first().is_some_and(|line| {
+            (line.starts_with("AURIFILES / FILES") || line.starts_with("AURIFILES / SEARCH"))
+                && line.contains(" — ")
+        })
+    {
+        render_file_manager_window(width, height, pixels, lines, footer);
+        return;
+    }
+
     let len = width as usize * height as usize;
     if width == 0 || height == 0 || pixels.len() < len { return; }
 
@@ -392,6 +522,22 @@ fn text(p: &mut [u32], w: u32, h: u32, x: u32, y: u32, value: &str, color: u32) 
 mod tests {
     use super::*;
     use aurix_core::LayoutMode;
+    #[test]
+    fn files_page_uses_the_file_manager_surface() {
+        let mut pixels = vec![0; 1000 * 680];
+        let rows = vec![
+            "AURIFILES / FILES & FOLDERS — /home/test".to_owned(),
+            "Enter: open/edit".to_owned(),
+            "F5: refresh".to_owned(),
+            "> [DIR] Documents".to_owned(),
+            "  [DIR] Downloads".to_owned(),
+            "  [FILE] notes.txt".to_owned(),
+        ];
+        render_app_lines(1000, 680, &mut pixels, AppPage::Files, &rows, "Ready");
+        assert_eq!(pixels[0], 0x00F8F7F8);
+        assert!(pixels.iter().any(|pixel| *pixel == 0x00D95F2E));
+    }
+
     #[test]
     fn app_ui_renders_inside_framebuffer() {
         let mut pixels = vec![0; 640 * 400];
