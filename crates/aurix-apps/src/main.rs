@@ -109,6 +109,7 @@ fn discover_games() -> Vec<GameEntry> {
             if path.extension().and_then(|value| value.to_str()) != Some("desktop") { continue; }
             let Ok(contents) = std::fs::read_to_string(&path) else { continue; };
             let mut in_entry = false;
+            let mut entry_type = None;
             let mut name = None;
             let mut exec = None;
             let mut categories = String::new();
@@ -117,12 +118,14 @@ fn discover_games() -> Vec<GameEntry> {
                 let line = line.trim();
                 if line.starts_with('[') { in_entry = line == "[Desktop Entry]"; continue; }
                 if !in_entry || line.starts_with('#') { continue; }
+                if let Some(value) = line.strip_prefix("Type=") { entry_type = Some(value.trim().to_owned()); }
                 if let Some(value) = line.strip_prefix("Name=") { name = Some(value.trim().to_owned()); }
                 if let Some(value) = line.strip_prefix("Exec=") { exec = Some(value.trim().to_owned()); }
                 if let Some(value) = line.strip_prefix("Categories=") { categories = value.to_ascii_lowercase(); }
                 if line == "Hidden=true" || line == "NoDisplay=true" { hidden = true; }
             }
-            if hidden || !categories.split(';').any(|category| category.contains("game")) { continue; }
+            if hidden || entry_type.as_deref() != Some("Application")
+                || !categories.split(';').any(|category| category.contains("game")) { continue; }
             let (Some(name), Some(exec)) = (name, exec) else { continue; };
             if parse_desktop_exec(&exec).is_none() { continue; }
             games.push(GameEntry { name, exec, source: path.display().to_string() });
@@ -964,4 +967,22 @@ fn run_gui(app: Option<&str>) -> Result<(), Box<dyn std::error::Error>> {
         return Err(error.into());
     }
     Ok(())
+}
+
+
+#[cfg(all(test, feature = "gui"))]
+mod game_center_tests {
+    use super::*;
+
+    #[test]
+    fn parses_quoted_game_commands_without_a_shell() {
+        let (program, args) = parse_desktop_exec(r#""/opt/My Games/game" --fullscreen %U"#).unwrap();
+        assert_eq!(program, "/opt/My Games/game");
+        assert_eq!(args, vec!["--fullscreen"]);
+    }
+
+    #[test]
+    fn rejects_unclosed_desktop_exec_quotes() {
+        assert!(parse_desktop_exec(r#""/opt/game --fullscreen"#).is_none());
+    }
 }
