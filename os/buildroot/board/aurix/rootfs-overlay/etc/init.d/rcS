@@ -9,6 +9,18 @@ mount -t devpts devpts /dev/pts
 mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run
 hostname aurix
 
+# Start Buildroot package services (D-Bus, device manager, networking).
+for service in /etc/init.d/S??*; do
+  [ -x "$service" ] || continue
+  "$service" start || printf '  Service start failed: %s\\n' "$service"
+done
+
+# Enable networking and Wi-Fi radios when NetworkManager is installed.
+if command -v nmcli >/dev/null 2>&1; then
+  nmcli networking on >/dev/null 2>&1 || true
+  nmcli radio wifi on >/dev/null 2>&1 || true
+fi
+
 printf '\n'
 printf '  AURIX OS - independent development root filesystem\n'
 printf '  Kernel: '
@@ -41,4 +53,12 @@ if command -v aurix-apps >/dev/null 2>&1; then
   printf '\n'
 fi
 
+if command -v nmcli >/dev/null 2>&1; then
+  printf '  NetworkManager status:\n'
+  nmcli general status || true
+  nmcli device status || true
+else
+  printf '  Network manager: not installed\n'
+fi
+printf '\n'
 printf '  Login prompt starting on tty1.\n\n'
