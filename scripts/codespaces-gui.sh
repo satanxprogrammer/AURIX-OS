@@ -14,9 +14,9 @@ require_command() {
   command -v "$1" >/dev/null 2>&1
 }
 
-if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command fluxbox || ! require_command xdpyinfo; then
+if ! require_command Xvfb || ! require_command x11vnc || ! require_command websockify || ! require_command xdpyinfo; then
   if ! command -v apt-get >/dev/null 2>&1; then
-    echo "Missing Xvfb/x11vnc/websockify/fluxbox. Install them with your distro package manager." >&2
+    echo "Missing Xvfb/x11vnc/websockify/fluxbox. Install Xvfb, x11vnc, websockify and x11-utils with your distro package manager." >&2
     exit 1
   fi
   if [[ "$(id -u)" -eq 0 ]]; then
@@ -24,11 +24,11 @@ if ! require_command Xvfb || ! require_command x11vnc || ! require_command webso
   elif command -v sudo >/dev/null 2>&1; then
     APT=(sudo apt-get)
   else
-    echo "Install dependencies with sudo: xvfb x11vnc novnc websockify fluxbox x11-utils libxkbcommon-x11-0" >&2
+    echo "Install dependencies with sudo: xvfb x11vnc novnc websockify x11-utils libxkbcommon-x11-0" >&2
     exit 1
   fi
   "${APT[@]}" update
-  "${APT[@]}" install -y xvfb x11vnc novnc websockify fluxbox x11-utils
+  "${APT[@]}" install -y xvfb x11vnc novnc websockify x11-utils
 fi
 
 NOVNC_WEB=""
@@ -48,6 +48,13 @@ chmod 700 "$RUNTIME_DIR"
 
 export DISPLAY="$DISPLAY_NUMBER"
 export XDG_RUNTIME_DIR="$RUNTIME_DIR"
+
+# Prevent duplicate display stacks from competing for :99 / 5900 / 6080.
+exec 9>"$RUNTIME_DIR/codespaces-gui.lock"
+if ! flock -n 9; then
+  echo "AURIX GUI is already running. Reuse forwarded port $DISPLAY_PORT instead of starting another copy." >&2
+  exit 1
+fi
 
 PIDS=()
 cleanup() {
@@ -73,16 +80,14 @@ if ! xdpyinfo -display "$DISPLAY" >/dev/null 2>&1; then
   exit 1
 fi
 
-fluxbox >/tmp/aurix-fluxbox.log 2>&1 &
-PIDS+=("$!")
 x11vnc -display "$DISPLAY" -localhost -forever -shared -nopw -rfbport "$VNC_PORT" >/tmp/aurix-x11vnc.log 2>&1 &
 PIDS+=("$!")
 websockify --web="$NOVNC_WEB" "0.0.0.0:$DISPLAY_PORT" "localhost:$VNC_PORT" >/tmp/aurix-websockify.log 2>&1 &
 PIDS+=("$!")
 
 sleep 1
-if ! kill -0 "${PIDS[1]}" 2>/dev/null || ! kill -0 "${PIDS[2]}" 2>/dev/null || ! kill -0 "${PIDS[3]}" 2>/dev/null; then
-  echo "A display service failed to start. Check /tmp/aurix-{fluxbox,x11vnc,websockify}.log" >&2
+if ! kill -0 "${PIDS[1]}" 2>/dev/null || ! kill -0 "${PIDS[2]}" 2>/dev/null; then
+  echo "A display service failed to start. Check /tmp/aurix-{xvfb,x11vnc,websockify}.log" >&2
   exit 1
 fi
 
