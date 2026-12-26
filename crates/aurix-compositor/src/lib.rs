@@ -14,7 +14,7 @@ pub mod drm_probe;
 pub enum Backend {
     /// Nested window useful for development and virtual machines.
     Winit,
-    /// Direct display output through DRM/KMS (not implemented yet).
+    /// Direct DRM device initialization and output discovery; rendering is not implemented yet.
     Drm,
 }
 
