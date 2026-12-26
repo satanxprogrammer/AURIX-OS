@@ -52,10 +52,37 @@ fn main() {
     if let Err(error) = result { eprintln!("aurix-apps: {error}"); process::exit(1); }
 }
 
+fn network_cli(args: Vec<String>) -> Result<(), String> {
+    match args.first().map(String::as_str).unwrap_or("status") {
+        "status" => {
+            let snapshot = network::snapshot()?;
+            println!("Wi-Fi: {}", if snapshot.wifi_enabled { "enabled" } else { "disabled" });
+            println!("Interface: {}", snapshot.interface.as_deref().unwrap_or("none"));
+            println!("State: {}", snapshot.state);
+            println!("Active profile: {}", snapshot.active_connection.as_deref().unwrap_or("none"));
+            println!("Nearby networks:");
+            for item in snapshot.networks {
+                println!("{} {:>3}%  {:<24} {}", if item.in_use { "*" } else { " " }, item.signal, item.ssid, item.security);
+            }
+        }
+        "on" => network::set_wifi_enabled(true)?,
+        "off" => network::set_wifi_enabled(false)?,
+        "scan" => { network::rescan()?; println!("Wi-Fi scan requested."); }
+        "disconnect" => network::disconnect_wifi()?,
+        "connect" => {
+            let profile = args.get(1).ok_or("usage: aurix-apps network connect <saved-profile-name>")?;
+            network::connect_saved_profile(profile)?;
+        }
+        _ => return Err("usage: aurix-apps network [status|on|off|scan|disconnect|connect <saved-profile>]".into()),
+    }
+    Ok(())
+}
+
 #[cfg(feature = "gui")]
 #[derive(Debug)]
 struct AppState {
-    page: AppPage,\n    network: Option<network::NetworkSnapshot>,
+    page: AppPage,
+    network: Option<network::NetworkSnapshot>,
     previous_page: AppPage,
     current_dir: PathBuf,
     files: Vec<FileEntry>,
@@ -76,7 +103,8 @@ impl AppState {
         let config = load_settings(&settings_path).unwrap_or_else(|_| default_settings());
         let current_dir = env::current_dir().unwrap_or(home);
         let mut state = Self {
-            page: AppPage::Home,\n            network: None,
+            page: AppPage::Home,
+            network: None,
             previous_page: AppPage::Home,
             current_dir,
             files: Vec::new(),
@@ -105,10 +133,15 @@ impl AppState {
         self.selected = 0;
         self.preview = None;
         if page == AppPage::Tasks { self.notice = "Live process snapshot".into(); }
-        if page == AppPage::Files { self.refresh_files(); }\n        if page == AppPage::Network { self.refresh_network(); }
+        if page == AppPage::Files { self.refresh_files(); }
+        if page == AppPage::Network { self.refresh_network(); }
     }
 
-    fn refresh_network(&mut self) {\n        match network::snapshot() { Ok(snapshot) => { self.network = Some(snapshot); self.notice = "Network status refreshed".into(); }, Err(error) => self.notice = error }\n    }\n\n    fn back(&mut self) {
+    fn refresh_network(&mut self) {
+        match network::snapshot() { Ok(snapshot) => { self.network = Some(snapshot); self.notice = "Network status refreshed".into(); }, Err(error) => self.notice = error }
+    }
+
+    fn back(&mut self) {
         if self.preview.is_some() { self.preview = None; return; }
         if self.page == AppPage::Files {
             if let Some(parent) = self.current_dir.parent() { self.current_dir = parent.to_path_buf(); self.refresh_files(); return; }
@@ -120,7 +153,7 @@ impl AppState {
     fn activate(&mut self) {
         match self.page {
             AppPage::Home => {
-                let page = match self.selected { 0 => AppPage::Files, 1 => AppPage::Terminal, 2 => AppPage::Settings, 3 => AppPage::Tasks, _ => AppPage::Store };
+                let page = match self.selected { 0 => AppPage::Files, 1 => AppPage::Terminal, 2 => AppPage::Settings, 3 => AppPage::Tasks, 4 => AppPage::Store, _ => AppPage::Network };
                 self.open(page);
             }
             AppPage::Files => {
@@ -137,11 +170,26 @@ impl AppState {
             }
             AppPage::Terminal => self.run_terminal_command(),
             AppPage::Settings => self.save_current_settings(),
+            AppPage::Network => self.network_action(),
             AppPage::Tasks | AppPage::Store => {}
         }
     }
 
-    fn network_action(&mut self) {\n        let Some(snapshot) = self.network.clone() else { self.refresh_network(); return; };\n        let result = match self.selected {\n            0 => network::set_wifi_enabled(!snapshot.wifi_enabled),\n            1 => network::rescan(),\n            2 => network::disconnect_wifi(),\n            index => snapshot.networks.get(index.saturating_sub(3))\n                .ok_or_else(|| "select a listed Wi-Fi network".to_owned())\n                .and_then(|item| network::connect_saved_profile(&item.ssid)),\n        };\n        self.notice = match result { Ok(()) => "Network command completed".into(), Err(error) => error };\n        self.refresh_network();\n    }\n\n    fn run_terminal_command(&mut self) {
+    fn network_action(&mut self) {
+        let Some(snapshot) = self.network.clone() else { self.refresh_network(); return; };
+        let result = match self.selected {
+            0 => network::set_wifi_enabled(!snapshot.wifi_enabled),
+            1 => network::rescan(),
+            2 => network::disconnect_wifi(),
+            index => snapshot.networks.get(index.saturating_sub(3))
+                .ok_or_else(|| "select a listed Wi-Fi network".to_owned())
+                .and_then(|item| network::connect_saved_profile(&item.ssid)),
+        };
+        self.notice = match result { Ok(()) => "Network command completed".into(), Err(error) => error };
+        self.refresh_network();
+    }
+
+    fn run_terminal_command(&mut self) {
         let command = self.terminal_input.trim().to_owned();
         self.terminal_input.clear();
         if command.is_empty() { return; }
@@ -176,7 +224,8 @@ impl AppState {
                     "AuriTerm      Run programs with arguments",
                     "AuriSettings  Change desktop preferences",
                     "AuriTask      Inspect processes and memory",
-                    "AuriStore     Browse the built-in app catalogue",\n                    "AuriNetwork   Manage Wi-Fi and connections",
+                    "AuriStore     Browse the built-in app catalogue",
+                    "AuriNetwork   Manage Wi-Fi and connections",
                 ];
                 let mut rows = apps.iter().enumerate().map(|(i, label)| format!("{} {}", if i == self.selected { ">" } else { " " }, label)).collect::<Vec<_>>();
                 rows.push(String::new());
@@ -200,6 +249,22 @@ impl AppState {
                 let mut result = vec!["Enter a program followed by arguments. Commands are launched directly; pipes and shell syntax are not interpreted.".into(), String::new()];
                 result.extend(self.terminal_output.iter().rev().take(14).cloned().collect::<Vec<_>>().into_iter().rev());
                 result.push(format!("> {}", self.terminal_input));
+                result
+            }
+            AppPage::Network => {
+                let mut result = vec![
+                    "NETWORKMANAGER / NMCLI".into(),
+                    format!("{} Wi-Fi: {}", if self.selected == 0 { ">" } else { " " }, self.network.as_ref().is_some_and(|n| n.wifi_enabled).then_some("enabled").unwrap_or("disabled")),
+                    format!("{} Rescan nearby networks", if self.selected == 1 { ">" } else { " " }),
+                    format!("{} Disconnect Wi-Fi", if self.selected == 2 { ">" } else { " " }),
+                ];
+                if let Some(snapshot) = &self.network {
+                    result.push(format!("Interface: {} | state: {}", snapshot.interface.as_deref().unwrap_or("none"), snapshot.state));
+                    result.push(format!("Active profile: {}", snapshot.active_connection.as_deref().unwrap_or("none")));
+                    result.push("Nearby networks (Enter activates a saved profile with matching SSID):".into());
+                    result.extend(snapshot.networks.iter().enumerate().take(30).map(|(i, n)| format!("{} {}  {}%  {}", if self.selected == i + 3 { ">" } else if n.in_use { "*" } else { " " }, n.ssid, n.signal, n.security)));
+                } else { result.push("Network status unavailable; install NetworkManager and nmcli.".into()); }
+                result.push("Enter: activate selected row | F5: rescan".into());
                 result
             }
             AppPage::Settings => vec![
@@ -248,7 +313,8 @@ impl AppState {
                 let index = row - 2;
                 if index < self.files.len() { self.selected = index; self.activate(); }
             }
-            AppPage::Settings if row < 5 => { self.selected = row; }\n            AppPage::Network if row < 3 + self.network.as_ref().map_or(0, |n| n.networks.len()) => { self.selected = row; self.activate(); }
+            AppPage::Settings if row < 5 => { self.selected = row; }
+            AppPage::Network if row < 3 + self.network.as_ref().map_or(0, |n| n.networks.len()) => { self.selected = row; self.activate(); }
             _ => {}
         }
     }
@@ -290,7 +356,8 @@ impl AppState {
             K::Digit2 => self.open(AppPage::Terminal),
             K::Digit3 => self.open(AppPage::Settings),
             K::Digit4 => self.open(AppPage::Tasks),
-            K::Digit5 => self.open(AppPage::Store),\n            K::Digit6 => self.open(AppPage::Network),
+            K::Digit5 => self.open(AppPage::Store),
+            K::Digit6 => self.open(AppPage::Network),
             _ => {
                 if self.page == AppPage::Terminal {
                     if key == K::Backspace { self.terminal_input.pop(); }
