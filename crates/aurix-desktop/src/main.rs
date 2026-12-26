@@ -1,6 +1,11 @@
+use aurix_theme::ThemeManager;
 use gtk::prelude::*;
 use gtk::{Application, ApplicationWindow, Box as GtkBox, Button, Label, Orientation};
 use std::process::Command;
+
+fn css_color(color: aurix_theme::Color) -> String {
+    format!("#{:02x}{:02x}{:02x}", color.red, color.green, color.blue)
+}
 
 fn app_binary() -> std::path::PathBuf {
     if let Ok(path) = std::env::var("AURIX_APPS_BIN") { return path.into(); }
@@ -24,6 +29,8 @@ fn launch(name: &'static str) {
 fn main() -> glib::ExitCode {
     let app = Application::new(Some("org.aurix.desktop"), Default::default());
     app.connect_activate(|app| {
+        let theme = ThemeManager::default().snapshot().theme;
+        let palette = theme.palette;
         let window = ApplicationWindow::new(app);
         window.set_title("AURIX Desktop");
         window.set_decorated(false);
@@ -72,8 +79,13 @@ fn main() -> glib::ExitCode {
 
         let wallpaper = concat!(env!("CARGO_MANIFEST_DIR"), "/../aurix-ui/assets/aurix-wallpaper.svg");
         let css = format!(
-            "window {{ background: #0c0819; }} .aurix-root {{ background-image: url('{}'); background-size: cover; background-position: center; }} .aurix-panel {{ background: rgba(20,12,34,0.88); border-radius: 12px; color: #f6edff; }} .brand {{ color: #e5c8ff; font-weight: bold; }} .dock {{ background: rgba(31,20,48,0.90); border: 1px solid rgba(190,126,235,0.42); border-radius: 18px; padding: 8px; }} .dock-button {{ min-width: 42px; min-height: 42px; color: #f6edff; background: rgba(112,72,145,0.42); border: 1px solid rgba(190,126,235,0.22); border-radius: 10px; font-size: 20px; }} .dock-button:hover {{ background: rgba(190,126,235,0.58); }}",
-            wallpaper
+            "window {{ background: {}; }} .aurix-root {{ background-image: url('{}'); background-size: cover; background-position: center; }} .aurix-panel {{ background: {}; border-radius: 12px; color: {}; }} .brand {{ color: {}; font-weight: bold; }} .dock {{ background: {}; border: 1px solid {}; border-radius: 18px; padding: 8px; }} .dock-button {{ min-width: 42px; min-height: 42px; color: {}; background: {}; border: 1px solid {}; border-radius: 10px; font-size: 20px; }} .dock-button:hover {{ background: {}; }}",
+            css_color(palette.background), wallpaper,
+            css_color(palette.surface), css_color(palette.text),
+            css_color(palette.accent_hover), css_color(palette.surface),
+            css_color(palette.border), css_color(palette.text),
+            css_color(palette.surface_elevated), css_color(palette.border),
+            css_color(palette.accent)
         );
         let provider = gtk::CssProvider::new();
         if let Err(error) = provider.load_from_data(css.as_bytes()) {
