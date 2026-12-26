@@ -18,7 +18,7 @@ slint::slint! {
             Text {
                 text: "AURIX OS";
                 color: #f2f6fc;
-                font-size:  thirty := 30px;
+                font-size: 30px;
                 horizontal-alignment: center;
             }
 
