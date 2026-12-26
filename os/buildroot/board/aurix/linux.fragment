@@ -1,20 +1,4 @@
-# Firmware framebuffer and common virtual display adapters.
-CONFIG_DRM=y
-CONFIG_DRM_KMS_HELPER=y
-CONFIG_DRM_SIMPLEDRM=y
-CONFIG_DRM_VIRTIO_GPU=y
-CONFIG_FB=y
-CONFIG_FRAMEBUFFER_CONSOLE=y
-CONFIG_INPUT=y
-CONFIG_INPUT_EVDEV=y
-CONFIG_HID=y
-CONFIG_HID_GENERIC=y
-CONFIG_VT=y
-CONFIG_VT_CONSOLE=y
-CONFIG_DEVTMPFS=y
-CONFIG_DEVTMPFS_MOUNT=y
-
-# Persistent storage: SATA/AHCI, NVMe, VirtIO, USB mass storage and filesystems.
+# Built-in storage drivers needed to boot from common physical and virtual disks.
 CONFIG_ATA=y
 CONFIG_SATA_AHCI=y
 CONFIG_BLK_DEV_NVME=y
@@ -31,7 +15,7 @@ CONFIG_MSDOS_PARTITION=y
 CONFIG_EFI_PARTITION=y
 CONFIG_TMPFS=y
 
-# Common wired adapters for physical systems and virtual machines.
+# Wired networking only; Wi-Fi and graphics are optional layers.
 CONFIG_NETDEVICES=y
 CONFIG_ETHERNET=y
 CONFIG_E1000=y
@@ -39,4 +23,3 @@ CONFIG_E1000E=y
 CONFIG_VIRTIO_NET=y
 CONFIG_VMXNET3=y
 CONFIG_R8169=y
-
