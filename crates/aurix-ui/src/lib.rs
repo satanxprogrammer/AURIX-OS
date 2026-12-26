@@ -1,218 +1,177 @@
-//! Shared native UI framework boundary for AURIX first-party applications.
-//!
-//! Slint is opt-in so console-first and lightweight CLI builds do not pull a
-//! desktop windowing stack into their dependency graph.
+//! AURIX desktop shell UI. Slint is optional so headless/core builds stay small.
 
 #[cfg(feature = "slint-ui")]
 slint::slint! {
-    component AurixButton inherits Rectangle {
-        in property <string> text;
-        callback clicked();
-        height: 34px;
-        background: #1b2d49;
-        border-color: #35577e;
+    component DockItem inherits Rectangle {
+        in property <string> glyph;
+        in property <string> caption;
+        callback activated();
+        width: 54px;
+        height: 58px;
+        background: #ffffff12;
+        border-radius: 13px;
         border-width: 1px;
-        border-radius: 8px;
-        Text {
-            text: root.text;
-            color: #e7f0ff;
-            font-size: 12px;
-            font-weight: 600;
-            horizontal-alignment: center;
-            vertical-alignment: center;
+        border-color: #ffffff20;
+        VerticalLayout {
+            alignment: center;
+            spacing: 1px;
+            Text {
+                text: root.glyph;
+                color: #f5e9ff;
+                font-size: 23px;
+                horizontal-alignment: center;
+            }
+            Text {
+                text: root.caption;
+                color: #d8c8e8;
+                font-size: 8px;
+                horizontal-alignment: center;
+            }
         }
-        TouchArea { clicked => { root.clicked(); } }
+        TouchArea { clicked => { root.activated(); } }
     }
 
-    component AppTile inherits Rectangle {
+    component FolderTile inherits Rectangle {
         in property <string> glyph;
-        in property <string> app_name;
-        in property <string> detail;
-        callback open();
-        background: #17243a;
-        border-color: #293e5c;
-        border-width: 1px;
-        border-radius: 12px;
-        min-height: 142px;
+        in property <string> caption;
+        width: 104px;
+        height: 82px;
+        background: #ffffff08;
+        border-radius: 9px;
         VerticalLayout {
-            padding: 15px;
-            spacing: 7px;
-            Text { text: root.glyph; color: #82b9ff; font-size: 24px; }
-            Text { text: root.app_name; color: #edf4ff; font-size: 16px; font-weight: 700; }
-            Text { text: root.detail; color: rgb(142, 165, 194); font-size: 11px; wrap: word-wrap; }
-            AurixAurixButton { text: "Open application"; clicked => { root.open(); } }
+            alignment: center;
+            spacing: 4px;
+            Text { text: root.glyph; color: #d8c1ff; font-size: 28px; horizontal-alignment: center; }
+            Text { text: root.caption; color: #e9def3; font-size: 10px; horizontal-alignment: center; }
         }
     }
 
     export component AurixDesktop inherits Window {
-        title: "AuriShell — AURIX OS";
-        width: 1180px;
-        height: 760px;
+        title: "AURIX OS";
+        width: 1280px;
+        height: 800px;
         full-screen: true;
-        background: #0a101b;
+        background: #160d27;
 
-        in-out property <string> status_text: "All systems ready";
-        in-out property <string> active_section: "Overview";
         callback launch_app(string);
+        in-out property <string> status_text: "AURIX session ready";
 
-        VerticalLayout {
-            spacing: 0px;
-
-            // System bar
+        // Desktop wallpaper: layered violet night sky, moon and distant terrain.
+        Rectangle {
+            background: #1a0d2d;
+            Rectangle { x: 0px; y: 0px; width: 100%; height: 62%; background: #241039; opacity: 0.65; }
+            Rectangle { x: 16%; y: 9%; width: 260px; height: 260px; border-radius: 130px; background: #e9a1e8; opacity: 0.92; }
+            Rectangle { x: 18%; y: 11%; width: 250px; height: 250px; border-radius: 125px; background: #b96acb; opacity: 0.42; }
+            Rectangle { x: 0px; y: 57%; width: 100%; height: 43%; background: #32134a; border-radius: 40% 40% 0px 0px; }
+            Rectangle { x: 0px; y: 69%; width: 100%; height: 31%; background: #1b102e; border-radius: 45% 45% 0px 0px; }
+            Rectangle { x: 0px; y: 82%; width: 100%; height: 18%; background: #100b20; border-radius: 35% 35% 0px 0px; }
+            // Top system panel
             Rectangle {
-                background: #111c2b;
-                min-height: 54px;
+                x: 0px; y: 0px; width: 100%; height: 30px;
+                background: #171323e8;
                 HorizontalLayout {
-                    padding-left: 22px;
-                    padding-right: 22px;
-                    alignment: center;
-                    spacing: 12px;
-                    Rectangle { width: 27px; height: 27px; background: #438de8; border-radius: 8px;
-                        Text { text: "A"; color: #ffffff; font-size: 17px; font-weight: 800; horizontal-alignment: center; vertical-alignment: center; }
-                    }
-                    Text { text: "AURIX"; color: #f3f7ff; font-size: 19px; font-weight: 800; }
-                    Text { text: "OS"; color: #7fa7d4; font-size: 11px; }
+                    padding-left: 13px; padding-right: 13px; spacing: 10px; alignment: center;
+                    Text { text: "◢"; color: #f2eaff; font-size: 13px; }
+                    Text { text: "AURIX"; color: #f4eaff; font-size: 10px; font-weight: 700; }
                     Rectangle { }
-                    Text { text: "WORKSPACE  01"; color: #829ab8; font-size: 10px; letter-spacing: 1px; }
-                    Rectangle { width: 1px; height: 20px; background: #2b3a50; }
-                    Text { text: "●  SYSTEM ONLINE"; color: #83d6b0; font-size: 10px; }
+                    Text { text: "19:13   ☼"; color: #f0e9f7; font-size: 11px; }
+                    Rectangle { }
+                    Text { text: "◆   ▣   ◖))   ⚙   ▣   ▾"; color: #eee4f6; font-size: 12px; }
                 }
             }
-
-            HorizontalLayout {
-                spacing: 0px;
-
-                // Navigation rail
-                Rectangle {
-                    background: #0e1827;
-                    width: 208px;
-                    VerticalLayout {
-                        padding: 15px;
-                        spacing: 8px;
-                        Text { text: "YOUR SPACE"; color: #607b9b; font-size: 10px; letter-spacing: 1px; }
-                        Button { text: "⌂   Overview"; clicked => { root.active_section = "Overview"; root.status_text = "Desktop overview"; } }
-                        Button { text: "▣   Files"; clicked => { root.launch_app("files"); } }
-                        Button { text: ">_   Terminal"; clicked => { root.launch_app("terminal"); } }
-                        Button { text: "⌘   Tasks"; clicked => { root.launch_app("tasks"); } }
-                        Button { text: "◈   Network"; clicked => { root.launch_app("network"); } }
-                        Button { text: "⚙   Settings"; clicked => { root.launch_app("settings"); } }
-                        Rectangle { height: 1px; background: #26364b; }
-                        Text { text: "DISCOVER"; color: #607b9b; font-size: 10px; letter-spacing: 1px; }
-                        Button { text: "⬡   App Store"; clicked => { root.launch_app("store"); } }
-                        Button { text: "▸   Game Center"; clicked => { root.launch_app("games"); } }
-                        Rectangle { }
+            // Floating file manager window
+            Rectangle {
+                x: 38%; y: 17%; width: 46%; height: 59%;
+                background: #241b31f2;
+                border-color: #a88bbd80; border-width: 1px; border-radius: 11px;
+                VerticalLayout {
+                    spacing: 0px;
+                    Rectangle {
+                        height: 34px; background: #1b1726;
+                        HorizontalLayout {
+                            padding-left: 12px; padding-right: 12px; alignment: center; spacing: 7px;
+                            Text { text: "●"; color: #d9c4ed; font-size: 12px; }
+                            Text { text: "●"; color: #a98abf; font-size: 12px; }
+                            Text { text: "Files — AURIX"; color: #e9def3; font-size: 11px; }
+                            Rectangle { }
+                            Text { text: "●  ●  ●"; color: #d5a6d6; font-size: 11px; }
+                        }
+                    }
+                    Rectangle {
+                        height: 28px; background: #21192d;
+                        HorizontalLayout {
+                            padding-left: 12px; padding-right: 12px; alignment: center; spacing: 15px;
+                            Text { text: "File    Edit    View    Go    Tools"; color: #cdbbdc; font-size: 10px; }
+                            Rectangle { }
+                            Text { text: "⌕    ▦    ⋮"; color: #dfd0eb; font-size: 12px; }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 0px;
                         Rectangle {
-                            background: #14243a;
-                            border-radius: 10px;
-                            min-height: 88px;
+                            width: 26%; background: #32213c;
                             VerticalLayout {
-                                padding: 11px;
-                                spacing: 5px;
-                                Text { text: "AURIX CORE"; color: #8dbaff; font-size: 10px; font-weight: 700; }
-                                Text { text: "Alpine Linux"; color: #e0eafa; font-size: 12px; }
-                                Text { text: "musl  ·  OpenRC  ·  Rust"; color: #8299b6; font-size: 9px; }
+                                padding: 10px; spacing: 9px;
+                                Text { text: "PLACES"; color: #a98abf; font-size: 9px; }
+                                Text { text: "⌂  Home"; color: #f1e6f8; font-size: 11px; }
+                                Text { text: "▣  Desktop"; color: #d6c5e2; font-size: 10px; }
+                                Text { text: "▤  Documents"; color: #d6c5e2; font-size: 10px; }
+                                Text { text: "⇩  Downloads"; color: #d6c5e2; font-size: 10px; }
+                                Text { text: "♫  Music"; color: #d6c5e2; font-size: 10px; }
+                                Text { text: "▧  Pictures"; color: #d6c5e2; font-size: 10px; }
+                                Text { text: "▸  Videos"; color: #d6c5e2; font-size: 10px; }
+                                Text { text: "NETWORK"; color: #a98abf; font-size: 9px; }
+                                Text { text: "◈  Network"; color: #d6c5e2; font-size: 10px; }
+                                Rectangle { }
+                            }
+                        }
+                        Rectangle {
+                            background: #281d35;
+                            VerticalLayout {
+                                padding: 16px; spacing: 13px;
+                                Text { text: "⌂   Home"; color: #f2e8f8; font-size: 11px; }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    FolderTile { glyph: "▰"; caption: "Desktop"; }
+                                    FolderTile { glyph: "▰"; caption: "Documents"; }
+                                    FolderTile { glyph: "▰"; caption: "Downloads"; }
+                                    FolderTile { glyph: "▰"; caption: "Pictures"; }
+                                }
+                                HorizontalLayout {
+                                    spacing: 10px;
+                                    FolderTile { glyph: "♫"; caption: "Music"; }
+                                    FolderTile { glyph: "▧"; caption: "Public"; }
+                                    FolderTile { glyph: "▷"; caption: "Videos"; }
+                                    FolderTile { glyph: "▰"; caption: "Templates"; }
+                                }
+                                Rectangle { }
+                                Text { text: root.status_text; color: #bba7ca; font-size: 9px; }
                             }
                         }
                     }
                 }
-
-                // Main dashboard
-                Rectangle {
-                    background: #0b1425;
-                    Rectangle { x: 360px; y: 80px; width: 560px; height: 560px; background: #142b4c; border-radius: 280px; opacity: 0.38; }
-                    Rectangle { x: 620px; y: 220px; width: 340px; height: 340px; background: #20345a; border-radius: 170px; opacity: 0.32; }
-                    VerticalLayout {
-                        padding: 26px;
-                        spacing: 17px;
-
-                        Text { text: "AURIX OS   /   DESKTOP"; color: #6e8baa; font-size: 10px; letter-spacing: 2px; }
-                        HorizontalLayout {
-                            alignment: center;
-                            spacing: 10px;
-                            VerticalLayout {
-                                spacing: 4px;
-                                Text { text: "A desktop that stays out of your way."; color: #f0f5ff; font-size: 28px; font-weight: 750; }
-                                Text { text: "AURIX workspace  /  Lightweight by design"; color: #91a6c0; font-size: 13px; }
-                            }
-                            Rectangle { }
-                            Button { text: "Open Terminal"; clicked => { root.launch_app("terminal"); } }
-                        }
-
-                        // Workspace status cards
-                        GridLayout {
-                            spacing: 10px;
-                            Row {
-                                Rectangle {
-                                    background: #12253a; border-color: #244363; border-width: 1px; border-radius: 10px; min-height: 68px;
-                                    VerticalLayout { padding: 12px; spacing: 4px;
-                                        Text { text: "DESKTOP"; color: #7f9bb9; font-size: 9px; letter-spacing: 1px; }
-                                        Text { text: "AuriShell"; color: #eaf2ff; font-size: 16px; font-weight: 700; }
-                                    }
-                                }
-                                Rectangle {
-                                    background: #122b2a; border-color: #24504a; border-width: 1px; border-radius: 10px; min-height: 68px;
-                                    VerticalLayout { padding: 12px; spacing: 4px;
-                                        Text { text: "SESSION"; color: #82b9a9; font-size: 9px; letter-spacing: 1px; }
-                                        Text { text: "Running"; color: #c5f3df; font-size: 16px; font-weight: 700; }
-                                    }
-                                }
-                                Rectangle {
-                                    background: #202039; border-color: #3c3d66; border-width: 1px; border-radius: 10px; min-height: 68px;
-                                    VerticalLayout { padding: 12px; spacing: 4px;
-                                        Text { text: "APP LAYER"; color: #a4a1d8; font-size: 9px; letter-spacing: 1px; }
-                                        Text { text: "Native Rust"; color: #e4e1ff; font-size: 16px; font-weight: 700; }
-                                    }
-                                }
-                            }
-                        }
-
-                        Text { text: "PINNED APPLICATIONS"; color: #6e8baa; font-size: 10px; letter-spacing: 1px; }
-                        GridLayout {
-                            spacing: 11px;
-                            Row {
-                                AppTile { glyph: "▣"; app_name: "Files"; detail: "Browse folders and manage documents."; open => { root.launch_app("files"); } }
-                                AppTile { glyph: ">_"; app_name: "Terminal"; detail: "A native shell with interactive commands."; open => { root.launch_app("terminal"); } }
-                                AppTile { glyph: "⚙"; app_name: "Settings"; detail: "Personalize your desktop and workspaces."; open => { root.launch_app("settings"); } }
-                            }
-                            Row {
-                                AppTile { glyph: "◈"; app_name: "Network"; detail: "Inspect connections and Wi-Fi status."; open => { root.launch_app("network"); } }
-                                AppTile { glyph: "▤"; app_name: "Tasks"; detail: "View processes, memory and uptime."; open => { root.launch_app("tasks"); } }
-                                AppTile { glyph: "⬡"; app_name: "App Store"; detail: "Explore the AURIX application catalogue."; open => { root.launch_app("store"); } }
-                            }
-                        }
-
-                        Rectangle {
-                            background: #111d2c;
-                            border-color: #293c54;
-                            border-width: 1px;
-                            border-radius: 10px;
-                            min-height: 58px;
-                            HorizontalLayout {
-                                padding-left: 14px; padding-right: 14px; alignment: center; spacing: 10px;
-                                Rectangle { width: 7px; height: 7px; background: #78d6aa; border-radius: 4px; }
-                                VerticalLayout {
-                                    spacing: 3px;
-                                    Text { text: "ACTIVITY"; color: #718ba9; font-size: 9px; letter-spacing: 1px; }
-                                    Text { text: root.status_text; color: #d6e4f5; font-size: 12px; }
-                                }
-                                Rectangle { }
-                                Button { text: "Game Center"; clicked => { root.launch_app("games"); } }
-                            }
-                        }
-                        Rectangle { }
-                        HorizontalLayout {
-                            Text { text: "AURIX OS  ·  Alpine base  ·  Lightweight Rust desktop"; color: #526983; font-size: 9px; }
-                            Rectangle { }
-                            Text { text: "AURIX DESKTOP"; color: #526983; font-size: 9px; letter-spacing: 1px; }
-                        }
-                    }
+            }
+            // Centered translucent dock
+            Rectangle {
+                x: 27%; y: 92%; width: 46%; height: 58px;
+                background: #211a35d9;
+                border-color: #ffffff24; border-width: 1px; border-radius: 17px;
+                HorizontalLayout {
+                    padding: 5px; spacing: 6px; alignment: center;
+                    DockItem { glyph: ">_"; caption: "Term"; activated => { root.launch_app("terminal"); } }
+                    DockItem { glyph: "▰"; caption: "Files"; activated => { root.launch_app("files"); } }
+                    DockItem { glyph: "✎"; caption: "Edit"; activated => { root.launch_app("editor"); } }
+                    DockItem { glyph: "▦"; caption: "Tasks"; activated => { root.launch_app("tasks"); } }
+                    DockItem { glyph: "◈"; caption: "Network"; activated => { root.launch_app("network"); } }
+                    DockItem { glyph: "⚙"; caption: "Settings"; activated => { root.launch_app("settings"); } }
+                    DockItem { glyph: "⬡"; caption: "Store"; activated => { root.launch_app("store"); } }
+                    DockItem { glyph: "◉"; caption: "Games"; activated => { root.launch_app("games"); } }
                 }
             }
         }
     }
 }
 
-/// Start AuriShell and connect launcher actions to independent first-party app windows.
 #[cfg(feature = "slint-ui")]
 pub fn run_aurishell() -> Result<(), slint::PlatformError> {
     use std::process::Command;
@@ -222,9 +181,7 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
     let weak = ui.as_weak();
     ui.on_launch_app(move |app| {
         let app_name = app.to_string();
-        let result = Command::new("aurix-apps")
-            .args(["gui", app_name.as_str()])
-            .spawn();
+        let result = Command::new("aurix-apps").args(["gui", app_name.as_str()]).spawn();
         if let Some(ui) = weak.upgrade() {
             let message = match result {
                 Ok(_) => format!("Launching {app_name}…"),
@@ -236,7 +193,6 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
     ui.run()
 }
 
-/// Reports whether this build includes the optional Slint frontend.
 pub const fn slint_enabled() -> bool {
     cfg!(feature = "slint-ui")
 }
