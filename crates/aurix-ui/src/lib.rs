@@ -219,6 +219,15 @@ pub fn run_aurishell() -> Result<(), slint::PlatformError> {
         }
     });
 
+    let initial_clock = Command::new("date")
+        .arg("+%H:%M")
+        .output()
+        .ok()
+        .filter(|output| output.status.success())
+        .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_owned())
+        .unwrap_or_else(|| "--:--".to_owned());
+    ui.set_clock_text(initial_clock.into());
+
     let clock = Timer::default();
     let weak = ui.as_weak();
     clock.start(TimerMode::Repeated, Duration::from_secs(15), move || {
