@@ -112,7 +112,7 @@ mod tests {
     }
     #[test]
     fn ignores_hidden_ssids() {
-        let line = ":72:WPA2";
+        let line = "::72:WPA2";
         assert!(fields(line).get(1).is_some_and(|ssid| ssid.is_empty()));
     }
 }
