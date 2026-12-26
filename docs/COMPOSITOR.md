@@ -61,3 +61,26 @@ this experimental socket unless you intend to test them.
 2. Add full pointer routing, cursor rendering, and keyboard focus policy.
 3. Add a minimal AuriShell Wayland client.
 4. Add DRM/KMS only after the nested backend is stable.
+
+
+## Direct DRM session bring-up
+
+The `smithay-drm` feature enables Smithay's DRM, udev, and libseat
+backends. The first hardware milestone is an explicit device-access probe:
+
+```sh
+cargo check -p aurix-compositor --features smithay-drm
+cargo run -p aurix-compositor --features smithay-drm -- --probe-drm
+```
+
+The probe acquires the active seat through libseat, enumerates DRM primary
+nodes assigned to that seat, and attempts to open each node through the
+session API. Run it from a real local graphical/seat session; a container or
+Codespaces environment without an active seat is expected to report that
+libseat could not acquire one.
+
+This is **not yet a DRM/KMS compositor**. It does not choose connectors or
+CRTCs, create GBM/EGL render targets, configure modes, process libinput events,
+or present frames. Those are the next integration stages. The existing
+`smithay-winit` backend remains the development compositor until those
+stages are implemented and tested on hardware or a suitable VM.
