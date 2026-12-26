@@ -46,6 +46,23 @@ slint::slint! {
         }
     }
 
+    component DesktopShortcut inherits Rectangle {
+        in property <string> glyph;
+        in property <string> caption;
+        callback activated();
+        width: 76px;
+        height: 68px;
+        background: #ffffff08;
+        border-radius: 10px;
+        VerticalLayout {
+            alignment: center;
+            spacing: 3px;
+            Text { text: root.glyph; color: #f2dfff; font-size: 25px; horizontal-alignment: center; }
+            Text { text: root.caption; color: #f0e6f8; font-size: 9px; horizontal-alignment: center; }
+        }
+        TouchArea { clicked => { root.activated(); } }
+    }
+
     export component AurixDesktop inherits Window {
         title: "AURIX OS";
         width: 1280px;
@@ -67,6 +84,23 @@ slint::slint! {
             Rectangle { x: 0px; y: parent.height * 0.57; width: 100%; height: 43%; background: #32134a; border-radius: 180px; }
             Rectangle { x: 0px; y: parent.height * 0.69; width: 100%; height: 31%; background: #1b102e; border-radius: 180px; }
             Rectangle { x: 0px; y: parent.height * 0.82; width: 100%; height: 18%; background: #100b20; border-radius: 180px; }
+            // Desktop shortcuts remain outside the main window surface.
+            DesktopShortcut {
+                x: 20px; y: 58px; glyph: "▰"; caption: "Files";
+                activated => { root.launch_app("files"); }
+            }
+            DesktopShortcut {
+                x: 20px; y: 138px; glyph: ">_"; caption: "Terminal";
+                activated => { root.launch_app("terminal"); }
+            }
+            DesktopShortcut {
+                x: 20px; y: 218px; glyph: "⚙"; caption: "Settings";
+                activated => { root.launch_app("settings"); }
+            }
+            DesktopShortcut {
+                x: 20px; y: 298px; glyph: "◈"; caption: "Network";
+                activated => { root.launch_app("network"); }
+            }
             // Top system panel
             Rectangle {
                 x: 0px; y: 0px; width: 100%; height: 34px;
