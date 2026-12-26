@@ -70,7 +70,13 @@ impl PtySession {
     }
 
     pub fn try_wait(&mut self) -> Result<Option<String>, String> {
-        self.child.try_wait().map(|status| status.map(|value| value.to_string()))
+        self.child.try_wait().map(|status| status.map(|value| format!("exit code {}", value.exit_code())))
             .map_err(|e| format!("cannot poll shell process: {e}"))
+    }
+}
+
+impl Drop for PtySession {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
     }
 }
