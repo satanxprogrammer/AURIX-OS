@@ -119,19 +119,9 @@ slint::slint! {
                 image-fit: cover;
             }
 
-            // Desktop shortcuts launch the real standalone app processes.
-            VerticalLayout {
-                x: 18px; y: 64px; width: 104px; spacing: 9px;
-                DesktopShortcut { glyph: "▰"; caption: "Files"; activated => { root.launch_app("files"); } }
-                DesktopShortcut { glyph: ">_"; caption: "Terminal"; activated => { root.launch_app("terminal"); } }
-                DesktopShortcut { glyph: "⚙"; caption: "Settings"; activated => { root.launch_app("settings"); } }
-                DesktopShortcut { glyph: "◈"; caption: "Network"; activated => { root.launch_app("network"); } }
-                DesktopShortcut { glyph: "▦"; caption: "Tasks"; activated => { root.launch_app("tasks"); } }
-            }
-
             // Top panel: launcher, workspaces, clock and control-center entry.
             Rectangle {
-                x: 0px; y: 0px; width: 100%; height: 48px;
+                x: 0px; y: 0px; width: 100%; height: 34px;
                 background: #160d27; opacity: 0.94;
                 HorizontalLayout {
                     padding-left: 17px; padding-right: 17px; spacing: 12px; alignment: center;
@@ -226,17 +216,17 @@ slint::slint! {
                     Text { text: "Type an app name and press Enter, or choose below."; color: #8d7b94; font-size: 9px; }
                     HorizontalLayout {
                         spacing: 8px;
-                        AppTile { glyph: "▰"; caption: "Files"; activated => { root.launcher_open = false; root.launch_app("files"); } }
+                        AppTile { glyph: "▰"; caption: ""; activated => { root.launcher_open = false; root.launch_app("files"); } }
                         AppTile { glyph: ">_"; caption: "Terminal"; activated => { root.launcher_open = false; root.launch_app("terminal"); } }
-                        AppTile { glyph: "⚙"; caption: "Settings"; activated => { root.launcher_open = false; root.launch_app("settings"); } }
-                        AppTile { glyph: "◈"; caption: "Network"; activated => { root.launcher_open = false; root.launch_app("network"); } }
+                        AppTile { glyph: "⚙"; caption: ""; activated => { root.launcher_open = false; root.launch_app("settings"); } }
+                        AppTile { glyph: "◈"; caption: ""; activated => { root.launcher_open = false; root.launch_app("network"); } }
                     }
                     HorizontalLayout {
                         spacing: 8px;
-                        AppTile { glyph: "▦"; caption: "Tasks"; activated => { root.launcher_open = false; root.launch_app("tasks"); } }
-                        AppTile { glyph: "⬡"; caption: "Store"; activated => { root.launcher_open = false; root.launch_app("store"); } }
-                        AppTile { glyph: "✦"; caption: "Games"; activated => { root.launcher_open = false; root.launch_app("games"); } }
-                        AppTile { glyph: "⌂"; caption: "Home"; activated => { root.launcher_open = false; root.launch_app("home"); } }
+                        AppTile { glyph: "▦"; caption: ""; activated => { root.launcher_open = false; root.launch_app("tasks"); } }
+                        AppTile { glyph: "⬡"; caption: ""; activated => { root.launcher_open = false; root.launch_app("store"); } }
+                        AppTile { glyph: "✦"; caption: ""; activated => { root.launcher_open = false; root.launch_app("games"); } }
+                        AppTile { glyph: "⌂"; caption: ""; activated => { root.launcher_open = false; root.launch_app("home"); } }
                     }
                     Rectangle { }
                     Text { text: "Click outside the launcher by selecting AURIX to close it."; color: #8d7b94; font-size: 9px; }
@@ -287,19 +277,19 @@ slint::slint! {
 
             // Centered dock with app launchers. App windows are independent X11 windows.
             Rectangle {
-                x: (parent.width - 620px) / 2; y: parent.height - 78px;
-                width: 620px; height: 70px;
+                x: (parent.width - 560px) / 2; y: parent.height - 70px;
+                width: 560px; height: 60px;
                 background: #21142f; opacity: 0.94; border-color: #76538e; border-width: 1px; border-radius: 17px;
                 HorizontalLayout {
                     padding: 5px; spacing: 5px; alignment: center;
-                    DockItem { glyph: "⌂"; caption: "Home"; running: root.home_running; activated => { root.launch_app("home"); } }
-                    DockItem { glyph: "▰"; caption: "Files"; running: root.files_running; activated => { root.launch_app("files"); } }
-                    DockItem { glyph: ">_"; caption: "Term"; running: root.terminal_running; activated => { root.launch_app("terminal"); } }
-                    DockItem { glyph: "⚙"; caption: "Settings"; running: root.settings_running; activated => { root.launch_app("settings"); } }
-                    DockItem { glyph: "◈"; caption: "Network"; running: root.network_running; activated => { root.launch_app("network"); } }
-                    DockItem { glyph: "▦"; caption: "Tasks"; running: root.tasks_running; activated => { root.launch_app("tasks"); } }
-                    DockItem { glyph: "⬡"; caption: "Store"; running: root.store_running; activated => { root.launch_app("store"); } }
-                    DockItem { glyph: "✦"; caption: "Games"; running: root.games_running; activated => { root.launch_app("games"); } }
+                    DockItem { glyph: "⌂"; caption: ""; running: root.home_running; activated => { root.launch_app("home"); } }
+                    DockItem { glyph: "▰"; caption: ""; running: root.files_running; activated => { root.launch_app("files"); } }
+                    DockItem { glyph: ">_"; caption: ""; running: root.terminal_running; activated => { root.launch_app("terminal"); } }
+                    DockItem { glyph: "⚙"; caption: ""; running: root.settings_running; activated => { root.launch_app("settings"); } }
+                    DockItem { glyph: "◈"; caption: ""; running: root.network_running; activated => { root.launch_app("network"); } }
+                    DockItem { glyph: "▦"; caption: ""; running: root.tasks_running; activated => { root.launch_app("tasks"); } }
+                    DockItem { glyph: "⬡"; caption: ""; running: root.store_running; activated => { root.launch_app("store"); } }
+                    DockItem { glyph: "✦"; caption: ""; running: root.games_running; activated => { root.launch_app("games"); } }
                 }
             }
         }
