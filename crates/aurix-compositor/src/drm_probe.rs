@@ -25,6 +25,13 @@ use smithay::{
 };
 
 /// Initialize Smithay DRM devices and report their connected outputs.
+///
+/// Smithay exposes EGL display and GLES renderer constructors as unsafe APIs.
+/// Keep the exception scoped to this probe rather than weakening the workspace
+/// policy. The EGL display is created only through Smithay in this process,
+/// and the newly-created EGL context is initialized and handed to the renderer
+/// synchronously on this thread.
+#[allow(unsafe_code)]
 pub fn run() -> Result<(), Box<dyn Error>> {
     let (mut session, _notifier) = LibSeatSession::new()?;
     let seat = session.seat();
@@ -86,6 +93,9 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         // Create a headless EGL display on the GBM platform, then initialize
         // an OpenGL ES renderer. This validates the render stack without
         // changing a connector mode or presenting to a physical output.
+        // SAFETY: This process creates EGL displays only through Smithay, so
+        // Smithay's internal display tracking cannot be invalidated by a
+        // separate eglGetPlatformDisplay/eglTerminate caller.
         let egl_display = match unsafe { EGLDisplay::new(gbm.clone()) } {
             Ok(display) => display,
             Err(error) => {
@@ -104,6 +114,8 @@ pub fn run() -> Result<(), Box<dyn Error>> {
         };
         println!("[AURIX] Created EGL context.");
 
+        // SAFETY: The EGL context was just created above and has not been
+        // made current or shared with another thread.
         let _gles_renderer = match unsafe { GlesRenderer::new(egl_context) } {
             Ok(renderer) => renderer,
             Err(error) => {
