@@ -12,5 +12,5 @@ done
 if command -v update-desktop-database >/dev/null 2>&1; then
   update-desktop-database "$HOME/.local/share/applications" || true
 fi
-printf 'Installed AuriFiles, AuriTerm, AuriSettings, AuriTask, AuriStore and AuriNetwork.\\n'
+printf 'Installed AuriFiles, AuriTerm, AuriSettings, AuriTask, AuriStore, AuriNetwork and AuriGame Center.\\n'
 printf 'Ensure %s/.local/bin is on PATH, then launch them from your desktop app menu.\\n' "$HOME"
